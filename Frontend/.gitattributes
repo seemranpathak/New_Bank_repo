@@ -1,0 +1,11 @@
+# Auto normalize text files to LF in the repo, CRLF on Windows checkouts
+* text=auto
+
+# Handle specific file types
+*.js text
+*.jsx text
+*.json text
+*.css text
+*.html text
+*.md text
+*.env text
