@@ -1,0 +1,7 @@
+[build.environment]
+  NODE_VERSION = "22.18.0"
+
+[build]
+  base = "Frontend"
+  publish = "dist"
+  command = "npm run build"
