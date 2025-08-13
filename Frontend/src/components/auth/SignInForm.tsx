@@ -164,7 +164,7 @@ export default function SignInForm() {
                   </Link>
                 </div>
                 <div>
-                  <Button type="submit" className="w-full" size="sm">
+                  <Button className="w-full" size="sm">
                     Sign in
                   </Button>
                 </div>
