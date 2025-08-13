@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import PLJ_logo from '../icons/lawjunction-logo.png'
 
 // Assume these icons are imported from an icon library
 import {
@@ -327,16 +328,16 @@ const AppSidebar: React.FC = () => {
             <>
               <img
                 className="dark:hidden pl-5"
-                src="src/icons/lawjunction-logo.png"
+                src={PLJ_logo}
                 alt="Logo"
                 width={225}
                 height={40}
               />
               <img
-                className="hidden dark:block"
-                src="src/icons/lawjunction-logo.png"
+                className="hidden dark:block pl-5"
+                src={PLJ_logo}
                 alt="Logo"
-                width={150}
+                width={225}
                 height={40}
               />
             </>
