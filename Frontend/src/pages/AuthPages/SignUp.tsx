@@ -10,6 +10,7 @@ export default function SignUp() {
         description="This is React.js SignUp Tables Dashboard page for TailAdmin - React.js Tailwind CSS Admin Dashboard Template"
       />
       <AuthLayout>
+        <h1 className="text-2xl font-bold mb-6">Sign Up</h1>
         <SignUpForm />
       </AuthLayout>
     </>
