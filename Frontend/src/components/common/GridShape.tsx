@@ -1,11 +1,22 @@
+import banner from '../../assets/home-banner.jpg'
+
 export default function GridShape() {
   return (
     <>
-      <div className="absolute right-0 top-0 -z-1 w-full max-w-[250px] xl:max-w-[450px]">
-        <img src="/images/shape/grid-01.svg" alt="grid" />
+      <div className="absolute -z-10 w-full h-full">
+        <img 
+          className="w-full h-full object-cover" 
+          src={banner} 
+          alt="grid" 
+        />
       </div>
-      <div className="absolute bottom-0 left-0 -z-1 w-full max-w-[250px] rotate-180 xl:max-w-[450px]">
-        <img src="/images/shape/grid-01.svg" alt="grid" />
+
+      <div className="absolute flex justify-center items-center -z-10 w-full h-full">
+        <img 
+          className="w-full h-full object-cover" 
+          src={banner} 
+          alt="grid"  
+        />
       </div>
     </>
   );
