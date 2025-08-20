@@ -3,7 +3,7 @@ import { supabase } from "../../supabase";
 
 export default function AddNewLead() {
   const [formData, setFormData] = useState({
-    userid: "",
+    // userid: "",
     lawyerid: "",
     bankid: "",
     handledbyid: "",
@@ -35,7 +35,7 @@ export default function AddNewLead() {
     const { error } = await supabase.from("Leads").insert([
       {
         ...formData,
-        userid: parseInt(formData.userid, 10),
+        // userid: parseInt(formData.userid, 10),
         lawyerid: formData.lawyerid ? parseInt(formData.lawyerid, 10) : null,
         bankid: parseInt(formData.bankid, 10),
         handledbyid: formData.handledbyid ? parseInt(formData.handledbyid, 10) : null,
@@ -50,7 +50,7 @@ export default function AddNewLead() {
     } else {
       alert("Lead added successfully!");
       setFormData({
-        userid: "",
+        // userid: "",
         lawyerid: "",
         bankid: "",
         handledbyid: "",
@@ -80,17 +80,18 @@ export default function AddNewLead() {
           <h3 className="text-xl font-semibold text-gray-800 mb-4">Lead Information</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {[
-              { label: "User ID", name: "userid", type: "number" },
+              // { label: "User ID", name: "userid", type: "number" },
               { label: "Lawyer ID", name: "lawyerid", type: "number" },
               { label: "Bank ID", name: "bankid", type: "number" },
               { label: "Handled By ID", name: "handledbyid", type: "number" },
               { label: "Lead Type", name: "leadtype", type: "text" },
             ].map((field) => (
               <div key={field.name}>
-                <label className="block text-sm font-medium text-gray-600 mb-1">
+                <label htmlFor="formField" className="block text-sm font-medium text-gray-600 mb-1">
                   {field.label}
                 </label>
                 <input
+                  id="formField"
                   type={field.type}
                   name={field.name}
                   value={(formData as any)[field.name]}
@@ -102,10 +103,11 @@ export default function AddNewLead() {
 
             {/* Type of Work Dropdown */}
             <div>
-              <label className="block text-sm font-medium text-gray-600 mb-1">
+              <label htmlFor="typeOfWork"  className="block text-sm font-medium text-gray-600 mb-1">
                 Type of Work
               </label>
               <select
+              id="typeOfWork"
                 name="typeofwork"
                 value={formData.typeofwork}
                 onChange={handleChange}
@@ -131,10 +133,11 @@ export default function AddNewLead() {
 
             {/* Lead Status Dropdown */}
             <div>
-              <label className="block text-sm font-medium text-gray-600 mb-1">
+              <label htmlFor="leadStatus"  className="block text-sm font-medium text-gray-600 mb-1">
                 Lead Status
               </label>
               <select
+                id="leadStatus"
                 name="leadstatus"
                 value={formData.leadstatus}
                 onChange={handleChange}
@@ -163,10 +166,11 @@ export default function AddNewLead() {
               { label: "Customer PAN", name: "custpan", type: "text" },
             ].map((field) => (
               <div key={field.name}>
-                <label className="block text-sm font-medium text-gray-600 mb-1">
+                <label htmlFor="formField2" className="block text-sm font-medium text-gray-600 mb-1">
                   {field.label}
                 </label>
                 <input
+                  id="formField2"
                   type={field.type}
                   name={field.name}
                   value={(formData as any)[field.name]}
@@ -180,8 +184,9 @@ export default function AddNewLead() {
 
         {/* Section 3: Description */}
         <div>
-          <h3 className="text-xl font-semibold text-gray-800 mb-4">Lead Description</h3>
+          <label htmlFor="leadDescription" className="text-xl font-semibold text-gray-800 mb-4">Lead Description</label>
           <textarea
+            id="leadDescription"
             name="leaddes"
             value={formData.leaddes}
             onChange={handleChange}

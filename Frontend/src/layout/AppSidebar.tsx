@@ -82,6 +82,7 @@ const AppSidebar: React.FC = () => {
         } else {
           console.error("Error fetching usertype:", error);
         }
+        // console.log("Current Supabase user ID:", user.id);
       }
     };
     // console.log("Fetched usertype from Supabase:", data.usertype);

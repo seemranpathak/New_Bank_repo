@@ -27,6 +27,25 @@ export default function ViewUsers() {
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [filter, setFilter] = useState<string>("");
 
+
+  useEffect(() => {
+  const checkSession = async () => {
+    const { data: { session }, error } = await supabase.auth.getSession();
+
+    if (error) {
+      console.error("Error fetching session:", error);
+    } else {
+      console.log("JWT access token:", session?.access_token);
+      console.log("User metadata:", session?.user.user_metadata);
+    }
+  };
+
+  checkSession(); // call the async function
+}, []);
+
+
+
+
   useEffect(() => {
     fetchUsers();
   }, []);
@@ -79,33 +98,49 @@ export default function ViewUsers() {
         ) : filteredUsers.length === 0 ? (
           <p className="text-gray-500">No users found.</p>
         ) : (
-          <div className="space-y-4">
-            {filteredUsers.map((user) => (
-              <div
-                key={user.userid}
-                onClick={() => setSelectedUser(user)}
-                className="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-gray-50 border border-gray-200 rounded-xl p-5 shadow-sm hover:shadow-md cursor-pointer transition"
-              >
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-800">
-                    {user.companyname}
-                  </h3>
-                  <p className="text-sm text-gray-500">{user.usertype}</p>
-                  <p className="mt-1 text-sm text-gray-600">
-                    📍 {user.city}, {user.state}
-                  </p>
-                  <p className="mt-1 text-sm text-gray-600">
-                    📞 {user.mobile1}
-                  </p>
-                </div>
-                <div className="mt-3 sm:mt-0">
-                  <button className="px-4 py-2 text-sm bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition">
-                    View Details
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
+          <div className="overflow-x-auto">
+  <table className="min-w-full border border-gray-200 rounded-lg overflow-hidden">
+    <thead className="bg-indigo-600 text-white">
+      <tr>
+        <th className="px-4 py-2 text-left">User ID</th>
+        <th className="px-4 py-2 text-left">Company Name</th>
+        <th className="px-4 py-2 text-left">User Type</th>
+        <th className="px-4 py-2 text-left">City</th>
+        <th className="px-4 py-2 text-left">State</th>
+        <th className="px-4 py-2 text-left">Mobile</th>
+        <th className="px-4 py-2 text-left">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {filteredUsers.map((user) => (
+        <tr
+          key={user.userid}
+          className="border-b hover:bg-gray-50 cursor-pointer"
+          onClick={() => setSelectedUser(user)}
+        >
+          <td className="px-4 py-2">{user.userid}</td>
+          <td className="px-4 py-2">{user.companyname}</td>
+          <td className="px-4 py-2">{user.usertype}</td>
+          <td className="px-4 py-2">{user.city}</td>
+          <td className="px-4 py-2">{user.state}</td>
+          <td className="px-4 py-2">{user.mobile1}</td>
+          <td className="px-4 py-2">
+            <button
+              onClick={(e) => {
+                e.stopPropagation(); // prevent triggering row click
+                setSelectedUser(user);
+              }}
+              className="px-3 py-1 bg-indigo-600 text-white rounded-md hover:bg-indigo-700"
+            >
+              View Details
+            </button>
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
         )}
       </div>
 

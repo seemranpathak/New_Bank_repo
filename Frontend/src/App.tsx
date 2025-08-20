@@ -9,6 +9,7 @@ import ViewUsers from "./components/Users/ViewUser";
 import AddNewLead from "./components/leads/AddNewLead";
 import ViewLead from "./components/leads/ViewLead";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
+import AdminRoute from "./routes/AdminRoute";
 
 export default function App() {
   return (
@@ -30,8 +31,12 @@ export default function App() {
         <Route index element={<Home />} />
 
         {/* Users */}
-        <Route path="add-new-user" element={<AddNewUsers />} />
-        <Route path="view-user" element={<ViewUsers />} />
+        <Route path="add-new-user" element={
+          <AdminRoute><AddNewUsers /></AdminRoute>
+          } />
+        <Route path="view-user" element={
+          <AdminRoute><ViewUsers /></AdminRoute>
+          } />
 
         {/* Leads */}
         <Route path="add-new-lead" element={<AddNewLead />} />
