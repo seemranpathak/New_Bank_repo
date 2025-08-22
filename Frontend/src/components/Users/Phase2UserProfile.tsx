@@ -1,107 +1,68 @@
-import { useEffect, useState } from "react";
-import { supabase } from "../../supabase";
+import React, { useState } from "react";
+import { usePhaseContext } from "../../context/PhaseContext";
 
 interface Phase2Props {
   authId: string;
-  onComplete: () => void; // callback from parent to reset to phase 1
+  onComplete: () => void; // callback to go back to Phase 1
 }
 
 interface UserData {
-  userid: number;
   usertype: string;
-  companyname: string | null;
-  companyzone: string | null;
-  companybranch: string | null;
+  companyname?: string | null;
+  companyzone?: string | null;
+  companybranch?: string | null;
   add1: string;
-  add2: string;
+  add2?: string;
   state: string;
   city: string;
-  pincode: number | null;
+  pincode?: number | null;
   gender: string;
-  mobile1: number;
-  status: number;
-  webaccess: number;
-  agreement: number;
   dob: string;
-  auth_id: string;
 }
 
-const Phase2UserProfile = ({ authId, onComplete }: Phase2Props) => {
-  const [userData, setUserData] = useState<UserData | null>(null);
+const Phase2UserProfile: React.FC<Phase2Props> = ({ authId, onComplete }) => {
+  const { setPhase } = usePhaseContext();
 
-  useEffect(() => {
-    let cancelled = false;
+  const [formData, setFormData] = useState<UserData>({
+    usertype: "",
+    companyname: null,
+    companyzone: null,
+    companybranch: null,
+    add1: "",
+    add2: "",
+    state: "",
+    city: "",
+    pincode: null,
+    gender: "",
+    dob: "",
+  });
 
-    const fetchUser = async () => {
-      // Retry fetching up to 5 times in case the Users row is not created yet
-      for (let i = 0; i < 5; i++) {
-        const { data, error } = await supabase
-          .from<UserData>("Users")
-          .select("*")
-          .eq("auth_id", authId)
-          .single();
-
-        if (data) {
-          if (!cancelled) setUserData(data);
-          return;
-        }
-
-        if (error && error.code !== "PGRST116") {
-          console.error("Error fetching user:", error.message);
-        }
-
-        await new Promise((resolve) => setTimeout(resolve, 500)); // wait 0.5s before retry
-      }
-    };
-
-    fetchUser();
-    return () => {
-      cancelled = true;
-    };
-  }, [authId]);
-
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
-  ) => {
-    if (!userData) return;
-    setUserData({ ...userData, [e.target.name]: e.target.value });
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: name === "pincode" ? (value ? Number(value) : null) : value,
+    }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!userData) return;
+    try {
+      // send formData + authId to backend
+      await fetch("/api/create-profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ authId, ...formData }),
+      });
 
-    const { error } = await supabase
-      .from("Users")
-      .update({
-        usertype: userData.usertype,
-        companyname: userData.companyname,
-        companyzone: userData.companyzone,
-        companybranch: userData.companybranch,
-        add1: userData.add1,
-        add2: userData.add2,
-        state: userData.state,
-        city: userData.city,
-        pincode: userData.pincode,
-        gender: userData.gender,
-        mobile1: userData.mobile1,
-        status: userData.status,
-        webaccess: userData.webaccess,
-        agreement: userData.agreement,
-        dob: userData.dob,
-      })
-      .eq("auth_id", authId);
-
-    if (error) {
-      alert("Failed to update user: " + error.message);
-    } else {
-      alert("User profile updated successfully!");
-      // After successful update, call onComplete to reset to Phase 1
+      // go back to phase 1 after completion
+      setPhase(1);
       onComplete();
+    } catch (err) {
+      console.error("Error submitting profile:", err);
     }
   };
 
-  if (!userData) return <p>Loading user data...</p>;
 
   return (
     <section className="h-full w-[100%] ">
