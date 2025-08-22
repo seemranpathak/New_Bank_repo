@@ -8,6 +8,7 @@ import { supabase } from "../../supabase";
 
 export default function SignUpForm() {
   const [email, setEmail] = useState("");
+  // const [phone, setPhone] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -25,6 +26,7 @@ export default function SignUpForm() {
       options: {
         data: {
           display_name: username,
+          // phone:phone,
         },
       },
     });

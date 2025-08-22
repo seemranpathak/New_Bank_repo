@@ -13,6 +13,7 @@ import AdminRoute from "./routes/AdminRoute";
 
 export default function App() {
   return (
+    
     <Routes>
       {/* Auth Pages */}
       <Route path="/signin" element={<SignIn />} />
@@ -46,5 +47,6 @@ export default function App() {
       {/* Fallback */}
       <Route path="*" element={<NotFound />} />
     </Routes>
+
   );
 }

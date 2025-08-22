@@ -1,240 +1,151 @@
-import React, { useEffect, useState } from "react";
-import { supabase } from "../../supabase";
-import { FaCalendarAlt } from "react-icons/fa";
+import { useState, useEffect } from "react";
+import Phase2UserProfile from "./Phase2UserProfile";
+import { usePhaseContext } from "../../context/PhaseContext"; // adjust the path if needed
 
-const AddNewUsers: React.FC = () => {
-  const [authId, setAuthId] = useState<string>("");
-  const [formData, setFormData] = useState({
-    usertype: "",
-    add1: "",
-    add2: "",
-    state: "",
-    city: "",
-    gender: "",
-    mobile1: "",
-    status: 1,
-    webaccess: 1,
-    dob: "",
-    companyname: "",
-    companyzone: "",
-    companybranch: "",
-    pincode: ""
-  });
+const AddNewUser = () => {
+  const { phase, setPhase, authId, setAuthId } = usePhaseContext();
+
+  // Load saved phase/authId on mount
+  useEffect(() => {
+    const savedPhase = Number(localStorage.getItem("phase")) || 1;
+    const savedAuthId = localStorage.getItem("authId");
+    if (savedPhase) setPhase(savedPhase);
+    if (savedAuthId) setAuthId(savedAuthId);
+  }, [setPhase, setAuthId]);
+
+  // Persist phase & authId whenever they change
+  useEffect(() => {
+    localStorage.setItem("phase", String(phase));
+  }, [phase]);
 
   useEffect(() => {
-    const getUser = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user) {
-        setAuthId(user.id);
+    if (authId) {
+      localStorage.setItem("authId", authId);
+    }
+  }, [authId]);
 
-        const { data, error } = await supabase
-          .from("Users")
-          .select("*")
-          .eq("auth_id", user.id)
-          .single();
+  const [formData, setFormData] = useState({
+    email: "",
+    password: "",
+    name: "",
+  });
 
-        if (!error && data) {
-          setFormData({
-            usertype: data.usertype || "",
-            add1: data.add1 || "",
-            add2: data.add2 || "",
-            state: data.state || "",
-            city: data.city || "",
-            gender: data.gender || "",
-            mobile1: data.mobile1?.toString() || "",
-            status: data.status || 1,
-            webaccess: data.webaccess || 1,
-            dob: data.dob || "",
-            companyname: data.companyname || "",
-            companyzone: data.companyzone || "",
-            companybranch: data.companybranch || "",
-            pincode: data.pincode?.toString() || ""
-          });
-        }
-      }
-    };
-    getUser();
-  }, []);
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handlePhase1Submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const { error } = await supabase
-      .from("Users")
-      .update(formData)
-      .eq("auth_id", authId);
 
-    if (error) {
-      console.error("Error updating profile:", error);
-      alert("Failed to update profile.");
-    } else {
-      alert("Profile updated successfully!");
+    try {
+      const res = await fetch("http://localhost:8000/api/admin/create-user", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: formData.email,
+          password: formData.password,
+          user_metadata: {
+            display_name: formData.name,
+          },
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to create user");
+
+      console.log("✅ User created:", data);
+
+      const newAuthId = data.user?.id;
+      if (!newAuthId) throw new Error("Failed to retrieve user ID");
+      setAuthId(newAuthId);
+      setPhase(2); // persist in context and localStorage
+    } catch (err) {
+      console.error("❌ Error creating user:", (err as Error).message);
+      alert((err as Error).message);
     }
   };
 
   return (
-    <div className="max-w-5xl mx-auto p-6">
-      <div className="bg-white rounded-2xl shadow-lg p-8">
-        <h2 className="text-3xl font-bold text-indigo-700 mb-8 border-b pb-4">
-          Add / Update User Details
-        </h2>
+    <div className="h-[100%] w-[100%]">
+      <div className="flex justify-center items-center h-[100%] p-5">
+        {phase === 1 && (
+          <form
+            onSubmit={handlePhase1Submit}
+            className="space-y-6 p-5  rounded-lg shadow-lg w-[40%] shadow-gray-500"
+          >
+            <h2 className="text-2xl font-bold">Phase 1: Register New User</h2>
 
-        <form onSubmit={handleSubmit} className="space-y-8">
-          {/* Section 1: Basic Info */}
-          <div>
-            <h3 className="text-xl font-semibold text-gray-800 mb-4">Basic Information</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* User Type */}
             <div>
-                <label className="block text-sm font-medium text-gray-600 mb-1">
-                  User Type
-                </label>
-                <select
-                  name="usertype"
-                  value={formData.usertype}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-400 focus:outline-none"
-                  required
-                >
-                  <option value="">Select User Type</option>
-                  <option value="Admin">Admin</option>
-                  <option value="Bank">Bank</option>
-                  <option value="Customer">Customer</option>
-                  <option value="Lawyer">Lawyer</option>
-                </select>
-              </div>
-
-              {/* Gender Dropdown */}
-              <div>
-                <label className="block text-sm font-medium text-gray-600 mb-1">
-                  Gender
-                </label>
-                <select
-                  name="gender"
-                  value={formData.gender}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-400 focus:outline-none"
-                  required
-                >
-                  <option value="">Select Gender</option>
-                  <option value="Male">Male</option>
-                  <option value="Female">Female</option>
-                  <option value="N/A">N/A</option>
-                </select>
-              </div>
-
-              {/* Mobile Number */}
-              <div>
-                <label className="block text-sm font-medium text-gray-600 mb-1">
-                  Mobile Number
-                </label>
-                <input
-                  type="text"
-                  name="mobile1"
-                  value={formData.mobile1}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-400 focus:outline-none"
-                  required
-                />
-              </div>
-
-              {/* DOB */}
-             
-              <div>
-                <label className="block text-sm font-medium text-gray-600 mb-1">
-                  Date of Birth
-                </label>
-                <div className="relative">
-                  <input
-                    type="date"
-                    name="dob"
-                    value={formData.dob}
-                    onChange={handleChange}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-400 focus:outline-none pr-10"
-                    required
-                  />
-                    <FaCalendarAlt
-                      {...({ className: "absolute right-3 top-3 text-gray-500 cursor-pointer" } as any)}
-                      onClick={() => {
-                        const dobInput = document.querySelector<HTMLInputElement>('input[name="dob"]');
-                        dobInput?.showPicker?.();
-                        dobInput?.focus();
-                      }}
-                    />
-
-                </div>
-              </div>
+              <label htmlFor="email" className="text-lg font-semibold">
+                Email
+              </label>
+              <input
+                id="email"
+                type="email"
+                name="email"
+                placeholder="Email"
+                value={formData.email}
+                onChange={handleChange}
+                className="border p-2 w-full rounded"
+                required
+              />
             </div>
-          </div>
 
-          {/* Section 2: Address */}
-          <div>
-            <h3 className="text-xl font-semibold text-gray-800 mb-4">Address Information</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {[
-                { label: "Address Line 1", name: "add1" },
-                { label: "Address Line 2", name: "add2" },
-                { label: "City", name: "city" },
-                { label: "State", name: "state" },
-                { label: "Pincode", name: "pincode" },
-              ].map((field) => (
-                <div key={field.name}>
-                  <label className="block text-sm font-medium text-gray-600 mb-1">
-                    {field.label}
-                  </label>
-                  <input
-                    type="text"
-                    name={field.name}
-                    value={(formData as any)[field.name]}
-                    onChange={handleChange}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-400 focus:outline-none"
-                  />
-                </div>
-              ))}
+            <div>
+              <label htmlFor="password" className="text-lg font-semibold">
+                Password
+              </label>
+              <input
+                id="password"
+                type="password"
+                name="password"
+                placeholder="Password"
+                value={formData.password}
+                onChange={handleChange}
+                className="border p-2 w-full rounded"
+                required
+              />
             </div>
-          </div>
 
-          {/* Section 3: Company Info */}
-          <div>
-            <h3 className="text-xl font-semibold text-gray-800 mb-4">Company Information</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {[
-                { label: "Company Name", name: "companyname" },
-                { label: "Company Zone", name: "companyzone" },
-                { label: "Company Branch", name: "companybranch" },
-              ].map((field) => (
-                <div key={field.name}>
-                  <label className="block text-sm font-medium text-gray-600 mb-1">
-                    {field.label}
-                  </label>
-                  <input
-                    type="text"
-                    name={field.name}
-                    value={(formData as any)[field.name]}
-                    onChange={handleChange}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-400 focus:outline-none"
-                  />
-                </div>
-              ))}
+            <div>
+              <label htmlFor="name" className="text-lg font-semibold">
+                Name
+              </label>
+              <input
+                id="name"
+                type="text"
+                name="name"
+                placeholder="Display Name"
+                value={formData.name}
+                onChange={handleChange}
+                className="border p-2 w-full rounded"
+              />
             </div>
-          </div>
-
-          {/* Submit Button */}
-          <div className="flex justify-end">
+          <div className="w-[100%] flex justify-center pt-4">
             <button
               type="submit"
-              className="px-8 py-3 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-400 transition duration-200"
-            >
-              Save User
+              className="bg-blue-600 text-white w-full px-4 py-3 rounded"
+              >
+              Add User
             </button>
           </div>
-        </form>
+          </form>
+        )}
+
+        {phase === 2 && authId &&
+         <Phase2UserProfile
+         authId={authId}
+         onComplete = { ()=>{
+           setPhase(1);
+           setAuthId("");
+           localStorage.removeItem("phase");
+           localStorage.removeItem("authId");
+         }}
+         />
+        }
       </div>
     </div>
   );
 };
 
-export default AddNewUsers;
+export default AddNewUser;
