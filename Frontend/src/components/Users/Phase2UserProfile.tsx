@@ -11,6 +11,7 @@ interface UserData {
   companyname?: string | null;
   companyzone?: string | null;
   companybranch?: string | null;
+  mobile1?:string;
   add1: string;
   add2?: string;
   state: string;
@@ -28,6 +29,7 @@ const Phase2UserProfile: React.FC<Phase2Props> = ({ authId, onComplete }) => {
     companyname: null,
     companyzone: null,
     companybranch: null,
+    mobile1: "",
     add1: "",
     add2: "",
     state: "",
