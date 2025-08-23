@@ -23,7 +23,7 @@ interface UserData {
 const Phase2UserProfile: React.FC<Phase2Props> = ({ authId, onComplete }) => {
   const { setPhase } = usePhaseContext();
 
-  const [formData, setFormData] = useState<UserData>({
+  const [userData, setFormData] = useState<UserData>({
     usertype: "",
     companyname: null,
     companyzone: null,
@@ -45,23 +45,29 @@ const Phase2UserProfile: React.FC<Phase2Props> = ({ authId, onComplete }) => {
     }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      // send formData + authId to backend
-      await fetch("/api/create-profile", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ authId, ...formData }),
-      });
+const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
+  try {
+    const API_BASE_URL =
+      import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
 
-      // go back to phase 1 after completion
-      setPhase(1);
-      onComplete();
-    } catch (err) {
-      console.error("Error submitting profile:", err);
+    const response = await fetch(`${API_BASE_URL}/api/update-user/${authId}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ authId, ...userData }),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.error || `Request failed with ${response.status}`);
     }
-  };
+
+    setPhase(1);
+    onComplete();
+  } catch (err) {
+    console.error("Error submitting profile:", err);
+  }
+};
 
 
   return (
