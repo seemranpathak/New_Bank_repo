@@ -15,6 +15,11 @@ app.use(cors({
   credentials: true
 }));
 app.use(express.json());
+app.use(cors({
+  origin: process.env.FRONTEND_URL || "https://plj-portal-main.netlify.app",
+  credentials: true
+}));
+app.use(express.json());
 
 // --- Supabase client with Service Role Key ---
 const supabase = createClient(
