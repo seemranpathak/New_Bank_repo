@@ -51,14 +51,16 @@ const handleSubmit = async (e: React.FormEvent) => {
   e.preventDefault();
   try {
     const API_BASE_URL =
-      import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
+      import.meta.env.VITE_BACKEND_URL;
 
     const response = await fetch(`${API_BASE_URL}/api/update-user/${authId}`, {
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+         "Content-Type": "application/json",
+         "Authorization": `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`
+        },
       body: JSON.stringify({ authId, ...userData }),
     });
-
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
       throw new Error(errorData.error || `Request failed with ${response.status}`);

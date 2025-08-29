@@ -34,15 +34,20 @@ const AddNewUser = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+
   const handlePhase1Submit = async (e: React.FormEvent) => {
     e.preventDefault();
-
+    
     try {
       const API_BASE_URL =
-      import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
+      import.meta.env.VITE_BACKEND_URL;
+      console.log("API_BASE_URL:", API_BASE_URL)
       const res = await fetch(`${API_BASE_URL}/api/admin/create-user`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+           "Content-Type": "application/json",
+           "Authorization": `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+          },
         body: JSON.stringify({
           email: formData.email,
           password: formData.password,
