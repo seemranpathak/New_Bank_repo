@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../supabase";
+import UserDetails from "./UserDetails";
 
-interface User {
+export interface User {
   userid: number;
   usertype: string;
   companyname: string;
@@ -69,6 +70,9 @@ export default function ViewUsers() {
 
   return (
     <section className="w-full mx-auto">
+      {selectedUser ? (
+        <UserDetails user={selectedUser} onBack={()=>setSelectedUser(null)} />
+      ) : (
       <div className="bg-white rounded-2xl shadow-lg p-8">
         <h2 className="text-3xl font-bold text-indigo-600 mb-4 border-b pb-4">
           View Users
@@ -126,8 +130,8 @@ export default function ViewUsers() {
           <td className="px-4 py-2">{user.mobile1}</td>
           <td className="px-4 py-2">
             <button
-              onClick={(e) => {
-                e.stopPropagation(); // prevent triggering row click
+              onClick={(e)=>{
+                e.stopPropagation();
                 setSelectedUser(user);
               }}
               className="px-3 py-1 bg-indigo-600 text-white rounded-md hover:bg-indigo-700"
@@ -143,41 +147,8 @@ export default function ViewUsers() {
 
         )}
       </div>
-
-      {/* Modal */}
-      {selectedUser && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white w-full max-w-lg rounded-xl shadow-lg p-6 relative">
-            <button
-              onClick={() => setSelectedUser(null)}
-              className="absolute top-3 right-3 text-gray-500 hover:text-gray-700"
-            >
-              ✖
-            </button>
-            <h3 className="text-2xl font-bold text-indigo-600 mb-4">
-              {selectedUser.companyname}
-            </h3>
-            <div className="space-y-2">
-              <p><strong>User ID:</strong> {selectedUser.userid}</p>
-              <p><strong>User Type:</strong> {selectedUser.usertype}</p>
-              <p><strong>Company Zone:</strong> {selectedUser.companyzone || "N/A"}</p>
-              <p><strong>Company Branch:</strong> {selectedUser.companybranch || "N/A"}</p>
-              <p><strong>Address 1:</strong> {selectedUser.add1}</p>
-              <p><strong>Address 2:</strong> {selectedUser.add2}</p>
-              <p><strong>State:</strong> {selectedUser.state}</p>
-              <p><strong>City:</strong> {selectedUser.city}</p>
-              <p><strong>Pincode:</strong> {selectedUser.pincode || "N/A"}</p>
-              <p><strong>Gender:</strong> {selectedUser.gender}</p>
-              <p><strong>Mobile:</strong> {selectedUser.mobile1}</p>
-              <p><strong>Status:</strong> {selectedUser.status}</p>
-              <p><strong>Web Access:</strong> {selectedUser.webaccess}</p>
-              <p><strong>Agreement:</strong> {selectedUser.agreement}</p>
-              <p><strong>DOB:</strong> {new Date(selectedUser.dob).toLocaleDateString()}</p>
-              <p><strong>Auth ID:</strong> {selectedUser.auth_id}</p>
-            </div>
-          </div>
-        </div>
       )}
+      
     </section>
   );
 }

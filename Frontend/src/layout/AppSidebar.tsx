@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import PLJ_logo from '../icons/lawjunction-logo.png'
+import PLJ_Icon from "../assets/PLJ-icon.png"
 
 // Assume these icons are imported from an icon library
 import {
@@ -284,7 +285,7 @@ const AppSidebar: React.FC = () => {
             </>
           ) : (
             <img
-              src="/images/logo/logo-icon.svg"
+              src={PLJ_Icon}
               alt="Logo"
               width={320}
               height={32}

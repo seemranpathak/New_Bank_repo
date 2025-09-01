@@ -10,6 +10,7 @@ import AddNewLead from "./components/leads/AddNewLead";
 import ViewLead from "./components/leads/ViewLead";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import AdminRoute from "./routes/AdminRoute";
+import UserProfiles from "./pages/UserProfiles";
 
 export default function App() {
   return (
@@ -43,6 +44,9 @@ export default function App() {
         <Route path="add-new-lead" element={<AddNewLead />} />
         <Route path="view-lead" element={<ViewLead />} />
       </Route>
+
+      {/* UserProfile */}
+      <Route path="profile" element={<UserProfiles />} />
 
       {/* Fallback */}
       <Route path="*" element={<NotFound />} />
