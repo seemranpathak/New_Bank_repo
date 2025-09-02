@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../supabase";
-import LeadDetails from "./LeadDetails";
+import ViewLeadDetails from "../../pages/Leads/ViewLeadDetails";
 
 export interface Lead {
   leadid: number;
@@ -57,7 +57,7 @@ export default function ViewLeads() {
   <section className="w-full mx-auto">
     {selectedLead ? (
       // ✅ Show Lead Details
-      <LeadDetails lead={selectedLead} onBack={() => setSelectedLead(null)} />
+      <ViewLeadDetails lead={selectedLead} onBack={() => setSelectedLead(null)} />
         ) : (
       // ✅ Show Leads Table
       <div className="bg-white rounded-2xl shadow-lg p-8">

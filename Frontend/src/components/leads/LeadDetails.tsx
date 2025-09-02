@@ -1,27 +1,13 @@
 import { Lead } from "./ViewLead";
-import { useState } from "react";
-import LeadDocuments from "./LeadDocuments";
 
-interface LeadDetailsProps {
+export interface LeadDetailsProps {
   lead: Lead;
-  onBack: () => void;
 }
 
-export default function LeadDetails({ lead, onBack }: LeadDetailsProps) {
-  const [documentSection, setDocumentSection] = useState(false);
+export default function LeadDetails({ lead }: LeadDetailsProps) {
   return (
     <div className="bg-white rounded-2xl shadow-lg p-8">
-      <button
-        onClick={onBack}
-        className="mb-4 px-4 py-2 bg-gray-200 rounded hover:bg-gray-300"
-      >
-        ← Back
-      </button>
-      {documentSection ? (
-        <LeadDocuments lead={lead}/>
-      ):(
-        <>
-
+      
       <h2 className="text-2xl font-bold text-indigo-600 mb-6">
         Lead Details
       </h2>
@@ -67,16 +53,8 @@ export default function LeadDetails({ lead, onBack }: LeadDetailsProps) {
           <p className="font-semibold">Status:</p>
           <p>{lead.leadstatus}</p>
         </div>
-
-        <button
-          onClick={()=>setDocumentSection(true)}
-          className="mb-4 px-4 py-2 bg-gray-200 rounded hover:bg-gray-300"
-        >
-          Upload Documents
-        </button>
         </div>
-                </>
-      )}
+
     </div>
   );
 }

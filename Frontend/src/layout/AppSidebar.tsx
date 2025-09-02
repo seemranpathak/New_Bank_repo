@@ -39,7 +39,8 @@ const navItems: NavItem[] = [
     name: "Leads",
     subItems: [
       { name: "Add New", path: "/add-new-lead", pro: false },
-      { name: "View Lead", path: "/view-lead", pro: false }
+      { name: "View Lead", path: "/view-lead", pro: false },
+      { name: "Lead Details", path: "/lead-details", pro: false },
     ],
   },
   {
