@@ -54,7 +54,7 @@ export default function ViewLeads() {
     : leads;
 
   return (
-  <section className="w-full mx-auto">
+  <section className="w-full mx-auto h-[100%]">
     {selectedLead ? (
       // ✅ Show Lead Details
       <ViewLeadDetails lead={selectedLead} onBack={() => setSelectedLead(null)} />

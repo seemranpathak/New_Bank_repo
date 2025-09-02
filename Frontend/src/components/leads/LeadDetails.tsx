@@ -7,7 +7,7 @@ export interface LeadDetailsProps {
 export default function LeadDetails({ lead }: LeadDetailsProps) {
   return (
     <div className="bg-white rounded-2xl shadow-lg p-8">
-      
+
       <h2 className="text-2xl font-bold text-indigo-600 mb-6">
         Lead Details
       </h2>

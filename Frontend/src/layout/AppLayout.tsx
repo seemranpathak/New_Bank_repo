@@ -8,7 +8,7 @@ const LayoutContent: React.FC = () => {
   const { isExpanded, isHovered, isMobileOpen } = useSidebar();
 
   return (
-    <div className="min-h-screen h-[100%] xl:flex">
+    <div className="min-h-screen h-[100vh] xl:flex">
       <div>
         <AppSidebar />
         <Backdrop />

@@ -11,7 +11,8 @@ import ViewLead from "./components/leads/ViewLead";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import AdminRoute from "./routes/AdminRoute";
 import UserProfiles from "./pages/UserProfiles";
-import ViewLeadDetails from "./pages/Leads/ViewLeadDetails";
+
+
 
 export default function App() {
   return (
@@ -44,7 +45,6 @@ export default function App() {
         {/* Leads */}
         <Route path="add-new-lead" element={<AddNewLead />} />
         <Route path="view-lead" element={<ViewLead />} />
-        <Route path="lead-details" element={<ViewLeadDetails />} />
       </Route>
 
       {/* UserProfile */}
