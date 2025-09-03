@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { Lead } from "./ViewLead";
 import { FaDownload, FaTrashCan } from "react-icons/fa6";
-import { TrashBinIcon } from "../../icons";
 
 export interface DocumentProps {
   lead: Lead;
