@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Lead } from "./ViewLead";
-import { supabase } from "../../supabase";
+import { FaDownload, FaTrashCan } from "react-icons/fa6";
+import { TrashBinIcon } from "../../icons";
 
 export interface DocumentProps {
   lead: Lead;
@@ -9,6 +10,20 @@ export interface DocumentProps {
 export default function LeadDocuments({ lead }: DocumentProps) {
   const [file, setFile] = useState<File | null>(null);
   const [message, setMessage] = useState("");
+  const [documents, setDocuments] = useState<
+    { id: string; name: string; path: string }[]
+  >([]);
+  const [showModal, setShowModal] = useState(false);
+  const [docToDelete, setDocToDelete] = useState<{ id: string; path: string } | null>(null);
+
+  // ✅ Edge Function URL + anon key
+  const EDGE_FUNCTION_URL =
+    "https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/Storage-manager";
+  const ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+  const headers = {
+    Authorization: `Bearer ${ANON_KEY}`,
+  };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
@@ -16,46 +31,204 @@ export default function LeadDocuments({ lead }: DocumentProps) {
     }
   };
 
+  // ✅ Fetch documents on mount
+  useEffect(() => {
+    if (!lead?.leadid) return;
+    const fetchDocs = async () => {
+      try {
+        const res = await fetch(`${EDGE_FUNCTION_URL}?leadid=${lead.leadid}`, {
+          method: "GET",
+          headers,
+        });
+        const data = await res.json();
+        if (res.ok) {
+          setDocuments(
+            data.map((doc: any, idx: number) => ({
+              id: idx.toString(),
+              name: doc.name,
+              path: `2025/aug/${lead.leadid}/uploads/${doc.name}`,
+            }))
+          );
+        } else {
+          setMessage(`❌ Fetch failed: ${data.error}`);
+        }
+      } catch (err: any) {
+        setMessage(`❌ Fetch failed: ${err.message}`);
+      }
+    };
+    fetchDocs();
+  }, [lead?.leadid]);
+
+  // ✅ Upload file
   const handleUpload = async () => {
     if (!file) {
       setMessage("⚠️ Please select a file first.");
       return;
     }
 
-    // 👇 Upload path: <leadid>/Uploads/<filename>
-    const filePath = `2025/aug/${lead.leadid}/uploads/${file.name}`;
+    try {
+      const res = await fetch(
+        `${EDGE_FUNCTION_URL}?leadid=${lead.leadid}&filename=${file.name}`,
+        {
+          method: "POST",
+          headers,
+          body: file,
+        }
+      );
+      const data = await res.json();
+      if (res.ok) {
+        setMessage("✅ File uploaded successfully!");
+        setDocuments((prev) => [
+          ...prev,
+          {
+            id: Date.now().toString(),
+            name: file.name,
+            path: `2025/aug/${lead.leadid}/uploads/${file.name}`,
+          },
+        ]);
+        setFile(null);
+      } else {
+        setMessage(`❌ Upload failed: ${data.error}`);
+      }
+    } catch (err: any) {
+      setMessage(`❌ Upload failed: ${err.message}`);
+    }
+  };
 
-    const { error } = await supabase.storage
-      .from("documents") // 👈 replace with your bucket name
-      .upload(filePath, file);
+  // ✅ Download file (direct public URL)
+  const handleDownload = async (path: string, name: string) => {
+    try {
+      const res = await fetch(
+        `https://rqprkcsxvgerispzuaon.supabase.co/storage/v1/object/public/documents/${path}`
+      );
+      if (!res.ok) throw new Error("Download failed");
 
-    if (error) {
-      setMessage(`❌ Upload failed: ${error.message}`);
-    } else {
-      setMessage("✅ File uploaded successfully!");
-      setFile(null); // reset selected file
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err: any) {
+      setMessage(`❌ Download failed: ${err.message}`);
+    }
+  };
+
+  // ✅ Delete file
+  const handleDelete = async (id: string, path: string) => {
+    try {
+      const filename = path.split("/").pop();
+      const res = await fetch(
+        `${EDGE_FUNCTION_URL}?leadid=${lead.leadid}&filename=${filename}`,
+        {
+          method: "DELETE",
+          headers,
+        }
+      );
+      const data = await res.json();
+      if (res.ok) {
+        setDocuments((prev) => prev.filter((doc) => doc.id !== id));
+        setMessage("🗑️ File deleted successfully!");
+      } else {
+        setMessage(`❌ Delete failed: ${data.error}`);
+      }
+    } catch (err: any) {
+      setMessage(`❌ Delete failed: ${err.message}`);
     }
   };
 
   return (
-    <section className="p-4 border rounded-md shadow-md w-96">
-      <h3 className="text-lg font-bold mb-2">Upload Documents</h3>
+    <section className="border p-3 rounded-md w-[100%] shadow-md h-[100%]">
+      <div className="text-center w-full border-b flex items-center justify-between pt-3 pb-2 px-4">
+        <h3 className="text-3xl text-indigo-600 font-bold mb-2">Upload Documents</h3>
 
-      <div className="mb-2">
-        <p className="text-sm text-gray-600">Lead Id:</p>
-        <p className="font-mono">{lead.leadid}</p>
+        <div className="space-x-4 flex justify-end w-[40%] flex-wrap">
+          <input
+            className="border px-3 pt-3 b-1 w-[60%]"
+            type="file"
+            onChange={handleFileChange}
+          />
+          <button
+            onClick={handleUpload}
+            className="bg-indigo-600 text-white px-7 font-semibold py-3 rounded"
+          >
+            Upload
+          </button>
+          <div className="w-[100%]">
+            {message && <p className="mt-2 text-center">{message}</p>}
+          </div>
+        </div>
       </div>
 
-      <input type="file" onChange={handleFileChange} />
+      <div className="w-full p-3 mt-5">
+        <table className="w-[100%] border border-gray-400 border-solid">
+          <thead>
+            <tr>
+              <th className="w-[15%] p-2">Sr No.</th>
+              <th className="w-[60%] border-x border-gray-400 border-solid">File Name</th>
+              <th className="w-[25%]">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {documents.map((doc, index) => (
+              <tr key={doc.id} className="text-center">
+                <td className="py-2 border border-gray-400 border-solid">{index + 1}.</td>
+                <td className="py-2 border border-gray-400 border-solid">{doc.name}</td>
+                <td className="py-2 border border-gray-400 border-solid flex justify-center items-center">
+                  <button
+                    onClick={() => handleDownload(doc.path, doc.name)}
+                    className="text-blue-500 hover:underline pr-2 flex"
+                  >
+                    
+                    <p className="p-1"><FaDownload/></p><p>Download</p>
+                  </button>
+                  /
+                  <button
+                    onClick={() => {
+                      setDocToDelete({ id: doc.id, path: doc.path });
+                      setShowModal(true);
+                    }}
+                    className="text-red-500 hover:underline pl-1 flex"
+                    >
+                    <p className="p-1"><FaTrashCan/></p><p>Delete</p>
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
-      <button
-        onClick={handleUpload}
-        className="mt-2 bg-blue-500 text-white px-4 py-2 rounded"
-      >
-        Upload
-      </button>
-
-      {message && <p className="mt-2">{message}</p>}
+      {showModal && docToDelete && (
+        <div className="fixed inset-0 flex items-center justify-center z-50">
+          <div className="bg-white p-6 border border-gray-300 rounded-lg shadow-lg w-[350px] text-center">
+            <h2 className="text-lg font-bold mb-4">Delete Confirmation</h2>
+            <p className="mb-6">Do you want to delete this file?</p>
+            <div className="flex justify-center space-x-4">
+              <button
+                onClick={() => {
+                  handleDelete(docToDelete.id, docToDelete.path);
+                  setShowModal(false);
+                  setDocToDelete(null);
+                }}
+                className="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700"
+              >
+                Yes
+              </button>
+              <button
+                onClick={() => {
+                  setShowModal(false);
+                  setDocToDelete(null);
+                }}
+                className="bg-gray-300 px-4 py-2 rounded hover:bg-gray-400"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
