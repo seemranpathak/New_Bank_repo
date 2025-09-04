@@ -165,6 +165,47 @@ const handleDownload = async (filename: string) => {
   };
   
 
+  const handleView = async (filename:string) => {
+    try {
+      setLoading(true);
+
+      // Call your Edge Function to get the signed URL
+      const res = await fetch(
+        `https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/Storage-manager?leadid=${lead.leadid}&filename=${filename}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            // ✅ Important: Send the anon key for authentication
+            // apikey: import.meta.env.VITE_SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+          },
+        }
+      );
+
+      if (!res.ok) {
+        throw new Error("Failed to get signed URL");
+      }
+
+      const data = await res.json();
+      const signedUrl = data.signedUrl;
+
+      // ✅ Force download instead of opening
+      const link = document.createElement("a");
+      link.href = signedUrl;
+      link.target = '_blank';
+      link.download = filename; // Browser will prompt download
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (error) {
+      console.error(error);
+      alert("Failed to view the document.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <section className="border p-3 rounded-md w-[100%] shadow-md h-[100%]">
       <div className="text-center w-full border-b flex items-center justify-between pt-3 pb-2 px-4">
@@ -208,11 +249,15 @@ const handleDownload = async (filename: string) => {
                   {index + 1}.
                 </td>
                 <td className="py-2 border border-gray-400 border-solid">
-                  {doc.name}
+                  <button 
+                  className="hover:underline"
+                  onClick={()=>{handleView(doc.name)}}>
+                    {doc.name}
+                  </button>
+
                 </td>
                 <td className="py-2 border border-gray-400 border-solid flex justify-center items-center">
                   <button
-                    
                     onClick={() => handleDownload(doc.name)}
                     disabled={loading}
                     className="text-blue-500 hover:underline pr-2 flex"
