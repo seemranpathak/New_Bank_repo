@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Lead } from "./ViewLead";
 import { FaDownload, FaTrashCan } from "react-icons/fa6";
+import { supabase } from "../../supabase"; // ✅ Import your Supabase client
 
 export interface DocumentProps {
   lead: Lead;
@@ -8,6 +9,7 @@ export interface DocumentProps {
 
 export default function LeadDocuments({ lead }: DocumentProps) {
   const [file, setFile] = useState<File | null>(null);
+  const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState("");
   const [documents, setDocuments] = useState<
     { id: string; name: string; path: string }[]
@@ -15,13 +17,17 @@ export default function LeadDocuments({ lead }: DocumentProps) {
   const [showModal, setShowModal] = useState(false);
   const [docToDelete, setDocToDelete] = useState<{ id: string; path: string } | null>(null);
 
-  // ✅ Edge Function URL + anon key
   const EDGE_FUNCTION_URL =
     "https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/Storage-manager";
-  const ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-  const headers = {
-    Authorization: `Bearer ${ANON_KEY}`,
+  // ✅ Always fetch fresh auth header
+  const getAuthHeaders = async () => {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    return {
+      Authorization: `Bearer ${session?.access_token}`,
+    };
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -35,6 +41,7 @@ export default function LeadDocuments({ lead }: DocumentProps) {
     if (!lead?.leadid) return;
     const fetchDocs = async () => {
       try {
+        const headers = await getAuthHeaders();
         const res = await fetch(`${EDGE_FUNCTION_URL}?leadid=${lead.leadid}`, {
           method: "GET",
           headers,
@@ -64,8 +71,8 @@ export default function LeadDocuments({ lead }: DocumentProps) {
       setMessage("⚠️ Please select a file first.");
       return;
     }
-
     try {
+      const headers = await getAuthHeaders();
       const res = await fetch(
         `${EDGE_FUNCTION_URL}?leadid=${lead.leadid}&filename=${file.name}`,
         {
@@ -94,29 +101,53 @@ export default function LeadDocuments({ lead }: DocumentProps) {
     }
   };
 
-  // ✅ Download file (direct public URL)
-  const handleDownload = async (path: string, name: string) => {
-    try {
-      const res = await fetch(
-        `https://rqprkcsxvgerispzuaon.supabase.co/storage/v1/object/public/documents/${path}`
-      );
-      if (!res.ok) throw new Error("Download failed");
+  // ✅ Download file (signed URL)
 
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = name;
-      a.click();
-      URL.revokeObjectURL(url);
-    } catch (err: any) {
-      setMessage(`❌ Download failed: ${err.message}`);
+  const handleDownload = async (filename:string) => {
+    try {
+      setLoading(true);
+
+      // Call your Edge Function to get the signed URL
+      const res = await fetch(
+        `https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/Storage-manager?leadid=${lead.leadid}&filename=${filename}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            // ✅ Important: Send the anon key for authentication
+            // apikey: import.meta.env.VITE_SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+          },
+        }
+      );
+
+      if (!res.ok) {
+        throw new Error("Failed to get signed URL");
+      }
+
+      const data = await res.json();
+      const signedUrl = data.signedUrl;
+
+      // ✅ Force download instead of opening
+      const link = document.createElement("a");
+      link.href = signedUrl;
+      link.target = '_blank';
+      link.download = filename; // Browser will prompt download
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (error) {
+      console.error(error);
+      alert("Download failed: Failed to get signed URL");
+    } finally {
+      setLoading(false);
     }
   };
 
   // ✅ Delete file
   const handleDelete = async (id: string, path: string) => {
     try {
+      const headers = await getAuthHeaders();
       const filename = path.split("/").pop();
       const res = await fetch(
         `${EDGE_FUNCTION_URL}?leadid=${lead.leadid}&filename=${filename}`,
@@ -135,12 +166,16 @@ export default function LeadDocuments({ lead }: DocumentProps) {
     } catch (err: any) {
       setMessage(`❌ Delete failed: ${err.message}`);
     }
+    
   };
+  
 
   return (
     <section className="border p-3 rounded-md w-[100%] shadow-md h-[100%]">
       <div className="text-center w-full border-b flex items-center justify-between pt-3 pb-2 px-4">
-        <h3 className="text-3xl text-indigo-600 font-bold mb-2">Upload Documents</h3>
+        <h3 className="text-3xl text-indigo-600 font-bold mb-2">
+          Upload Documents
+        </h3>
 
         <div className="space-x-4 flex justify-end w-[40%] flex-wrap">
           <input
@@ -165,22 +200,32 @@ export default function LeadDocuments({ lead }: DocumentProps) {
           <thead>
             <tr>
               <th className="w-[15%] p-2">Sr No.</th>
-              <th className="w-[60%] border-x border-gray-400 border-solid">File Name</th>
+              <th className="w-[60%] border-x border-gray-400 border-solid">
+                File Name
+              </th>
               <th className="w-[25%]">Actions</th>
             </tr>
           </thead>
           <tbody>
             {documents.map((doc, index) => (
               <tr key={doc.id} className="text-center">
-                <td className="py-2 border border-gray-400 border-solid">{index + 1}.</td>
-                <td className="py-2 border border-gray-400 border-solid">{doc.name}</td>
+                <td className="py-2 border border-gray-400 border-solid">
+                  {index + 1}.
+                </td>
+                <td className="py-2 border border-gray-400 border-solid">
+                  {doc.name}
+                </td>
                 <td className="py-2 border border-gray-400 border-solid flex justify-center items-center">
                   <button
-                    onClick={() => handleDownload(doc.path, doc.name)}
+                    
+                    onClick={() => handleDownload(doc.name)}
+                    disabled={loading}
                     className="text-blue-500 hover:underline pr-2 flex"
                   >
-                    
-                    <p className="p-1"><FaDownload/></p><p>Download</p>
+                    <p className="p-1">
+                      <FaDownload />
+                    </p>
+                    {loading ? "Downloading..." : "Download"}
                   </button>
                   /
                   <button
@@ -189,8 +234,11 @@ export default function LeadDocuments({ lead }: DocumentProps) {
                       setShowModal(true);
                     }}
                     className="text-red-500 hover:underline pl-1 flex"
-                    >
-                    <p className="p-1"><FaTrashCan/></p><p>Delete</p>
+                  >
+                    <p className="p-1">
+                      <FaTrashCan />
+                    </p>
+                    <p>Delete</p>
                   </button>
                 </td>
               </tr>
