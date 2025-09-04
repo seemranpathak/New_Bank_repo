@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "../../supabase";
 import UserDetails from "./UserDetails";
 
+
 export interface User {
   userid: number;
   usertype: string;
@@ -20,6 +21,8 @@ export interface User {
   agreement: number;
   dob: string;
   auth_id: string;
+  name:string;
+  email:string;
 }
 
 export default function ViewUsers() {
@@ -27,7 +30,6 @@ export default function ViewUsers() {
   const [loading, setLoading] = useState(true);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [filter, setFilter] = useState<string>("");
-
 
   useEffect(() => {
   const checkSession = async () => {
@@ -103,32 +105,30 @@ export default function ViewUsers() {
           <p className="text-gray-500">No users found.</p>
         ) : (
           <div className="overflow-x-auto">
-  <table className="min-w-full border border-gray-200 rounded-lg overflow-hidden">
-    <thead className="bg-indigo-600 text-white">
-      <tr>
-        <th className="px-4 py-2 text-left">User ID</th>
-        <th className="px-4 py-2 text-left">Company Name</th>
-        <th className="px-4 py-2 text-left">User Type</th>
-        <th className="px-4 py-2 text-left">City</th>
-        <th className="px-4 py-2 text-left">State</th>
-        <th className="px-4 py-2 text-left">Mobile</th>
-        <th className="px-4 py-2 text-left">Actions</th>
+  <table id="ViewUser" className="min-w-full border  w-[100%] border-gray-200 rounded-lg overflow-hidden">
+    <thead className="bg-indigo-600 text-white  w-[100%]">
+      <tr className="">
+        <th className="text-center py-2 ">Sr No.</th>
+        <th className="text-center py-2 ">Name</th>
+        <th className="text-center py-2 ">User Type</th>
+        <th className="text-center py-2 ">Mobile</th>
+        <th className="text-center py-2 ">State</th>
+        <th className="text-center py-2 ">Actions</th>
       </tr>
     </thead>
     <tbody>
-      {filteredUsers.map((user) => (
+      {filteredUsers.map((user ,index) => (
         <tr
           key={user.userid}
-          className="border-b hover:bg-gray-50 cursor-pointer"
+          className="border-b hover:bg-gray-50 cursor-pointer w-[100%] "
           onClick={() => setSelectedUser(user)}
         >
-          <td className="px-4 py-2">{user.userid}</td>
-          <td className="px-4 py-2">{user.companyname}</td>
-          <td className="px-4 py-2">{user.usertype}</td>
-          <td className="px-4 py-2">{user.city}</td>
-          <td className="px-4 py-2">{user.state}</td>
-          <td className="px-4 py-2">{user.mobile1}</td>
-          <td className="px-4 py-2">
+          <td className=" text-center py-2">{index + 1}</td>
+          <td className="text-center py-2">{user.name}</td>
+          <td className="text-center py-2">{user.usertype}</td>
+          <td className="text-center py-2">{user.mobile1}</td>
+          <td className="text-center py-2">{user.state}</td>
+          <td className="text-center py-2">
             <button
               onClick={(e)=>{
                 e.stopPropagation();
