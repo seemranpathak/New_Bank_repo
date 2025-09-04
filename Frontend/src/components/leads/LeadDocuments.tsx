@@ -102,47 +102,42 @@ export default function LeadDocuments({ lead }: DocumentProps) {
   };
 
   // ✅ Download file (signed URL)
+const handleDownload = async (filename: string) => {
+  try {
+    setLoading(true);
 
-  const handleDownload = async (filename:string) => {
-    try {
-      setLoading(true);
-
-      // Call your Edge Function to get the signed URL
-      const res = await fetch(
-        `https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/Storage-manager?leadid=${lead.leadid}&filename=${filename}`,
-        {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-            // ✅ Important: Send the anon key for authentication
-            // apikey: import.meta.env.VITE_SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-          },
-        }
-      );
-
-      if (!res.ok) {
-        throw new Error("Failed to get signed URL");
+    const res = await fetch(
+      `${EDGE_FUNCTION_URL}?leadid=${lead.leadid}&filename=${filename}`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+        },
       }
+    );
 
-      const data = await res.json();
-      const signedUrl = data.signedUrl;
+    if (!res.ok) throw new Error("Failed to get signed URL");
 
-      // ✅ Force download instead of opening
-      const link = document.createElement("a");
-      link.href = signedUrl;
-      link.target = '_blank';
-      link.download = filename; // Browser will prompt download
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-    } catch (error) {
-      console.error(error);
-      alert("Download failed: Failed to get signed URL");
-    } finally {
-      setLoading(false);
-    }
-  };
+    const data = await res.json();
+    const fileRes = await fetch(data.signedUrl); // fetch actual file
+    const blob = await fileRes.blob();
+
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename; // force download
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
+  } catch (error) {
+    console.error(error);
+    alert("Download failed");
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   // ✅ Delete file
   const handleDelete = async (id: string, path: string) => {
