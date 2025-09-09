@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
-import Phase2UserProfile from "./Phase2UserProfile";
+import Phase2UserProfile from "../../components/Users/Phase2UserProfile";
 import { usePhaseContext } from "../../context/PhaseContext"; // adjust the path if needed
 
-const AddNewUser = () => {
+const AddNewUserPage = () => {
   const { phase, setPhase, authId, setAuthId } = usePhaseContext();
 
   // Load saved phase/authId on mount
@@ -155,4 +155,4 @@ const AddNewUser = () => {
   );
 };
 
-export default AddNewUser;
+export default AddNewUserPage;

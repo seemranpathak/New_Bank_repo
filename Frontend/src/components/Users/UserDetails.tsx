@@ -1,4 +1,5 @@
-import { User } from "./ViewUser"
+import { User } from "../../pages/Users/ViewUsersPage"
+
 
 interface UserProps{
     user:User;
@@ -6,12 +7,10 @@ interface UserProps{
 }
 
 export default function UserDetails({ user, onBack }: UserProps) {
+  // const [active, setActive] = useState(false)
   return (
-    <section className="bg-white rounded-2xl shadow-lg p-8">
-      <button
-        onClick={onBack}
-        className="mb-4 px-4 py-2 bg-gray-200 rounded hover:bg-gray-300"
-      >← Back</button>
+    <section>
+        
             <button
               onClick={onBack}
               className="absolute top-3 right-3 text-gray-500 hover:text-gray-700"
@@ -19,8 +18,9 @@ export default function UserDetails({ user, onBack }: UserProps) {
               ✖
             </button>
             <h3 className="text-2xl font-bold text-indigo-600 mb-4">
-              {user.companyname}
+              User Details
             </h3>
+            <div className="border-b w-[100%] mt-6 mb-8 border-solid border-gray-300 " />
             <div className="space-y-2 flex justify-between">
               <div className="flex flex-col w-[49%]">
                 <div className="flex border border-solid border-gray-400 justify-center items-center">

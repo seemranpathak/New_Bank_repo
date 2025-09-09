@@ -4,13 +4,14 @@ import SignUp from "./pages/AuthPages/SignUp";
 import NotFound from "./pages/OtherPage/NotFound";
 import AppLayout from "./layout/AppLayout";
 import Home from "./pages/Dashboard/Home";
-import AddNewUsers from "./components/Users/AddNewUser";
-import ViewUsers from "./components/Users/ViewUser";
+import AddNewUserPage from "./pages/Users/AddNewUserPage";
+import ViewUsersPage from "./pages/Users/ViewUsersPage";
 import AddNewLead from "./components/leads/AddNewLead";
 import ViewLead from "./components/leads/ViewLead";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import AdminRoute from "./routes/AdminRoute";
 import UserProfiles from "./pages/UserProfiles";
+import UserDetailsPage from "./pages/Users/UserDetailsPage";
 
 
 
@@ -34,13 +35,19 @@ export default function App() {
         {/* Dashboard default route */}
         <Route index element={<Home />} />
 
+
+
         {/* Users */}
         <Route path="add-new-user" element={
-          <AdminRoute><AddNewUsers /></AdminRoute>
+          <AdminRoute><AddNewUserPage /></AdminRoute>
           } />
         <Route path="view-user" element={
-          <AdminRoute><ViewUsers /></AdminRoute>
+          <AdminRoute><ViewUsersPage /></AdminRoute>
           } />
+        <Route path="view-user-details" element={
+          <AdminRoute><UserDetailsPage /></AdminRoute>
+          } />
+
 
         {/* Leads */}
         <Route path="add-new-lead" element={<AddNewLead />} />

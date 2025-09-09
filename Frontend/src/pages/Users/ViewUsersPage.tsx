@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../supabase";
-import UserDetails from "./UserDetails";
+import UserDetailsPage from "../../pages/Users/UserDetailsPage"
 
 
 export interface User {
@@ -25,11 +25,12 @@ export interface User {
   email:string;
 }
 
-export default function ViewUsers() {
+export default function ViewUsersPage() {
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [filter, setFilter] = useState<string>("");
+
 
   useEffect(() => {
   const checkSession = async () => {
@@ -70,10 +71,12 @@ export default function ViewUsers() {
     ? users.filter((user) => user.usertype === filter)
     : users;
 
+
+
   return (
-    <section className="w-full mx-auto">
+    <section className="w-full mx-auto h-full">
       {selectedUser ? (
-        <UserDetails user={selectedUser} onBack={()=>setSelectedUser(null)} />
+        <UserDetailsPage user={selectedUser} onBack={()=>setSelectedUser(null)} />
       ) : (
       <div className="bg-white rounded-2xl shadow-lg p-8">
         <h2 className="text-3xl font-bold text-indigo-600 mb-4 border-b pb-4">
