@@ -6,6 +6,7 @@ import PageMeta from "../components/common/PageMeta";
 import UserCompanyInfo from "../components/UserProfile/UserCompanyInfo";
 
 export default function UserProfiles() {
+
   return (
     <>
       <PageMeta

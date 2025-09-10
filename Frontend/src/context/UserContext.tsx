@@ -5,37 +5,60 @@ import { User } from "../pages/Users/ViewUsersPage";
 interface UserContextType {
   user: User | null;
   setUser: (user: User | null) => void;
+  isLoading: boolean;
 }
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
 
 export function UserProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    async function fetchLoggedInUser() {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.user) return;
+    let listener: any;
+
+    const fetchUser = async () => {
+      setIsLoading(true);
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) {
+        console.error(sessionError);
+        setUser(null);
+        setIsLoading(false);
+        return;
+      }
+
+      if (!session?.user) {
+        setUser(null);
+        setIsLoading(false);
+        return;
+      }
 
       const { data, error } = await supabase
         .from("Users")
         .select("*")
-        .eq("auth_id", session.user.id) // ✅ fetch only logged-in user's row
+        .eq("auth_id", session.user.id)
         .single();
 
-      if (error) {
-        console.error("Failed to fetch logged-in user:", error);
-        return;
-      }
+      if (error) console.error("Failed to fetch user:", error);
+      setUser(data as User || null);
+      setIsLoading(false);
+    };
 
-      setUser(data as User);
-    }
+    // Initial fetch
+    fetchUser();
 
-    fetchLoggedInUser();
+    // Listen for auth changes
+    listener = supabase.auth.onAuthStateChange((_event, session) => {
+      fetchUser();
+    });
+
+    return () => {
+      listener?.subscription?.unsubscribe();
+    };
   }, []);
 
   return (
-    <UserContext.Provider value={{ user, setUser }}>
+    <UserContext.Provider value={{ user, setUser, isLoading }}>
       {children}
     </UserContext.Provider>
   );
@@ -43,8 +66,6 @@ export function UserProvider({ children }: { children: ReactNode }) {
 
 export function useUser() {
   const context = useContext(UserContext);
-  if (!context) {
-    throw new Error("useUser must be used inside UserProvider");
-  }
+  if (!context) throw new Error("useUser must be used inside UserProvider");
   return context;
 }
