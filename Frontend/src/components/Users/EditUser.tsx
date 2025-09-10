@@ -2,11 +2,11 @@ import { useState } from "react";
 import { supabase } from "../../supabase";
 import { useUser } from "../../context/UserContext"
 
-export interface EditUserProps {
-  onDone: (upDatedUser: any) => void;
+interface EditUserProps {
+  setActive: (active: boolean) => void; // only need this to go back
 }
 
-function EditUser({ onDone }: EditUserProps) {
+function EditUser({ setActive }: EditUserProps) {
   const { user, setUser } = useUser(); // ✅ get user + setter from context
 
   // If no user is set in context
@@ -35,7 +35,7 @@ function EditUser({ onDone }: EditUserProps) {
   const [message, setMessage] = useState("");
 
   // Handle input changes
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
@@ -45,6 +45,7 @@ function EditUser({ onDone }: EditUserProps) {
     e.preventDefault();
     setLoading(true);
     setMessage("");
+    setActive(false); 
 
     const {
       data: { session },
@@ -204,17 +205,22 @@ function EditUser({ onDone }: EditUserProps) {
       className="block w-full mb-3 p-2 border rounded"
     />
 
-    <label className="block text-sm font-medium mb-1">Gender</label>
-    <input
+    <label htmlFor="gender" className="block text-sm font-medium mb-1">Gender</label>
+    <select
+      id="gender"
       name="gender"
       value={formData.gender}
       onChange={handleChange}
-      placeholder="Gender"
       className="block w-full mb-3 p-2 border rounded"
-    />
+    >
+      <option value="">Select Gender</option>
+      <option value="Male">Male</option>
+      <option value="Female">Female</option>
+    </select>
 
-    <label className="block text-sm font-medium mb-1">Date of Birth</label>
+    <label htmlFor="dob" className="block text-sm font-medium mb-1">Date of Birth</label>
     <input
+      id="dob"
       name="dob"
       type="date"
       value={formData.dob}

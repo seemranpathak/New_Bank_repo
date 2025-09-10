@@ -30,10 +30,7 @@ function UserDetailsPage() {
 
       {active ? (
         <EditUser
-          onDone={(updatedUser) => {
-            setUser(updatedUser);
-            setActive(false);
-          }}
+          setActive = {setActive}
         />
       ) : (
         <UserDetails />
