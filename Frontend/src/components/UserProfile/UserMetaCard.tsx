@@ -34,7 +34,7 @@ export default function UserMetaCard() {
 
     try {
       // ✅ Directly update Users table using userid
-      const { error, data } = await supabase
+      const { error } = await supabase
         .from("Users")
         .update({
           name: formData.name,
