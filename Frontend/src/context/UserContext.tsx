@@ -48,7 +48,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
     fetchUser();
 
     // Listen for auth changes
-    listener = supabase.auth.onAuthStateChange((_event, session) => {
+    listener = supabase.auth.onAuthStateChange((_event) => {
       fetchUser();
     });
 
