@@ -1,18 +1,15 @@
-import { User } from "../../pages/Users/ViewUsersPage"
+import { useUser } from "../../context/UserContext"
 
+export default function UserDetails() {
 
-interface UserProps{
-    user:User;
-    onBack: ()=>void;
-}
+  const { user, setUser} = useUser();
+  if (!user) return null;
 
-export default function UserDetails({ user, onBack }: UserProps) {
-  // const [active, setActive] = useState(false)
   return (
     <section>
-        
+
             <button
-              onClick={onBack}
+              onClick={()=>{setUser(null)}}
               className="absolute top-3 right-3 text-gray-500 hover:text-gray-700"
             >
               ✖

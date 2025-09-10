@@ -1,13 +1,19 @@
 import { useState } from "react";
-import { User } from "../../pages/Users/ViewUsersPage";
 import { supabase } from "../../supabase";
+import { useUser } from "../../context/UserContext"
 
 export interface EditUserProps {
-  user: User;
-  onDone:(upDatedUser: User)=>void;
+  onDone: (upDatedUser: any) => void;
 }
 
-function EditUser({ user, onDone }: EditUserProps) {
+function EditUser({ onDone }: EditUserProps) {
+  const { user, setUser } = useUser(); // ✅ get user + setter from context
+
+  // If no user is set in context
+  if (!user) {
+    return <p>No user selected</p>;
+  }
+
   const [formData, setFormData] = useState({
     usertype: user.usertype || "",
     companyname: user.companyname || "",
@@ -31,7 +37,7 @@ function EditUser({ user, onDone }: EditUserProps) {
   // Handle input changes
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   // Save user updates
@@ -39,18 +45,19 @@ function EditUser({ user, onDone }: EditUserProps) {
     e.preventDefault();
     setLoading(true);
     setMessage("");
-const {
-  data: { session },
-} = await supabase.auth.getSession();
+
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+
     try {
       const res = await fetch(
-        `https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/dynamic-processor/api/admin/update-user/${user.userid}`, 
+        `https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/dynamic-processor/api/admin/update-user/${user.userid}`,
         {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",
-            // add Authorization if required:
-            Authorization: `Bearer ${session?.access_token}`
+            Authorization: `Bearer ${session?.access_token}`,
           },
           body: JSON.stringify(formData),
         }
@@ -60,22 +67,21 @@ const {
       if (!res.ok) throw new Error(data.error || "Failed to update user");
 
       setMessage("✅ User updated successfully!");
-      setTimeout(() => {
-      onDone({ 
-        ...user,
-        ...formData ,
-        pincode: formData.pincode ? Number(formData.pincode) : null,
-        mobile1: formData.mobile1 ? Number(formData.mobile1) : 0,
-      }); 
-      }, 1000);
 
+      setTimeout(() => {
+        setUser({
+          ...user,
+          ...formData,
+          pincode: formData.pincode ? Number(formData.pincode) : null,
+          mobile1: formData.mobile1 ? Number(formData.mobile1) : 0,
+        });
+      }, 1000);
     } catch (err: any) {
       setMessage(`❌ ${err.message}`);
     } finally {
       setLoading(false);
     }
   };
-
   return (
    <section className="bg-white w-[100%] h-[100%] flex flex-col  items-center">
   <form
