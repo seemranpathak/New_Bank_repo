@@ -52,10 +52,12 @@ export default function App() {
         {/* Leads */}
         <Route path="add-new-lead" element={<AddNewLead />} />
         <Route path="view-lead" element={<ViewLead />} />
-      </Route>
 
+        
       {/* UserProfile */}
       <Route path="profile" element={<UserProfiles />} />
+      </Route>
+
 
       {/* Fallback */}
       <Route path="*" element={<NotFound />} />

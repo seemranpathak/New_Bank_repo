@@ -1,16 +1,99 @@
+import { useState, useEffect } from "react";
 import { useModal } from "../../hooks/useModal";
 import { Modal } from "../ui/modal";
 import Button from "../ui/button/Button";
 import Input from "../form/input/InputField";
 import Label from "../form/Label";
+import { useUser } from "../../context/UserContext";
+import { supabase } from "../../supabase";
 
 export default function UserAddressCard() {
   const { isOpen, openModal, closeModal } = useModal();
-  const handleSave = () => {
-    // Handle save logic here
-    console.log("Saving changes...");
-    closeModal();
+  const { user, setUser } = useUser();
+
+  const [formData, setFormData] = useState({
+    add1: "",
+    add2: "",
+    city: "",
+    state: "",
+    pincode: "",
+  });
+
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
+
+  // ✅ Sync form with context whenever user changes
+  useEffect(() => {
+    if (user) {
+      setFormData({
+        add1: user.add1 || "",
+        add2: user.add2 || "",
+        city: user.city || "",
+        state: user.state || "",
+        pincode: user.pincode?.toString() || "",
+      });
+    }
+  }, [user]);
+
+  if (!user) return null;
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
+
+ const handleSave = async () => {
+  setLoading(true);
+  setMessage("");
+
+  try {
+    // ✅ Log session to confirm
+    const { data: { session } } = await supabase.auth.getSession();
+    console.log("DEBUG: session", session);
+
+    if (!session?.user) {
+      throw new Error("No logged-in user found. Please log in again.");
+    }
+
+    console.log("DEBUG: Updating user with data", formData);
+
+    // ✅ Update user row using userid from context (not auth_id)
+    const { data, error } = await supabase
+      .from("Users")
+      .update({
+        add1: formData.add1,
+        add2: formData.add2,
+        city: formData.city,
+        state: formData.state,
+        pincode: Number(formData.pincode),
+      })
+      .eq("userid", user.userid) // ✅ Use userid from context
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    console.log("DEBUG: Updated row", data);
+
+    if (!data) {
+      throw new Error("No user found to update. Please check your database.");
+    }
+
+    // ✅ Update global context with new user data
+    setUser(data);
+
+    setMessage("✅ Address updated successfully!");
+    closeModal();
+  } catch (err: any) {
+    console.error("Update error:", err);
+    setMessage(`❌ ${err.message}`);
+  } finally {
+    setLoading(false);
+  }
+};
+
+  
+
   return (
     <>
       <div className="p-5 border border-gray-200 rounded-2xl dark:border-gray-800 lg:p-6">
@@ -22,39 +105,28 @@ export default function UserAddressCard() {
 
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-7 2xl:gap-x-32">
               <div>
-                <p className="mb-2 text-xs leading-normal text-gray-500 dark:text-gray-400">
-                  Country
-                </p>
-                <p className="text-sm font-medium text-gray-800 dark:text-white/90">
-                  United States.
-                </p>
+                <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">Main Address</p>
+                <p className="text-sm font-medium text-gray-800 dark:text-white/90">{user.add1}</p>
               </div>
 
               <div>
-                <p className="mb-2 text-xs leading-normal text-gray-500 dark:text-gray-400">
-                  City/State
-                </p>
-                <p className="text-sm font-medium text-gray-800 dark:text-white/90">
-                  Phoenix, Arizona, United States.
-                </p>
+                <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">Alternate Address</p>
+                <p className="text-sm font-medium text-gray-800 dark:text-white/90">{user.add2}</p>
               </div>
 
               <div>
-                <p className="mb-2 text-xs leading-normal text-gray-500 dark:text-gray-400">
-                  Postal Code
-                </p>
-                <p className="text-sm font-medium text-gray-800 dark:text-white/90">
-                  ERT 2489
-                </p>
+                <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">City</p>
+                <p className="text-sm font-medium text-gray-800 dark:text-white/90">{user.city}</p>
               </div>
 
               <div>
-                <p className="mb-2 text-xs leading-normal text-gray-500 dark:text-gray-400">
-                  TAX ID
-                </p>
-                <p className="text-sm font-medium text-gray-800 dark:text-white/90">
-                  AS4568384
-                </p>
+                <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">State</p>
+                <p className="text-sm font-medium text-gray-800 dark:text-white/90">{user.state}</p>
+              </div>
+
+              <div>
+                <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">Pincode</p>
+                <p className="text-sm font-medium text-gray-800 dark:text-white/90">{user.pincode}</p>
               </div>
             </div>
           </div>
@@ -82,46 +154,52 @@ export default function UserAddressCard() {
           </button>
         </div>
       </div>
+
       <Modal isOpen={isOpen} onClose={closeModal} className="max-w-[700px] m-4">
         <div className="relative w-full p-4 overflow-y-auto bg-white no-scrollbar rounded-3xl dark:bg-gray-900 lg:p-11">
-          <div className="px-2 pr-14">
-            <h4 className="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90">
-              Edit Address
-            </h4>
-            <p className="mb-6 text-sm text-gray-500 dark:text-gray-400 lg:mb-7">
-              Update your details to keep your profile up-to-date.
-            </p>
-          </div>
-          <form className="flex flex-col">
-            <div className="px-2 overflow-y-auto custom-scrollbar">
-              <div className="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-2">
-                <div>
-                  <Label>Country</Label>
-                  <Input type="text" value="United States" />
-                </div>
+          <h4 className="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90">Edit Address</h4>
+          <p className="mb-6 text-sm text-gray-500 dark:text-gray-400 lg:mb-7">
+            Update your address details.
+          </p>
 
-                <div>
-                  <Label>City/State</Label>
-                  <Input type="text" value="Arizona, United States." />
-                </div>
+          <form className="flex flex-col gap-4">
+            <div className="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-2">
+              <div>
+                <Label>Main Address</Label>
+                <Input name="add1" value={formData.add1} onChange={handleChange} />
+              </div>
 
-                <div>
-                  <Label>Postal Code</Label>
-                  <Input type="text" value="ERT 2489" />
-                </div>
+              <div>
+                <Label>Alternate Address</Label>
+                <Input name="add2" value={formData.add2} onChange={handleChange} />
+              </div>
 
-                <div>
-                  <Label>TAX ID</Label>
-                  <Input type="text" value="AS4568384" />
-                </div>
+              <div>
+                <Label>City</Label>
+                <Input name="city" value={formData.city} onChange={handleChange} />
+              </div>
+
+              <div>
+                <Label>State</Label>
+                <Input name="state" value={formData.state} onChange={handleChange} />
+              </div>
+
+              <div>
+                <Label>Pincode</Label>
+                <Input name="pincode" value={formData.pincode} onChange={handleChange} />
               </div>
             </div>
+
+            {message && (
+              <p className="text-sm mt-2 text-center text-red-500">{message}</p>
+            )}
+
             <div className="flex items-center gap-3 px-2 mt-6 lg:justify-end">
               <Button size="sm" variant="outline" onClick={closeModal}>
                 Close
               </Button>
-              <Button size="sm" onClick={handleSave}>
-                Save Changes
+              <Button size="sm" onClick={handleSave} disabled={loading}>
+                {loading ? "Saving..." : "Save Changes"}
               </Button>
             </div>
           </form>
