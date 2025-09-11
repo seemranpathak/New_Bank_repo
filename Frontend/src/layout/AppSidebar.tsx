@@ -2,10 +2,16 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import PLJ_logo from '../icons/lawjunction-logo.png'
 import PLJ_Icon from "../assets/PLJ-icon.png"
+import { IoDocumentsOutline } from "react-icons/io5";
+import { IoReceiptOutline } from "react-icons/io5";
+import { TbUsers } from "react-icons/tb";
+
+
+
+
 
 // Assume these icons are imported from an icon library
 import {
-  CalenderIcon,
   ChevronDownIcon,
   GridIcon,
   HorizontaLDots,
@@ -27,7 +33,7 @@ const navItems: NavItem[] = [
     path: '/',
   },
   {
-    icon: <CalenderIcon />,
+    icon: <TbUsers />,
     name: "Users",
     subItems: [
       { name: "Add New", path: "/add-new-user", pro: false },
@@ -35,7 +41,7 @@ const navItems: NavItem[] = [
     ],
   },
   {
-    icon: <CalenderIcon />,
+    icon: <IoDocumentsOutline />,
     name: "Leads",
     subItems: [
       { name: "Add New", path: "/add-new-lead", pro: false },
@@ -43,7 +49,7 @@ const navItems: NavItem[] = [
     ],
   },
   {
-    icon: <CalenderIcon />,
+    icon: <IoReceiptOutline />,
     name: "Billing",
     subItems: [
       { name: "Invoices", path: "/invoices", pro: false },
