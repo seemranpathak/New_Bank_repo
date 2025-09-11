@@ -1,34 +1,34 @@
 import { useState } from "react";
 import { supabase } from "../../supabase";
-import { useUser } from "../../context/UserContext"
+import { useSelectedUser } from "../../context/SelectedUserContext"
 
 interface EditUserProps {
   setActive: (active: boolean) => void; // only need this to go back
 }
 
 function EditUser({ setActive }: EditUserProps) {
-  const { user, setUser } = useUser(); // ✅ get user + setter from context
+  const { selectedUser, setSelectedUser } = useSelectedUser(); // ✅ get user + setter from context
 
-  // If no user is set in context
-  if (!user) {
+
+  if (!selectedUser) {
     return <p>No user selected</p>;
   }
 
   const [formData, setFormData] = useState({
-    usertype: user.usertype || "",
-    companyname: user.companyname || "",
-    companyzone: user.companyzone || "",
-    companybranch: user.companybranch || "",
-    mobile1: user.mobile1 || "",
-    add1: user.add1 || "",
-    add2: user.add2 || "",
-    state: user.state || "",
-    city: user.city || "",
-    pincode: user.pincode || "",
-    gender: user.gender || "",
-    dob: user.dob || "",
-    name: user.name || "",
-    email: user.email || "",
+    usertype: selectedUser.usertype || "",
+    companyname: selectedUser.companyname || "",
+    companyzone: selectedUser.companyzone || "",
+    companybranch: selectedUser.companybranch || "",
+    mobile1: selectedUser.mobile1 || "",
+    add1: selectedUser.add1 || "",
+    add2: selectedUser.add2 || "",
+    state: selectedUser.state || "",
+    city: selectedUser.city || "",
+    pincode: selectedUser.pincode || "",
+    gender: selectedUser.gender || "",
+    dob: selectedUser.dob || "",
+    name: selectedUser.name || "",
+    email: selectedUser.email || "",
   });
 
   const [loading, setLoading] = useState(false);
@@ -53,7 +53,7 @@ function EditUser({ setActive }: EditUserProps) {
 
     try {
       const res = await fetch(
-        `https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/dynamic-processor/api/admin/update-user/${user.userid}`,
+        `https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/dynamic-processor/api/admin/update-user/${selectedUser.userid}`,
         {
           method: "PUT",
           headers: {
@@ -70,8 +70,8 @@ function EditUser({ setActive }: EditUserProps) {
       setMessage("✅ User updated successfully!");
 
       setTimeout(() => {
-        setUser({
-          ...user,
+        setSelectedUser({
+          ...selectedUser,
           ...formData,
           pincode: formData.pincode ? Number(formData.pincode) : null,
           mobile1: formData.mobile1 ? Number(formData.mobile1) : 0,

@@ -3,7 +3,7 @@ import { supabase } from "../supabase";
 import { User } from "../pages/Users/ViewUsersPage";
 
 interface UserContextType {
-  user: User | null;
+  user: User | null;             // Logged-in user (admin/lawyer/bank)
   setUser: (user: User | null) => void;
   isLoading: boolean;
 }
@@ -19,6 +19,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
 
     const fetchUser = async () => {
       setIsLoading(true);
+
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
       if (sessionError) {
         console.error(sessionError);
@@ -28,11 +29,13 @@ export function UserProvider({ children }: { children: ReactNode }) {
       }
 
       if (!session?.user) {
+        // No logged-in user
         setUser(null);
         setIsLoading(false);
         return;
       }
 
+      // Fetch the logged-in user's record
       const { data, error } = await supabase
         .from("Users")
         .select("*")
@@ -40,14 +43,12 @@ export function UserProvider({ children }: { children: ReactNode }) {
         .single();
 
       if (error) console.error("Failed to fetch user:", error);
-      setUser(data as User || null);
+      setUser(data ? (data as User) : null);
       setIsLoading(false);
     };
 
-    // Initial fetch
     fetchUser();
 
-    // Listen for auth changes
     listener = supabase.auth.onAuthStateChange((_event) => {
       fetchUser();
     });

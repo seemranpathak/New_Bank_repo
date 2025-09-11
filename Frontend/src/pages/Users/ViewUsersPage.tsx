@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../supabase";
 import UserDetailsPage from "../../pages/Users/UserDetailsPage";
-import { useUser } from "../../context/UserContext"; // ✅ use context
+import { useSelectedUser } from "../../context/SelectedUserContext";
 
 export interface User {
   userid: number;
@@ -30,25 +30,7 @@ export default function ViewUsersPage() {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<string>("");
 
-  const { user, setUser } = useUser(); // ✅ replaces selectedUser state
-
-  useEffect(() => {
-    const checkSession = async () => {
-      const {
-        data: { session },
-        error,
-      } = await supabase.auth.getSession();
-
-      if (error) {
-        console.error("Error fetching session:", error);
-      } else {
-        console.log("JWT access token:", session?.access_token);
-        console.log("User metadata:", session?.user.user_metadata);
-      }
-    };
-
-    checkSession();
-  }, []);
+  const { selectedUser, setSelectedUser } = useSelectedUser();
 
   useEffect(() => {
     fetchUsers();
@@ -61,7 +43,11 @@ export default function ViewUsersPage() {
     if (error) {
       console.error("Error fetching users:", error);
     } else {
-      setUsers(data || []);
+      // Exclude admin users
+      const filtered = (data || []).filter(
+        (u) => u.usertype.toLowerCase() !== "admin"
+      );
+      setUsers(filtered);
     }
     setLoading(false);
   };
@@ -72,7 +58,7 @@ export default function ViewUsersPage() {
 
   return (
     <section className="w-full mx-auto h-full">
-      {user ? ( // ✅ check context instead of selectedUser
+      {selectedUser ? (
         <UserDetailsPage />
       ) : (
         <div className="bg-white rounded-2xl shadow-lg p-8">
@@ -82,7 +68,10 @@ export default function ViewUsersPage() {
 
           {/* Filter Dropdown */}
           <div className="mb-6">
-            <label htmlFor="filter" className="block mb-2 text-gray-700 font-medium">
+            <label
+              htmlFor="filter"
+              className="block mb-2 text-gray-700 font-medium"
+            >
               Filter by User Type
             </label>
             <select
@@ -106,11 +95,8 @@ export default function ViewUsersPage() {
             <p className="text-gray-500">No users found.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table
-                id="ViewUser"
-                className="min-w-full border w-[100%] border-gray-200 rounded-lg overflow-hidden"
-              >
-                <thead className="bg-indigo-600 text-white w-[100%]">
+              <table className="min-w-full border w-full border-gray-200 rounded-lg overflow-hidden">
+                <thead className="bg-indigo-600 text-white">
                   <tr>
                     <th className="text-center py-2">Sr No.</th>
                     <th className="text-center py-2">Name</th>
@@ -124,8 +110,8 @@ export default function ViewUsersPage() {
                   {filteredUsers.map((u, index) => (
                     <tr
                       key={u.userid}
-                      className="border-b hover:bg-gray-50 cursor-pointer w-[100%]"
-                      onClick={() => setUser(u)} // ✅ use context
+                      className="border-b hover:bg-gray-50 cursor-pointer"
+                      onClick={() => setSelectedUser(u)}
                     >
                       <td className="text-center py-2">{index + 1}</td>
                       <td className="text-center py-2">{u.name}</td>
@@ -136,7 +122,7 @@ export default function ViewUsersPage() {
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
-                            setUser(u); // ✅ use context
+                            setSelectedUser(u);
                           }}
                           className="px-3 py-1 bg-indigo-600 text-white rounded-md hover:bg-indigo-700"
                         >

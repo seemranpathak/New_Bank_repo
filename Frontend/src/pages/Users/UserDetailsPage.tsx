@@ -1,20 +1,20 @@
 import { useState } from "react";
 import UserDetails from "../../components/Users/UserDetails";
 import EditUser from "../../components/Users/EditUser";
-import { useUser } from "../../context/UserContext";
+import { useSelectedUser } from "../../context/SelectedUserContext";
 
 function UserDetailsPage() {
-  const { user, setUser } = useUser();
+  const { selectedUser, setSelectedUser } = useSelectedUser(); // ✅ use selected user context
   const [active, setActive] = useState(false);
 
-  if (!user) return <p>No user selected</p>;
+  if (!selectedUser) return <p>No user selected</p>;
 
   return (
-    <section className="w-[100%] h-[100dbh] bg-white border rounded-xl shadow-lg p-8">
+    <section className="w-full h-full bg-white border rounded-xl shadow-lg p-8">
       <div className="flex justify-between">
         {!active && (
           <button
-            onClick={() => setUser(null)}
+            onClick={() => setSelectedUser(null)} // ✅ clears selected user only
             className="mb-5 px-4 py-2 bg-gray-200 rounded hover:bg-gray-300"
           >
             ← Back
@@ -29,9 +29,7 @@ function UserDetailsPage() {
       </div>
 
       {active ? (
-        <EditUser
-          setActive = {setActive}
-        />
+        <EditUser setActive={setActive} />
       ) : (
         <UserDetails />
       )}

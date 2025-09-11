@@ -9,6 +9,7 @@ import { ThemeProvider } from "./context/ThemeContext.tsx";
 import { BrowserRouter } from "react-router-dom"; // <-- Add this
 import { PhaseProvider } from "./context/PhaseContext.tsx"
 import { UserProvider } from "./context/UserContext.tsx"
+import { SelectedUserProvider } from "./context/SelectedUserContext.tsx";
 
 
 createRoot(document.getElementById("root")!).render(
@@ -18,7 +19,9 @@ createRoot(document.getElementById("root")!).render(
           <ThemeProvider>
               <AppWrapper>
                 <UserProvider>
-                  <App />
+                  <SelectedUserProvider>
+                    <App />
+                  </SelectedUserProvider>
                 </UserProvider>
               </AppWrapper>
           </ThemeProvider>
