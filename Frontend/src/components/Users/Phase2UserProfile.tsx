@@ -4,10 +4,11 @@ import { usePhaseContext } from "../../context/PhaseContext";
 interface Phase2Props {
   authId: string;
   onComplete: () => void; // callback to go back to Phase 1
+  currentUserRole: string;
 }
 
 interface UserData {
-  usertype: string;
+  // usertype: string;
   companyname?: string | null;
   companyzone?: string | null;
   companybranch?: string | null;
@@ -21,11 +22,12 @@ interface UserData {
   dob: string;
 }
 
-const Phase2UserProfile: React.FC<Phase2Props> = ({ authId, onComplete }) => {
+const Phase2UserProfile: React.FC<Phase2Props> = ({ authId, onComplete, currentUserRole }) => {
   const { setPhase } = usePhaseContext();
+  const [ errors, setErrors ] = useState<{ [key: string]: string }>({});
 
   const [userData, setFormData] = useState<UserData>({
-    usertype: "",
+    // usertype: "",
     companyname: null,
     companyzone: null,
     companybranch: null,
@@ -38,7 +40,8 @@ const Phase2UserProfile: React.FC<Phase2Props> = ({ authId, onComplete }) => {
     gender: "",
     dob: "",
   });
-
+  
+  console.log(currentUserRole);
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
@@ -46,21 +49,39 @@ const Phase2UserProfile: React.FC<Phase2Props> = ({ authId, onComplete }) => {
       [name]: name === "pincode" ? (value ? Number(value) : null) : value,
     }));
   };
-
 const handleSubmit = async (e: React.FormEvent) => {
   e.preventDefault();
-  try {
-    const API_BASE_URL =
-      import.meta.env.VITE_BACKEND_URL;
 
+  // Clear previous errors
+  setErrors({});
+
+  const newErrors: { [key: string]: string } = {};
+
+  // if (!userData.usertype) newErrors.usertype = "User type is required";
+  if (!userData.add1) newErrors.add1 = "Address line 1 is required";
+  if (!userData.state) newErrors.state = "State is required";
+  if (!userData.city) newErrors.city = "City is required";
+  if (!userData.gender) newErrors.gender = "Gender is required";
+  if (!userData.dob) newErrors.dob = "Date of birth is required";
+
+  // If there are errors, stop submission
+  if (Object.keys(newErrors).length > 0) {
+    setErrors(newErrors);
+    return;
+  }
+
+  // Continue with API call if no errors
+  try {
+    const API_BASE_URL = import.meta.env.VITE_BACKEND_URL;
     const response = await fetch(`${API_BASE_URL}/api/update-user/${authId}`, {
       method: "PUT",
       headers: {
-         "Content-Type": "application/json",
-         "Authorization": `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`
-        },
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+      },
       body: JSON.stringify({ authId, ...userData }),
     });
+
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
       throw new Error(errorData.error || `Request failed with ${response.status}`);
@@ -74,6 +95,8 @@ const handleSubmit = async (e: React.FormEvent) => {
 };
 
 
+
+
   return (
     <section className="h-full w-[100%] ">
       <form onSubmit={handleSubmit} className="space-y-4 w-[100%] p-6 border rounded shadow">
@@ -85,23 +108,28 @@ const handleSubmit = async (e: React.FormEvent) => {
 
         <h3 className="text-2xl font-semibold pt-5 underline" >User Details</h3>
         <div className="flex justify-between flex-wrap space-y-5">
-          <div className="w-[45%]">
-            <label htmlFor="userType" className="font-semibold text-lg">User Type</label>
-            <select
-              id="userType"
-              name="usertype"
-              value={userData.usertype}
-              onChange={handleChange}
-              className="border border-gray-400 p-2 w-full rounded"
-              required
-            >
-              <option value="">Select User Type</option>
-              <option value="Admin">Admin</option>
-              <option value="Bank">Bank</option>
-              <option value="Lawyer">Lawyer</option>
-              <option value="Customer">Customer</option>
-            </select>
-          </div>
+          {/* <div className="w-[45%]"> */}
+            {/* <label htmlFor="userType" className="font-semibold text-lg">User Type</label> */}
+              {/* <select
+                id="userType"
+                name="usertype"
+                value={userData.usertype}
+                onChange={handleChange}
+                className="border border-gray-400 p-2 w-full rounded"
+                required
+              >
+                <option value="">Select User Type</option> */}
+                {/* Only show Admin if current user is NOT Relationship-Manager
+                {currentUserRole !== "Relationship-Manager" && (
+                  <option value="Admin">Admin</option>
+                )} */}
+                {/* <option value="Bank">Bank</option>
+                <option value="Relationship-Manager">Relationship-Manager</option>
+                <option value="Lawyer">Lawyer</option>
+                <option value="Customer">Customer</option>
+              </select> */}
+              {/* {errors.usertype && <p className="text-red-600 mt-1">{errors.usertype}</p>} */}
+          {/* </div> */}
 
           <div className="w-[45%]">
             <label htmlFor="gender" className="font-semibold text-lg">Gender</label>
@@ -117,6 +145,7 @@ const handleSubmit = async (e: React.FormEvent) => {
               <option value="Male">Male</option>
               <option value="Female">Female</option>
             </select>
+            {errors.gender && <p className="text-red-600 mt-1">{errors.gender}</p>}
           </div>
 
 
@@ -129,6 +158,7 @@ const handleSubmit = async (e: React.FormEvent) => {
               onChange={handleChange}
               className="border border-gray-400 p-2 w-full rounded"
             />
+            {errors.mobile1 && <p className="text-red-600 mt-1">{errors.mobile1}</p>}
           </div>
 
           <div className="w-[45%]">
@@ -140,6 +170,7 @@ const handleSubmit = async (e: React.FormEvent) => {
               onChange={handleChange}
               className="border border-gray-400 p-2 w-full rounded"
             />
+            {errors.dob && <p className="text-red-600 mt-1">{errors.dob}</p>}
           </div>
         </div>
 
@@ -199,6 +230,7 @@ const handleSubmit = async (e: React.FormEvent) => {
               onChange={handleChange}
               className="border border-gray-400 p-2 w-full rounded"
             />
+            {errors.add1 && <p className="text-red-600 mt-1">{errors.add1}</p>}
           </div>
 
           <div className="w-[45%]">
@@ -210,6 +242,7 @@ const handleSubmit = async (e: React.FormEvent) => {
               onChange={handleChange}
               className="border border-gray-400 p-2 w-full rounded"
             />
+            {errors.add2 && <p className="text-red-600 mt-1">{errors.add2}</p>}
           </div>
 
           <div className="w-[45%]">
@@ -221,6 +254,7 @@ const handleSubmit = async (e: React.FormEvent) => {
               onChange={handleChange}
               className="border border-gray-400 p-2 w-full rounded"
             />
+             {errors.state && <p className="text-red-600 mt-1">{errors.state}</p>}
           </div>
 
           <div className="w-[45%]">
@@ -232,6 +266,7 @@ const handleSubmit = async (e: React.FormEvent) => {
               onChange={handleChange}
               className="border border-gray-400 p-2 w-full rounded"
             />
+            {errors.city && <p className="text-red-600 mt-1">{errors.city}</p>}
           </div>
 
           <div className="w-[45%]">

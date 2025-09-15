@@ -9,9 +9,9 @@ import ViewUsersPage from "./pages/Users/ViewUsersPage";
 import AddNewLead from "./components/leads/AddNewLead";
 import ViewLead from "./components/leads/ViewLead";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
-import AdminRoute from "./routes/AdminRoute";
 import UserProfiles from "./pages/UserProfiles";
 import UserDetailsPage from "./pages/Users/UserDetailsPage";
+import UserRoute from "./routes/UserRoute";
 
 
 
@@ -39,13 +39,13 @@ export default function App() {
 
         {/* Users */}
         <Route path="add-new-user" element={
-          <AdminRoute><AddNewUserPage /></AdminRoute>
+          <UserRoute><AddNewUserPage /></UserRoute>
           } />
         <Route path="view-user" element={
-          <AdminRoute><ViewUsersPage /></AdminRoute>
+          <UserRoute><ViewUsersPage /></UserRoute>
           } />
         <Route path="view-user-details" element={
-          <AdminRoute><UserDetailsPage /></AdminRoute>
+          <UserRoute><UserDetailsPage /></UserRoute>
           } />
 
 

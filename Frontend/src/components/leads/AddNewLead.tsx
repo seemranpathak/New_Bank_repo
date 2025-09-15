@@ -4,7 +4,7 @@ import { supabase } from "../../supabase";
 export default function AddNewLead() {
   const [formData, setFormData] = useState({
     // userid: "",
-    lawyerid: "",
+    // lawyerid: "",
     bankid: "",
     handledbyid: "",
     leadtype: "",
@@ -36,7 +36,7 @@ export default function AddNewLead() {
       {
         ...formData,
         // userid: parseInt(formData.userid, 10),
-        lawyerid: formData.lawyerid ? parseInt(formData.lawyerid, 10) : null,
+        // lawyerid: formData.lawyerid ? parseInt(formData.lawyerid, 10) : null,
         bankid: parseInt(formData.bankid, 10),
         handledbyid: formData.handledbyid ? parseInt(formData.handledbyid, 10) : null,
         createdt: currentTime,
@@ -51,7 +51,7 @@ export default function AddNewLead() {
       alert("Lead added successfully!");
       setFormData({
         // userid: "",
-        lawyerid: "",
+        // lawyerid: "",
         bankid: "",
         handledbyid: "",
         leadtype: "",
@@ -81,7 +81,7 @@ export default function AddNewLead() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {[
               // { label: "User ID", name: "userid", type: "number" },
-              { label: "Lawyer ID", name: "lawyerid", type: "number" },
+              // { label: "Lawyer ID", name: "lawyerid", type: "number" },
               { label: "Bank ID", name: "bankid", type: "number" },
               { label: "Handled By ID", name: "handledbyid", type: "number" },
               { label: "Lead Type", name: "leadtype", type: "text" },

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useMemo } from "react";
 import { Link, useLocation } from "react-router-dom";
 import PLJ_logo from '../icons/lawjunction-logo.png'
 import PLJ_Icon from "../assets/PLJ-icon.png"
@@ -98,10 +98,23 @@ const AppSidebar: React.FC = () => {
   }, []);
 
   // Compute menu items based on user type
-  const filteredNavItems =
-    userType?.toLowerCase() === "admin"
-      ? navItems
-      : navItems.filter(item => item.name !== "Users" && item.name !== "Billing");
+  const filteredNavItems = useMemo(() => {
+  if (!userType) return [];
+
+  switch (userType.toLowerCase()) {
+    case "admin":
+      return navItems; // full access
+    case "relationship-manager":
+      return navItems.filter(
+        (item) => item.name !== "Billing" // RM cannot see Billing
+      );
+    default:
+      // other user types see only relevant menus (example: Leads only)
+      return navItems.filter(
+        (item) => item.name !== "Users" && item.name !== "Billing"
+      );
+  }
+}, [userType]);
 
   useEffect(() => {
     if (openSubmenu !== null) {

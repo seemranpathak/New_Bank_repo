@@ -11,11 +11,11 @@ const PhaseContext = createContext<PhaseContextType | undefined>(undefined);
 
 export const PhaseProvider = ({ children }: { children: ReactNode }) => {
   const [phase, setPhase] = useState<number>(() => Number(localStorage.getItem("phase")) || 1);
-  const [authId, setAuthId] = useState<string | null>(null);
+  const [authId, setAuthId] = useState<string | null>(() => localStorage.getItem("authId"));
 
-  useEffect(() => {
-    localStorage.setItem("phase", String(phase));
-  }, [phase]);
+ useEffect(() => {
+    localStorage.setItem("authId", authId ?? "");
+  }, [authId]);
 
   return (
     <PhaseContext.Provider value={{ phase, setPhase, authId, setAuthId }}>

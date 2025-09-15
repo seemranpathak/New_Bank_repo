@@ -86,7 +86,15 @@ export default function UserDetails() {
             <p className="font-semibold border-r p-3 w-[30%] text-center">DOB</p>
             <p className="w-[70%] text-center">{selectedUser.dob}</p>
           </div>
-        </div>
+          <div className="flex border border-solid border-gray-400 justify-center items-center">
+            <p className="font-semibold border-r p-3 w-[30%] text-center">Name</p>
+            <p className="w-[70%] text-center">{selectedUser.name}</p>
+          </div>
+          <div className="flex border border-solid border-gray-400 justify-center items-center">
+            <p className="font-semibold border-r p-3 w-[30%] text-center">Email</p>
+            <p className="w-[70%] text-center">{selectedUser.email}</p>
+          </div>
+        </div> 
       </div>
     </section>
   );

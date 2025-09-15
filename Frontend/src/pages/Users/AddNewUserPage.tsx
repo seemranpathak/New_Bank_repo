@@ -1,9 +1,23 @@
 import { useState, useEffect } from "react";
 import Phase2UserProfile from "../../components/Users/Phase2UserProfile";
-import { usePhaseContext } from "../../context/PhaseContext"; // adjust the path if needed
+import { usePhaseContext } from "../../context/PhaseContext";
+import { supabase } from "../../supabase";
 
 const AddNewUserPage = () => {
   const { phase, setPhase, authId, setAuthId } = usePhaseContext();
+  const [currentUserRole, setCurrentUserRole] = useState<string>("");
+
+  // Fetch current logged-in user's role (from app_metadata)
+  useEffect(() => {
+    const fetchUserRole = async () => {
+      const { data: { session }, error } = await supabase.auth.getSession();
+      if (!error && session?.user) {
+        const role = session.user.app_metadata?.usertype || "Customer";
+        setCurrentUserRole(role);
+      }
+    };
+    fetchUserRole();
+  }, []);
 
   // Load saved phase/authId on mount
   useEffect(() => {
@@ -13,46 +27,59 @@ const AddNewUserPage = () => {
     if (savedAuthId) setAuthId(savedAuthId);
   }, [setPhase, setAuthId]);
 
-  // Persist phase & authId whenever they change
+  // Persist phase & authId
   useEffect(() => {
     localStorage.setItem("phase", String(phase));
   }, [phase]);
 
   useEffect(() => {
-    if (authId) {
-      localStorage.setItem("authId", authId);
-    }
+    if (authId) localStorage.setItem("authId", authId);
   }, [authId]);
 
   const [formData, setFormData] = useState({
     email: "",
     password: "",
     name: "",
+    usertype: "",
   });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-
   const handlePhase1Submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
+    // Basic validation
+    if (!formData.usertype) return alert("User-type is required");
+    if (!formData.email) return alert("Email is required");
+    if (!formData.password) return alert("Password is required");
+    if (!formData.name) return alert("Name is required");
+
     try {
-      const API_BASE_URL =
-      import.meta.env.VITE_BACKEND_URL;
-      console.log("API_BASE_URL:", API_BASE_URL)
+      const {
+        data: { session },
+        error: sessionError,
+      } = await supabase.auth.getSession();
+
+      if (sessionError) throw sessionError;
+      if (!session) throw new Error("You must be logged in as admin to create a user.");
+
+      const API_BASE_URL = import.meta.env.VITE_BACKEND_URL;
       const res = await fetch(`${API_BASE_URL}/api/admin/create-user`, {
         method: "POST",
         headers: {
-           "Content-Type": "application/json",
-           "Authorization": `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-          },
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.access_token}`,
+        },
         body: JSON.stringify({
           email: formData.email,
           password: formData.password,
+          app_metadata: {
+            usertype: formData.usertype,
+          },
           user_metadata: {
-            display_name: formData.name,
+            display_name: formData.name || "",
           },
         }),
       });
@@ -65,7 +92,7 @@ const AddNewUserPage = () => {
       const newAuthId = data.user?.id;
       if (!newAuthId) throw new Error("Failed to retrieve user ID");
       setAuthId(newAuthId);
-      setPhase(2); // persist in context and localStorage
+      setPhase(2);
     } catch (err) {
       console.error("❌ Error creating user:", (err as Error).message);
       alert((err as Error).message);
@@ -78,14 +105,12 @@ const AddNewUserPage = () => {
         {phase === 1 && (
           <form
             onSubmit={handlePhase1Submit}
-            className="space-y-6 p-5  rounded-lg shadow-lg w-[40%] shadow-gray-500"
+            className="space-y-6 p-5 rounded-lg shadow-lg w-[40%] shadow-gray-500"
           >
             <h2 className="text-2xl font-bold">Phase 1: Register New User</h2>
 
             <div>
-              <label htmlFor="email" className="text-lg font-semibold">
-                Email
-              </label>
+              <label htmlFor="email" className="text-lg font-semibold">Email</label>
               <input
                 id="email"
                 type="email"
@@ -99,9 +124,7 @@ const AddNewUserPage = () => {
             </div>
 
             <div>
-              <label htmlFor="password" className="text-lg font-semibold">
-                Password
-              </label>
+              <label htmlFor="password" className="text-lg font-semibold">Password</label>
               <input
                 id="password"
                 type="password"
@@ -115,9 +138,7 @@ const AddNewUserPage = () => {
             </div>
 
             <div>
-              <label htmlFor="name" className="text-lg font-semibold">
-                Name
-              </label>
+              <label htmlFor="name" className="text-lg font-semibold">Name</label>
               <input
                 id="name"
                 type="text"
@@ -128,28 +149,52 @@ const AddNewUserPage = () => {
                 className="border p-2 w-full rounded"
               />
             </div>
-          <div className="w-[100%] flex justify-center pt-4">
-            <button
-              type="submit"
-              className="bg-blue-600 text-white w-full px-4 py-3 rounded"
+
+            <div>
+              <label htmlFor="usertype" className="text-lg font-semibold">User Type</label>
+              <select
+                id="usertype"
+                name="usertype"
+                value={formData.usertype}
+                onChange={handleChange}
+                className="border border-gray-300 p-2 w-full rounded"
+                required
               >
-              Add User
-            </button>
-          </div>
+                <option value="">Select User Type</option>
+                {/* Hide Admin option if current user is Relationship-Manager */}
+                {currentUserRole !== "Relationship-Manager" && (
+                  <option value="Admin">Admin</option>
+                )}
+                <option value="Bank">Bank</option>
+                <option value="Relationship-Manager">Relationship-Manager</option>
+                <option value="Lawyer">Lawyer</option>
+                <option value="Customer">Customer</option>
+              </select>
+            </div>
+
+            <div className="w-[100%] flex justify-center pt-4">
+              <button
+                type="submit"
+                className="bg-blue-600 text-white w-full px-4 py-3 rounded"
+              >
+                Add User
+              </button>
+            </div>
           </form>
         )}
 
-        {phase === 2 && authId &&
-         <Phase2UserProfile
-         authId={authId}
-         onComplete = { ()=>{
-           setPhase(1);
-           setAuthId("");
-           localStorage.removeItem("phase");
-           localStorage.removeItem("authId");
-         }}
-         />
-        }
+        {phase === 2 && authId && (
+          <Phase2UserProfile
+            currentUserRole={currentUserRole}
+            authId={authId}
+            onComplete={() => {
+              setPhase(1);
+              setAuthId("");
+              localStorage.removeItem("phase");
+              localStorage.removeItem("authId");
+            }}
+          />
+        )}
       </div>
     </div>
   );

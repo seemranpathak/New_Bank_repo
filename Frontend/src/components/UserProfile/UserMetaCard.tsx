@@ -120,7 +120,7 @@ export default function UserMetaCard() {
           </p>
 
           <form className="flex flex-col">
-            <div className="custom-scrollbar h-[360px] overflow-y-auto px-2 pb-3 grid grid-cols-1 gap-x-6 gap-y-5">
+            <div className="custom-scrollbar h-[270px] overflow-y-auto px-2 pb-3 grid grid-cols-1 gap-x-6 gap-y-5">
               <div>
                 <Label>Name</Label>
                 <Input name="name" value={formData.name} onChange={handleChange} />
@@ -133,10 +133,10 @@ export default function UserMetaCard() {
                 <Label>Phone</Label>
                 <Input name="phone" value={formData.phone} onChange={handleChange} />
               </div>
-              <div>
+              {/* <div>
                 <Label>Bio / User Type</Label>
                 <Input name="bio" value={formData.bio} onChange={handleChange} />
-              </div>
+              </div> */}
             </div>
 
             {message && <p className="text-sm mt-2 text-center text-red-500">{message}</p>}
