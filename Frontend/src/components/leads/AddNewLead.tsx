@@ -5,7 +5,7 @@ export default function AddNewLead() {
   const [formData, setFormData] = useState({
     // userid: "",
     // lawyerid: "",
-    bankid: "",
+    // bankid: "",
     handledbyid: "",
     leadtype: "",
     custname: "",
@@ -28,43 +28,55 @@ export default function AddNewLead() {
 
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  e.preventDefault();
 
-    const currentTime = new Date().toISOString();
+  const currentTime = new Date().toISOString();
 
-    const { error } = await supabase.from("Leads").insert([
-      {
-        ...formData,
-        // userid: parseInt(formData.userid, 10),
-        // lawyerid: formData.lawyerid ? parseInt(formData.lawyerid, 10) : null,
-        bankid: parseInt(formData.bankid, 10),
-        handledbyid: formData.handledbyid ? parseInt(formData.handledbyid, 10) : null,
-        createdt: currentTime,
-        lastupdate: currentTime,
-      },
-    ]);
+  // 1️⃣ Get logged-in user's UUID from Supabase Auth
+  const { data: authUser, error: authError } = await supabase.auth.getUser();
+  if (authError || !authUser?.user) {
+    alert("Unable to get user. Please log in again.");
+    return;
+  }
 
-    if (error) {
-      console.error("Error adding lead:", error);
-      alert("Error adding lead: " + error.message);
-    } else {
-      alert("Lead added successfully!");
-      setFormData({
-        // userid: "",
-        // lawyerid: "",
-        bankid: "",
-        handledbyid: "",
-        leadtype: "",
-        custname: "",
-        custphone: "",
-        custemail: "",
-        custpan: "",
-        leaddes: "",
-        typeofwork: "",
-        leadstatus: "",
-      });
-    }
+  // 2️⃣ Build the payload — no bankid needed, trigger will fill it
+  const leadData = {
+    userid: authUser.user.id, // pass UUID here
+    handledbyid: formData.handledbyid ? parseInt(formData.handledbyid, 10) : null,
+    leadtype: formData.leadtype,
+    custname: formData.custname,
+    custphone: formData.custphone,
+    custemail: formData.custemail,
+    custpan: formData.custpan,
+    leaddes: formData.leaddes,
+    typeofwork: formData.typeofwork,
+    leadstatus: formData.leadstatus,
+    createdt: currentTime,
+    lastupdate: currentTime,
   };
+
+  // 3️⃣ Insert into Leads
+  const { error } = await supabase.from("Leads").insert([leadData]);
+
+  if (error) {
+    console.error("Error adding lead:", error);
+    alert("Error adding lead: " + error.message);
+  } else {
+    alert("Lead added successfully!");
+    setFormData({
+      handledbyid: "",
+      leadtype: "",
+      custname: "",
+      custphone: "",
+      custemail: "",
+      custpan: "",
+      leaddes: "",
+      typeofwork: "",
+      leadstatus: "",
+    });
+  }
+};
+
 
   return (
   <section className="w-[100%] m-0 mx-auto">
@@ -82,7 +94,7 @@ export default function AddNewLead() {
             {[
               // { label: "User ID", name: "userid", type: "number" },
               // { label: "Lawyer ID", name: "lawyerid", type: "number" },
-              { label: "Bank ID", name: "bankid", type: "number" },
+              // { label: "Bank ID", name: "bankid", type: "number" },
               { label: "Handled By ID", name: "handledbyid", type: "number" },
               { label: "Lead Type", name: "leadtype", type: "text" },
             ].map((field) => (

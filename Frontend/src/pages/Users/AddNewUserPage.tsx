@@ -63,14 +63,18 @@ const AddNewUserPage = () => {
       } = await supabase.auth.getSession();
 
       if (sessionError) throw sessionError;
-      if (!session) throw new Error("You must be logged in as admin to create a user.");
+      if (!session) throw new Error("You must be logged in as Admin or RM to create a user.");
+      console.log("JWT token:", session.access_token);
+
 
       const API_BASE_URL = import.meta.env.VITE_BACKEND_URL;
+      // const EDGE_KEY = import.meta.env.VITE_EDGE_KEY;
       const res = await fetch(`${API_BASE_URL}/api/admin/create-user`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${session.access_token}`,
+          Authorization: `Bearer ${session.access_token}`, // JWT for Supabase auth
+          "x-edge-auth-key": import.meta.env.VITE_EDGE_KEY,
         },
         body: JSON.stringify({
           email: formData.email,
@@ -82,8 +86,9 @@ const AddNewUserPage = () => {
             display_name: formData.name || "",
           },
         }),
-      });
 
+      });
+      console.log("Edge Key (Frontend):", import.meta.env.VITE_EDGE_KEY);
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to create user");
 
@@ -98,6 +103,7 @@ const AddNewUserPage = () => {
       alert((err as Error).message);
     }
   };
+
 
   return (
     <div className="h-[100%] w-[100%]">

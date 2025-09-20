@@ -40,7 +40,7 @@ const Phase2UserProfile: React.FC<Phase2Props> = ({ authId, onComplete, currentU
     gender: "",
     dob: "",
   });
-  
+
   console.log(currentUserRole);
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -78,6 +78,7 @@ const handleSubmit = async (e: React.FormEvent) => {
       headers: {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+        "x-edge-auth-key": import.meta.env.VITE_EDGE_KEY,
       },
       body: JSON.stringify({ authId, ...userData }),
     });

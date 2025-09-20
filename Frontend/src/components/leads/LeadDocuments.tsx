@@ -36,70 +36,85 @@ export default function LeadDocuments({ lead }: DocumentProps) {
     }
   };
 
-  // ✅ Fetch documents on mount
-  useEffect(() => {
-    if (!lead?.leadid) return;
-    const fetchDocs = async () => {
-      try {
-        const headers = await getAuthHeaders();
-        const res = await fetch(`${EDGE_FUNCTION_URL}?leadid=${lead.leadid}`, {
-          method: "GET",
-          headers,
-        });
-        const data = await res.json();
-        if (res.ok) {
-          setDocuments(
-            data.map((doc: any, idx: number) => ({
-              id: idx.toString(),
-              name: doc.name,
-              path: `2025/aug/${lead.leadid}/uploads/${doc.name}`,
-            }))
-          );
-        } else {
-          setMessage(`❌ Fetch failed: ${data.error}`);
-        }
-      } catch (err: any) {
-        setMessage(`❌ Fetch failed: ${err.message}`);
-      }
-    };
-    fetchDocs();
-  }, [lead?.leadid]);
+const getLeadYearMonth = (lead: Lead) => {
+  const date = new Date(lead.createdt);
+  const year = date.getFullYear();
+  const monthNames = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+  const month = monthNames[date.getMonth()];
+  return {
+    year: lead.lead_year ?? year,
+    month: lead.lead_month ?? month,
+  };
+};
 
-  // ✅ Upload file
-  const handleUpload = async () => {
-    if (!file) {
-      setMessage("⚠️ Please select a file first.");
-      return;
-    }
+// ✅ Fetch documents on mount
+useEffect(() => {
+  if (!lead?.leadid) return;
+  const fetchDocs = async () => {
     try {
       const headers = await getAuthHeaders();
-      const res = await fetch(
-        `${EDGE_FUNCTION_URL}?leadid=${lead.leadid}&filename=${file.name}`,
-        {
-          method: "POST",
-          headers,
-          body: file,
-        }
-      );
+      const res = await fetch(`${EDGE_FUNCTION_URL}?leadid=${lead.leadid}`, {
+        method: "GET",
+        headers,
+      });
       const data = await res.json();
+
       if (res.ok) {
-        setMessage("✅ File uploaded successfully!");
-        setDocuments((prev) => [
-          ...prev,
-          {
-            id: Date.now().toString(),
-            name: file.name,
-            path: `2025/aug/${lead.leadid}/uploads/${file.name}`,
-          },
-        ]);
-        setFile(null);
+        const { year, month } = getLeadYearMonth(lead);
+        setDocuments(
+          data.map((doc: any, idx: number) => ({
+            id: idx.toString(),
+            name: doc.name,
+            path: `${year}/${month}/${lead.leadid}/uploads/${doc.name}`,
+          }))
+        );
       } else {
-        setMessage(`❌ Upload failed: ${data.error}`);
+        setMessage(`❌ Fetch failed: ${data.error}`);
       }
     } catch (err: any) {
-      setMessage(`❌ Upload failed: ${err.message}`);
+      setMessage(`❌ Fetch failed: ${err.message}`);
     }
   };
+  fetchDocs();
+}, [lead?.leadid]);
+
+// ✅ Upload file
+const handleUpload = async () => {
+  if (!file) {
+    setMessage("⚠️ Please select a file first.");
+    return;
+  }
+  try {
+    const headers = await getAuthHeaders();
+    const res = await fetch(
+      `${EDGE_FUNCTION_URL}?leadid=${lead.leadid}&filename=${file.name}`,
+      {
+        method: "POST",
+        headers,
+        body: file,
+      }
+    );
+    const data = await res.json();
+
+    if (res.ok) {
+      const { year, month } = getLeadYearMonth(lead);
+      setMessage("✅ File uploaded successfully!");
+      setDocuments((prev) => [
+        ...prev,
+        {
+          id: Date.now().toString(),
+          name: file.name,
+          path: `${year}/${month}/${lead.leadid}/uploads/${file.name}`,
+        },
+      ]);
+      setFile(null);
+    } else {
+      setMessage(`❌ Upload failed: ${data.error}`);
+    }
+  } catch (err: any) {
+    setMessage(`❌ Upload failed: ${err.message}`);
+  }
+};
 
   // ✅ Download file (signed URL)
 const handleDownload = async (filename: string) => {
