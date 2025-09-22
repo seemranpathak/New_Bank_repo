@@ -9,6 +9,11 @@ export interface Lead {
   createdt: string;
   lead_year?: number;
   lead_month?: string;
+  custphone: number;
+  custemail: string;
+  custpan: string;
+  typeofwork: string;
+  leadtype: string;
 }
 
 export default function ViewLeads() {

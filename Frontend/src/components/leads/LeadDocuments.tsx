@@ -9,81 +9,74 @@ export interface DocumentProps {
 
 export default function LeadDocuments({ lead }: DocumentProps) {
   const [file, setFile] = useState<File | null>(null);
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
-  const [documents, setDocuments] = useState<
-    { id: string; name: string; path: string }[]
-  >([]);
+  const [documents, setDocuments] = useState<{ id: string; name: string; path: string }[]>([]);
   const [showModal, setShowModal] = useState(false);
   const [docToDelete, setDocToDelete] = useState<{ id: string; path: string } | null>(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   const EDGE_FUNCTION_URL =
     "https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/Storage-manager";
 
   // ✅ Always fetch fresh auth header
   const getAuthHeaders = async () => {
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
+    const { data: { session } } = await supabase.auth.getSession();
     return {
       Authorization: `Bearer ${session?.access_token}`,
+      "x-edge-auth-key": import.meta.env.VITE_EDGE_KEY,
     };
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) {
-      setFile(e.target.files[0]);
-    }
+    if (e.target.files) setFile(e.target.files[0]);
   };
 
-const getLeadYearMonth = (lead: Lead) => {
-  const date = new Date(lead.createdt);
-  const year = date.getFullYear();
-  const monthNames = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
-  const month = monthNames[date.getMonth()];
-  return {
-    year: lead.lead_year ?? year,
-    month: lead.lead_month ?? month,
+  const getLeadYearMonth = (lead: Lead) => {
+    const date = new Date(lead.createdt);
+    const year = date.getFullYear();
+    const monthNames = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+    const month = monthNames[date.getMonth()];
+    return { year: lead.lead_year ?? year, month: lead.lead_month ?? month };
   };
-};
 
-// ✅ Fetch documents on mount
-useEffect(() => {
-  if (!lead?.leadid) return;
-  const fetchDocs = async () => {
-    try {
-      const headers = await getAuthHeaders();
-      const res = await fetch(`${EDGE_FUNCTION_URL}?leadid=${lead.leadid}`, {
-        method: "GET",
-        headers,
-      });
-      const data = await res.json();
+  // ✅ Fetch documents on mount
+  useEffect(() => {
+    if (!lead?.leadid) return;
 
-      if (res.ok) {
-        const { year, month } = getLeadYearMonth(lead);
-        setDocuments(
-          data.map((doc: any, idx: number) => ({
-            id: idx.toString(),
-            name: doc.name,
-            path: `${year}/${month}/${lead.leadid}/uploads/${doc.name}`,
-          }))
-        );
-      } else {
-        setMessage(`❌ Fetch failed: ${data.error}`);
+    const fetchDocs = async () => {
+      try {
+        const headers = await getAuthHeaders();
+        const res = await fetch(`${EDGE_FUNCTION_URL}?leadid=${lead.leadid}`, { method: "GET", headers });
+        const data = await res.json();
+
+        if (res.ok) {
+          const { year, month } = getLeadYearMonth(lead);
+          setDocuments(
+            data.map((doc: any, idx: number) => ({
+              id: idx.toString(),
+              name: doc.name,
+              path: `${year}/${month}/${lead.leadid}/uploads/${doc.name}`,
+            }))
+          );
+        } else setMessage(`❌ Fetch failed: ${data.error}`);
+      } catch (err: any) {
+        setMessage(`❌ Fetch failed: ${err.message}`);
       }
-    } catch (err: any) {
-      setMessage(`❌ Fetch failed: ${err.message}`);
-    }
-  };
-  fetchDocs();
-}, [lead?.leadid]);
+    };
 
-// ✅ Upload file
+    fetchDocs();
+  }, [lead?.leadid]);
+
+  // ✅ Upload file
+  // ✅ Upload file with loader
 const handleUpload = async () => {
   if (!file) {
     setMessage("⚠️ Please select a file first.");
     return;
   }
+
+  setLoading(true); // 🔥 Start loader before upload begins
   try {
     const headers = await getAuthHeaders();
     const res = await fetch(
@@ -113,113 +106,93 @@ const handleUpload = async () => {
     }
   } catch (err: any) {
     setMessage(`❌ Upload failed: ${err.message}`);
-  }
-};
-
-  // ✅ Download file (signed URL)
-const handleDownload = async (filename: string) => {
-  try {
-    setLoading(true);
-
-    const res = await fetch(
-      `${EDGE_FUNCTION_URL}?leadid=${lead.leadid}&filename=${filename}`,
-      {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-        },
-      }
-    );
-
-    if (!res.ok) throw new Error("Failed to get signed URL");
-
-    const data = await res.json();
-    const fileRes = await fetch(data.signedUrl); // fetch actual file
-    const blob = await fileRes.blob();
-
-    const url = window.URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = filename; // force download
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.URL.revokeObjectURL(url);
-  } catch (error) {
-    console.error(error);
-    alert("Download failed");
   } finally {
-    setLoading(false);
+    setLoading(false); // 🔥 Stop loader after upload completes (success or fail)
   }
 };
 
 
-  // ✅ Delete file
-  const handleDelete = async (id: string, path: string) => {
-    try {
-      const headers = await getAuthHeaders();
-      const filename = path.split("/").pop();
-      const res = await fetch(
-        `${EDGE_FUNCTION_URL}?leadid=${lead.leadid}&filename=${filename}`,
-        {
-          method: "DELETE",
-          headers,
-        }
-      );
-      const data = await res.json();
-      if (res.ok) {
-        setDocuments((prev) => prev.filter((doc) => doc.id !== id));
-        setMessage("🗑️ File deleted successfully!");
-      } else {
-        setMessage(`❌ Delete failed: ${data.error}`);
-      }
-    } catch (err: any) {
-      setMessage(`❌ Delete failed: ${err.message}`);
-    }
-    
-  };
-  
-
-  const handleView = async (filename:string) => {
+  // ✅ Download file
+  const handleDownload = async (filename: string) => {
     try {
       setLoading(true);
+      const headers = await getAuthHeaders();
 
-      // Call your Edge Function to get the signed URL
-      const res = await fetch(
-        `https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/Storage-manager?leadid=${lead.leadid}&filename=${filename}`,
-        {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-            // ✅ Important: Send the anon key for authentication
-            // apikey: import.meta.env.VITE_SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-          },
-        }
-      );
+      const res = await fetch(`${EDGE_FUNCTION_URL}?leadid=${lead.leadid}&filename=${filename}`, {
+        method: "GET",
+        headers,
+      });
 
-      if (!res.ok) {
-        throw new Error("Failed to get signed URL");
-      }
+      if (!res.ok) throw new Error("Failed to get signed URL");
 
       const data = await res.json();
-      const signedUrl = data.signedUrl;
+      const fileRes = await fetch(data.signedUrl);
+      const blob = await fileRes.blob();
 
-      // ✅ Force download instead of opening
+      const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
-      link.href = signedUrl;
-      link.target = '_blank';
-      link.download = filename; // Browser will prompt download
+      link.href = url;
+      link.download = filename;
       document.body.appendChild(link);
       link.click();
       link.remove();
-    } catch (error) {
-      console.error(error);
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error(err);
+      alert("Download failed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // ✅ View file (open in new tab)
+  const handleView = async (filename: string) => {
+    try {
+      setLoading(true);
+      const headers = await getAuthHeaders();
+
+      const res = await fetch(`${EDGE_FUNCTION_URL}?leadid=${lead.leadid}&filename=${filename}`, {
+        method: "GET",
+        headers,
+      });
+
+      if (!res.ok) throw new Error("Failed to get signed URL");
+
+      const data = await res.json();
+      window.open(data.signedUrl, "_blank");
+    } catch (err) {
+      console.error(err);
       alert("Failed to view the document.");
     } finally {
       setLoading(false);
     }
   };
+
+  // ✅ Delete file
+ const handleDelete = async (id: string, path: string) => {
+  try {
+    setDeleteLoading(true); // ✅ Start loader
+    const headers = await getAuthHeaders();
+    const filename = path.split("/").pop();
+
+    const res = await fetch(`${EDGE_FUNCTION_URL}?leadid=${lead.leadid}&filename=${filename}`, {
+      method: "DELETE",
+      headers,
+    });
+
+    const data = await res.json();
+    if (res.ok) {
+      setDocuments((prev) => prev.filter((doc) => doc.id !== id));
+      setMessage("🗑️ File deleted successfully!");
+    } else {
+      setMessage(`❌ Delete failed: ${data.error}`);
+    }
+  } catch (err: any) {
+    setMessage(`❌ Delete failed: ${err.message}`);
+  } finally {
+    setDeleteLoading(false); // ✅ Stop loader
+  }
+};
 
   return (
     <section className="border p-3 rounded-md w-[100%] shadow-md h-[100%]">
@@ -228,7 +201,7 @@ const handleDownload = async (filename: string) => {
           Upload Documents
         </h3>
 
-        <div className="space-x-4 flex justify-end w-[40%] flex-wrap">
+        <div className="space-x-4 flex justify-end w-[50%] flex-wrap">
           <input
             className="border px-3 pt-3 b-1 w-[60%]"
             type="file"
@@ -236,9 +209,19 @@ const handleDownload = async (filename: string) => {
           />
           <button
             onClick={handleUpload}
-            className="bg-indigo-600 text-white px-7 font-semibold py-3 rounded"
+            disabled={loading}
+            className={`bg-indigo-600 text-white px-7 font-semibold py-3 rounded flex items-center justify-center gap-2 ${
+              loading ? "opacity-50 cursor-not-allowed" : ""
+            }`}
           >
-            Upload
+            {loading ? (
+              <>
+                <span className="h-5 w-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                Uploading...
+              </>
+            ) : (
+              "Upload"
+            )}
           </button>
           <div className="w-[100%]">
             {message && <p className="mt-2 text-center">{message}</p>}
@@ -310,14 +293,27 @@ const handleDownload = async (filename: string) => {
             <div className="flex justify-center space-x-4">
               <button
                 onClick={() => {
-                  handleDelete(docToDelete.id, docToDelete.path);
-                  setShowModal(false);
-                  setDocToDelete(null);
+                  if (docToDelete) { // ✅ Null check added
+                    handleDelete(docToDelete.id, docToDelete.path);
+                    setShowModal(false);
+                    setDocToDelete(null);
+                  }
                 }}
-                className="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700"
+                disabled={deleteLoading}
+                className={`bg-red-600 text-white px-4 py-2 rounded flex items-center justify-center gap-2 ${
+                  deleteLoading ? "opacity-50 cursor-not-allowed" : ""
+                }`}
               >
-                Yes
+                {deleteLoading ? (
+                  <>
+                    <span className="h-5 w-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                    Deleting...
+                  </>
+                ) : (
+                  "Yes"
+                )}
               </button>
+
               <button
                 onClick={() => {
                   setShowModal(false);
