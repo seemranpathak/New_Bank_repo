@@ -81,7 +81,7 @@ export default function AddNewLead() {
   return (
   <section className="w-[100%] m-0 mx-auto">
     <div className="bg-white w-[100%] rounded-2xl shadow-lg p-8">
-      <h2 className="text-3xl font-bold text-indigo-600 mb-8 border-b pb-4">
+      <h2 className="text-4xl font-bold text-indigo-600 mb-8 border-b pb-4">
         Add New Lead
       </h2>
 

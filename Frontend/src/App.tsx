@@ -6,7 +6,7 @@ import AppLayout from "./layout/AppLayout";
 import Home from "./pages/Dashboard/Home";
 import AddNewUserPage from "./pages/Users/AddNewUserPage";
 import ViewUsersPage from "./pages/Users/ViewUsersPage";
-import AddNewLead from "./components/leads/AddNewLead";
+import AddNewLead from "./pages/Leads/AddNewLead";
 import ViewLead from "./components/leads/ViewLead";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import UserProfiles from "./pages/UserProfiles";

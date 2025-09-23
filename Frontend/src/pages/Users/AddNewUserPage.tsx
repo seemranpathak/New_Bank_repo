@@ -106,82 +106,89 @@ const AddNewUserPage = () => {
 
 
   return (
-    <div className="h-[100%] w-[100%]">
+    <div className=" h-[100%] w-[100%] bg-white  shadow-lg rounded-3xl p-6 overflow-hidden">
+      <h3 className="text-4xl border-b pb-6 font-semibold text-indigo-600 pt-3">
+        Add New User
+      </h3>
       <div className="flex justify-center items-center h-[100%] p-5">
         {phase === 1 && (
           <form
             onSubmit={handlePhase1Submit}
-            className="space-y-6 p-5 rounded-lg shadow-lg w-[40%] shadow-gray-500"
+            className="space-y-6  rounded-lg shadow-lg w-[40%] border"
           >
-            <h2 className="text-2xl font-bold">Phase 1: Register New User</h2>
+            <div className="bg-indigo-600  p-3 text-white rounded-t-lg">
+            <h2 className="text-2xl font-bold ">Phase 1: Register New User</h2>
+            </div>
+            <div className="p-3 space-y-4">
+              <div>
+                <label htmlFor="email" className="text-lg font-semibold">Email</label>
+                <input
+                  id="email"
+                  type="email"
+                  name="email"
+                  placeholder="Email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  className="border p-2 w-full rounded"
+                  required
+                />
+              </div>
 
-            <div>
-              <label htmlFor="email" className="text-lg font-semibold">Email</label>
-              <input
-                id="email"
-                type="email"
-                name="email"
-                placeholder="Email"
-                value={formData.email}
-                onChange={handleChange}
-                className="border p-2 w-full rounded"
-                required
-              />
+              <div>
+                <label htmlFor="password" className="text-lg font-semibold">Password</label>
+                <input
+                  id="password"
+                  type="password"
+                  name="password"
+                  placeholder="Password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  className="border p-2 w-full rounded"
+                  required
+                />
+              </div>
+
+              <div>
+                <label htmlFor="name" className="text-lg font-semibold">Name</label>
+                <input
+                  id="name"
+                  type="text"
+                  name="name"
+                  placeholder="Display Name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  className="border p-2 w-full rounded"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="usertype" className="text-lg font-semibold ">User Type</label>
+                <select
+                  id="usertype"
+                  name="usertype"
+                  value={formData.usertype}
+                  onChange={handleChange}
+                  className="border border-gray-300 p-2 w-full rounded"
+                  required
+                >
+                  <option value="">Select User Type</option>
+                  {/* Hide Admin option if current user is Relationship-Manager */}
+                  {currentUserRole !== "Relationship-Manager" && (
+                    <option value="Admin">Admin</option>
+                  )}
+                  <option value="Bank">Bank</option>
+                  <option value="Relationship-Manager">Relationship-Manager</option>
+                  <option value="Lawyer">Lawyer</option>
+                  <option value="Customer">Customer</option>
+                </select>
+              </div>
             </div>
 
-            <div>
-              <label htmlFor="password" className="text-lg font-semibold">Password</label>
-              <input
-                id="password"
-                type="password"
-                name="password"
-                placeholder="Password"
-                value={formData.password}
-                onChange={handleChange}
-                className="border p-2 w-full rounded"
-                required
-              />
-            </div>
-
-            <div>
-              <label htmlFor="name" className="text-lg font-semibold">Name</label>
-              <input
-                id="name"
-                type="text"
-                name="name"
-                placeholder="Display Name"
-                value={formData.name}
-                onChange={handleChange}
-                className="border p-2 w-full rounded"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="usertype" className="text-lg font-semibold">User Type</label>
-              <select
-                id="usertype"
-                name="usertype"
-                value={formData.usertype}
-                onChange={handleChange}
-                className="border border-gray-300 p-2 w-full rounded"
-                required
-              >
-                <option value="">Select User Type</option>
-                {/* Hide Admin option if current user is Relationship-Manager */}
-                {currentUserRole !== "Relationship-Manager" && (
-                  <option value="Admin">Admin</option>
-                )}
-                <option value="Bank">Bank</option>
-                <option value="Relationship-Manager">Relationship-Manager</option>
-                <option value="Lawyer">Lawyer</option>
-                <option value="Customer">Customer</option>
-              </select>
-            </div>
 
             <div className="w-[100%] flex justify-center pt-4">
               <button
                 type="submit"
-                className="bg-blue-600 text-white w-full px-4 py-3 rounded"
+                className="bg-indigo-600 text-white w-full px-4 py-3 rounded-b-lg text-lg hover:bg-indigo-700"
               >
                 Add User
               </button>
