@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "../../supabase";
-import { Lead } from "../../components/leads/ViewLead";
-
+import { useLeadContext } from "../../context/LeadContext";
 import LeadDetails from "../../components/leads/LeadDetails";
 import LeadDocuments from "../../components/leads/LeadDocuments";
 import LeadsNav from "../../components/leads/LeadsNav";
@@ -9,17 +9,25 @@ import Tasks from "../../components/leads/Tasks";
 import Communications from "../../components/leads/Communications";
 import LegalInfo from "../../components/leads/LegalInfo";
 
-export interface ViewLeadDetailsProps {
-  leadid: number;
-  onBack: () => void;
-}
+export default function ViewLeadDetails() {
+  const { leadid } = useParams<{ leadid: string }>();
+  const navigate = useNavigate();
+  const numericLeadId = Number(leadid);
 
-export default function ViewLeadDetails({ leadid, onBack }: ViewLeadDetailsProps) {
-  const [active, setActive] = useState<string>("lead");
-  const [lead, setLead] = useState<Lead | null>(null);
+  const { lead, setLead, activeTab, setActiveTab } = useLeadContext();
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!numericLeadId) {
+      navigate("/view-lead");
+      return;
+    }
+
+    if (lead && lead.leadid === numericLeadId) {
+      setLoading(false);
+      return;
+    }
+
     const fetchLeadDetails = async () => {
       setLoading(true);
       try {
@@ -38,15 +46,13 @@ export default function ViewLeadDetails({ leadid, onBack }: ViewLeadDetailsProps
             body: JSON.stringify({
               userid: session.user.id,
               usertype: session.user.app_metadata.usertype,
-              leadid, // send only leadid
+              leadid: numericLeadId,
             }),
           }
         );
 
         if (!res.ok) throw new Error("Failed to fetch lead details");
         const json = await res.json();
-
-        // Extract the actual lead object from API response
         setLead(json.lead || null);
       } catch (err) {
         console.error("Error fetching lead details:", err);
@@ -56,22 +62,21 @@ export default function ViewLeadDetails({ leadid, onBack }: ViewLeadDetailsProps
     };
 
     fetchLeadDetails();
-  }, [leadid]);
+  }, [numericLeadId]);
+
+  const handleBack = () => navigate("/view-lead");
 
   return (
     <section className="h-[100%] w-[100%] bg-white shadow-md rounded-xl p-6">
       {/* Back button */}
       <div className="w-full h-[5%] flex items-center">
-        <button
-          onClick={onBack}
-          className="border py-1 px-3 text-red-600"
-        >
+        <button onClick={handleBack} className="border py-1 px-3 text-red-600">
           ←
         </button>
       </div>
 
       {/* Nav */}
-      <LeadsNav active={active} setActive={setActive} />
+      <LeadsNav active={activeTab} setActive={setActiveTab} />
 
       {/* Content */}
       <div className="w-full h-[80%] mt-5">
@@ -80,11 +85,11 @@ export default function ViewLeadDetails({ leadid, onBack }: ViewLeadDetailsProps
 
         {!loading && lead && (
           <>
-            {active === "lead" && <LeadDetails lead={lead} />}
-            {active === "upload" && <LeadDocuments lead={lead} />}
-            {active === "tasks" && <Tasks lead={lead} />}
-            {active === "legal" && <LegalInfo lead={lead} />}
-            {active === "communications" && <Communications lead={lead} />}
+            {!loading && lead && activeTab === "lead" && <LeadDetails />}
+            {!loading && lead && activeTab === "upload" && <LeadDocuments  />}
+            {!loading && lead && activeTab === "tasks" && <Tasks  />}
+            {!loading && lead && activeTab === "legal" && <LegalInfo  />}
+            {!loading && lead && activeTab === "communications" && <Communications  />}
           </>
         )}
       </div>

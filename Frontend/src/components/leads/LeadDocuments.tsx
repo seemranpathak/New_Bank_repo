@@ -2,19 +2,19 @@ import { useState, useEffect } from "react";
 import { Lead } from "./ViewLead";
 import { FaDownload, FaTrashCan } from "react-icons/fa6";
 import { supabase } from "../../supabase"; // ✅ Import your Supabase client
+import { useLeadContext } from "../../context/LeadContext";
 
-export interface DocumentProps {
-  lead: Lead;
-}
 
-export default function LeadDocuments({ lead }: DocumentProps) {
+export default function LeadDocuments() {
   const [file, setFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [documents, setDocuments] = useState<{ id: string; name: string; path: string }[]>([]);
   const [showModal, setShowModal] = useState(false);
   const [docToDelete, setDocToDelete] = useState<{ id: string; path: string } | null>(null);
+  const [uploadLoading, setUploadLoading] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
+  const { lead } = useLeadContext()
 
   const EDGE_FUNCTION_URL =
     "https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/Storage-manager";
@@ -32,13 +32,15 @@ export default function LeadDocuments({ lead }: DocumentProps) {
     if (e.target.files) setFile(e.target.files[0]);
   };
 
-  const getLeadYearMonth = (lead: Lead) => {
-    const date = new Date(lead.createdt);
-    const year = date.getFullYear();
-    const monthNames = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
-    const month = monthNames[date.getMonth()];
-    return { year: lead.lead_year ?? year, month: lead.lead_month ?? month };
-  };
+    const getLeadYearMonth = (lead: Lead) => {
+      const date = new Date(lead.createdt);
+      const year = date.getFullYear(); // e.g. 2025
+      const monthNames = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+      const month = monthNames[date.getMonth()]; // e.g. "sep"
+      
+      return { year, month };
+    };
+
 
   // ✅ Fetch documents on mount
   useEffect(() => {
@@ -76,11 +78,11 @@ const handleUpload = async () => {
     return;
   }
 
-  setLoading(true); // 🔥 Start loader before upload begins
+  setUploadLoading(true); 
   try {
     const headers = await getAuthHeaders();
     const res = await fetch(
-      `${EDGE_FUNCTION_URL}?leadid=${lead.leadid}&filename=${file.name}`,
+      `${EDGE_FUNCTION_URL}?leadid=${lead?.leadid}&filename=${file.name}`,
       {
         method: "POST",
         headers,
@@ -90,6 +92,7 @@ const handleUpload = async () => {
     const data = await res.json();
 
     if (res.ok) {
+      if (lead == null) return "Lead not found";
       const { year, month } = getLeadYearMonth(lead);
       setMessage("✅ File uploaded successfully!");
       setDocuments((prev) => [
@@ -97,7 +100,7 @@ const handleUpload = async () => {
         {
           id: Date.now().toString(),
           name: file.name,
-          path: `${year}/${month}/${lead.leadid}/uploads/${file.name}`,
+          path: `${year}/${month}/${lead?.leadid}/uploads/${file.name}`,
         },
       ]);
       setFile(null);
@@ -107,7 +110,7 @@ const handleUpload = async () => {
   } catch (err: any) {
     setMessage(`❌ Upload failed: ${err.message}`);
   } finally {
-    setLoading(false); // 🔥 Stop loader after upload completes (success or fail)
+    setUploadLoading(false); // 🔥 Stop loader after upload completes (success or fail)
   }
 };
 
@@ -118,7 +121,7 @@ const handleUpload = async () => {
       setLoading(true);
       const headers = await getAuthHeaders();
 
-      const res = await fetch(`${EDGE_FUNCTION_URL}?leadid=${lead.leadid}&filename=${filename}`, {
+      const res = await fetch(`${EDGE_FUNCTION_URL}?leadid=${lead?.leadid}&filename=${filename}`, {
         method: "GET",
         headers,
       });
@@ -151,7 +154,7 @@ const handleUpload = async () => {
       setLoading(true);
       const headers = await getAuthHeaders();
 
-      const res = await fetch(`${EDGE_FUNCTION_URL}?leadid=${lead.leadid}&filename=${filename}`, {
+      const res = await fetch(`${EDGE_FUNCTION_URL}?leadid=${lead?.leadid}&filename=${filename}`, {
         method: "GET",
         headers,
       });
@@ -169,30 +172,37 @@ const handleUpload = async () => {
   };
 
   // ✅ Delete file
- const handleDelete = async (id: string, path: string) => {
+const handleDelete = async (id: string, path: string) => {
   try {
-    setDeleteLoading(true); // ✅ Start loader
+    setDeleteLoading(true); // ✅ Show loader immediately
     const headers = await getAuthHeaders();
     const filename = path.split("/").pop();
 
-    const res = await fetch(`${EDGE_FUNCTION_URL}?leadid=${lead.leadid}&filename=${filename}`, {
+    const res = await fetch(`${EDGE_FUNCTION_URL}?leadid=${lead?.leadid}&filename=${filename}`, {
       method: "DELETE",
       headers,
     });
+
+    await new Promise(r => setTimeout(r, 300)); // ⏳ Force 500ms wait
 
     const data = await res.json();
     if (res.ok) {
       setDocuments((prev) => prev.filter((doc) => doc.id !== id));
       setMessage("🗑️ File deleted successfully!");
-    } else {
-      setMessage(`❌ Delete failed: ${data.error}`);
-    }
+    } else setMessage(`❌ Delete failed: ${data.error}`);
   } catch (err: any) {
     setMessage(`❌ Delete failed: ${err.message}`);
   } finally {
-    setDeleteLoading(false); // ✅ Stop loader
+    setDeleteLoading(false); // ✅ Hide loader after delay
   }
 };
+const handleDeleteConfirmed = async () => {
+  if (!docToDelete) return;
+  await handleDelete(docToDelete.id, docToDelete.path); // waits for delete
+  setShowModal(false);
+  setDocToDelete(null);
+};
+
 
   return (
     <section className="border p-3 rounded-md w-[100%] shadow-md h-[100%]">
@@ -209,12 +219,12 @@ const handleUpload = async () => {
           />
           <button
             onClick={handleUpload}
-            disabled={loading}
+            disabled={uploadLoading}
             className={`bg-indigo-600 text-white px-7 font-semibold py-3 rounded flex items-center justify-center gap-2 ${
-              loading ? "opacity-50 cursor-not-allowed" : ""
+              uploadLoading ? "opacity-50 cursor-not-allowed" : ""
             }`}
           >
-            {loading ? (
+            {uploadLoading ? (
               <>
                 <span className="h-5 w-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
                 Uploading...
@@ -292,13 +302,7 @@ const handleUpload = async () => {
             <p className="mb-6">Do you want to delete this file?</p>
             <div className="flex justify-center space-x-4">
               <button
-                onClick={() => {
-                  if (docToDelete) { // ✅ Null check added
-                    handleDelete(docToDelete.id, docToDelete.path);
-                    setShowModal(false);
-                    setDocToDelete(null);
-                  }
-                }}
+                onClick={handleDeleteConfirmed}
                 disabled={deleteLoading}
                 className={`bg-red-600 text-white px-4 py-2 rounded flex items-center justify-center gap-2 ${
                   deleteLoading ? "opacity-50 cursor-not-allowed" : ""
@@ -313,6 +317,7 @@ const handleUpload = async () => {
                   "Yes"
                 )}
               </button>
+
 
               <button
                 onClick={() => {

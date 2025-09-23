@@ -1,6 +1,6 @@
 export interface LeadNavProps{
     active: string;
-    setActive : React.Dispatch<React.SetStateAction<string>>;
+    setActive: (tab: string) => void;
 }
 
 export default function LeadsNav({ active, setActive }: LeadNavProps) {

@@ -1,10 +1,9 @@
-import { Lead } from "./ViewLead";
+import { useLeadContext } from "../../context/LeadContext"
 
-export interface LeadDetailsProps {
-  lead: Lead;
-}
+export default function LeadDetails() {
+  const { lead } = useLeadContext();
+  if (!lead) return <p>Lead not found.</p>; // fallback
 
-export default function LeadDetails({ lead }: LeadDetailsProps) {
   return (
     <section className="bg-white rounded-2xl shadow-lg p-8 w-full">
       <h2 className="text-2xl font-bold text-indigo-600 mb-6">
