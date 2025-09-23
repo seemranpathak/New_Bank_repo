@@ -62,31 +62,33 @@ export default function ViewUsersPage() {
         <UserDetailsPage />
       ) : (
         <div className="bg-white rounded-2xl shadow-lg p-8">
-          <h2 className="text-3xl font-bold text-indigo-600 mb-4 border-b pb-4">
-            View Users
-          </h2>
+          <div className="flex justify-between mb-6 pb-3 border-b items-center">
+            <h2 className="text-4xl font-bold text-indigo-600 mb-4 ">
+              View Users
+            </h2>
 
-          {/* Filter Dropdown */}
-          <div className="mb-6">
-            <label
-              htmlFor="filter"
-              className="block mb-2 text-gray-700 font-medium"
-            >
-              Filter by User Type
-            </label>
-            <select
-              value={filter}
-              id="filter"
-              onChange={(e) => setFilter(e.target.value)}
-              className="w-full sm:w-1/3 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-400 focus:outline-none"
-            >
-              <option value="">All</option>
-              {[...new Set(users.map((u) => u.usertype))].map((type) => (
-                <option key={type} value={type}>
-                  {type}
-                </option>
-              ))}
-            </select>
+            {/* Filter Dropdown */}
+            <div className="mb-6">
+              <label
+                htmlFor="filter"
+                className="block mb-2 text-gray-700 font-medium text-center"
+                >
+                Filter by User Type
+              </label>
+              <select
+                value={filter}
+                id="filter"
+                onChange={(e) => setFilter(e.target.value)}
+                className="w-full  px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-400 focus:outline-none"
+                >
+                <option value="">All</option>
+                {[...new Set(users.map((u) => u.usertype))].map((type) => (
+                  <option key={type} value={type}>
+                    {type}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
           {loading ? (
