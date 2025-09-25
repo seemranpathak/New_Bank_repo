@@ -14,6 +14,7 @@ import UserDetailsPage from "./pages/Users/UserDetailsPage";
 import UserRoute from "./routes/UserRoute";
 import { LeadProvider } from "./context/LeadContext";
 import ViewLeadDetails from "./pages/Leads/ViewLeadDetails";
+import UserAttendance from "./pages/Attendance/UserAttendance";
 
 
 
@@ -59,7 +60,13 @@ export default function App() {
         
       {/* UserProfile */}
       <Route path="profile" element={<UserProfiles />} />
+
+
+      {/* Attendance */}
+      <Route path="attendance" element={<UserRoute><UserAttendance/></UserRoute>}/>
+
       </Route>
+
 
 
       {/* Fallback */}

@@ -5,6 +5,10 @@ import PLJ_Icon from "../assets/PLJ-icon.png"
 import { IoDocumentsOutline } from "react-icons/io5";
 import { IoReceiptOutline } from "react-icons/io5";
 import { TbUsers } from "react-icons/tb";
+import { PiCalendarCheckDuotone } from "react-icons/pi";
+
+
+
 
 
 
@@ -56,6 +60,11 @@ const navItems: NavItem[] = [
       { name: "Reciepts", path: "/reciepts", pro: false }
     ],
   },
+    {
+    icon: <PiCalendarCheckDuotone />,
+    name: "Attendance",
+    path: '/attendance',
+  },
 ];
 
 const AppSidebar: React.FC = () => {
@@ -106,12 +115,12 @@ const AppSidebar: React.FC = () => {
       return navItems; // full access
     case "relationship-manager":
       return navItems.filter(
-        (item) => item.name !== "Billing" // RM cannot see Billing
+        (item) => item.name !== "Billing" && item.name !== "Attendance" // RM cannot see Billing
       );
     default:
       // other user types see only relevant menus (example: Leads only)
       return navItems.filter(
-        (item) => item.name !== "Users" && item.name !== "Billing"
+        (item) => item.name !== "Users" && item.name !== "Billing" && item.name !== "Attendance"
       );
   }
 }, [userType]);
