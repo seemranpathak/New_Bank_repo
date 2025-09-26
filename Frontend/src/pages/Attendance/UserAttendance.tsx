@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../supabase";
+import Calendar from "react-calendar";
+import "react-calendar/dist/Calendar.css";
+import { LuCalendarSearch } from "react-icons/lu";
+import { LuCalendarX2 } from "react-icons/lu";
+
 
 export interface Attendance {
   atdnid: number;
@@ -22,6 +27,9 @@ export default function UserAttendance() {
   const [newType, setNewType] = useState<string>("");
   const [newStatus, setNewStatus] = useState<string>("");
   const [saving, setSaving] = useState(false);
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+  const [showFilter, setShowFilter] = useState(false);
+
 
 // When clicking Update
 const openUpdateModal = (att: Attendance) => {
@@ -164,9 +172,60 @@ const handleSave = async () => {
     setNewStatus("");
   };
 
-  return (
+const getUTCDateString = (date: Date) => {
+  const y = date.getUTCFullYear();
+  const m = String(date.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(date.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+};
+
+const filteredAttendance = selectedDate
+  ? attendance.filter(att => {
+      const attDateUTC = new Date(att.signin_dt);
+      const attUTCStr = getUTCDateString(attDateUTC);
+
+      const selDateUTC = new Date(
+        Date.UTC(
+          selectedDate.getFullYear(),
+          selectedDate.getMonth(),
+          selectedDate.getDate()
+        )
+      );
+      const selUTCStr = getUTCDateString(selDateUTC);
+      return attUTCStr === selUTCStr;
+    })
+  : attendance;
+
+
+
+
+
+
+
+
+return (
   <section className="w-full mx-auto h-full p-8 bg-white rounded-2xl shadow-md">
-    <h1 className="text-4xl font-bold text-indigo-600 mb-6 pb-6 border-b">Attendance Records</h1>
+    <div className="flex items-center justify-between mb-6 border-b pb-6 ">
+      <h1 className="text-4xl font-bold text-indigo-600">Attendance Records</h1>
+      <div className="flex items-center gap-3">
+          <button
+            className="bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700 flex items-center gap-2 "
+            onClick={() => setShowFilter(!showFilter)}
+          >
+            {showFilter?  <LuCalendarX2 size={20}/> :<LuCalendarSearch size={20} />}
+            {/* {showFilter ? "Hide Filter" : "Filter"} */}
+          </button>
+
+        {selectedDate && (
+          <button
+            className="bg-gray-400 text-white py-2 px-4 rounded-md hover:bg-gray-500"
+            onClick={() => setSelectedDate(null)}
+          >
+            Clear Filter
+          </button>
+        )}
+      </div>
+    </div>
 
     {loading ? (
       <p>Loading attendance...</p>
@@ -177,6 +236,7 @@ const handleSave = async () => {
     ) : (
       <div className="overflow-x-auto">
         {successMessage && <p className="text-green-600 mb-3">{successMessage}</p>}
+
         <table className="min-w-full border w-full border-gray-200 rounded-lg overflow-hidden">
           <thead className="bg-indigo-600 text-white">
             <tr>
@@ -189,28 +249,38 @@ const handleSave = async () => {
             </tr>
           </thead>
           <tbody>
-            {attendance.map((att, index) => (
-              <tr key={att.atdnid} className="border-b hover:bg-gray-50">
-                <td className="text-center py-2">{index + 1}</td>
-                <td className="text-center py-2">{att.Users?.name || "—"}</td>
-                <td className="text-center py-2">{att.signin_dt?.slice(0, 19).replace("T", " ") || "—"}</td>
-                <td className="text-center py-2">{att.atdn_type || "—"}</td>
-                <td className="text-center py-2">{att.status || "—"}</td>
-                <td className="text-center py-2">
-                  <button
-                    onClick={() => openUpdateModal(att)}
-                    className={`py-2 px-5 rounded-md text-white ${
-                      att.status !== "pending"
-                        ? "bg-gray-400 cursor-not-allowed"
-                        : "bg-indigo-600 hover:bg-indigo-700"
-                    }`}
-                    disabled={att.status !== "pending"} // Disable if already updated
-                  >
-                    Update
-                  </button>
+            {filteredAttendance.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="text-center py-4">
+                  No records for selected date.
                 </td>
               </tr>
-            ))}
+            ) : (
+              filteredAttendance.map((att, index) => (
+                <tr key={att.atdnid} className="border-b hover:bg-gray-50 transition">
+                  <td className="text-center py-2">{index + 1}</td>
+                  <td className="text-center py-2">{att.Users?.name || "—"}</td>
+                  <td className="text-center py-2">
+                    {att.signin_dt?.slice(0, 19).replace("T", " ") || "—"}
+                  </td>
+                  <td className="text-center py-2">{att.atdn_type || "—"}</td>
+                  <td className="text-center py-2">{att.status || "—"}</td>
+                  <td className="text-center py-2">
+                    <button
+                      onClick={() => openUpdateModal(att)}
+                      className={`py-2 px-5 rounded-md text-white ${
+                        att.status !== "pending"
+                          ? "bg-gray-400 cursor-not-allowed"
+                          : "bg-indigo-600 hover:bg-indigo-700"
+                      }`}
+                      disabled={att.status !== "pending"}
+                    >
+                      Update
+                    </button>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>
@@ -218,10 +288,12 @@ const handleSave = async () => {
 
     {/* Modal */}
     {openModal && selectedAttendance && (
-      <div className="fixed inset-0 flex items-center justify-center bg-white bg-opacity-50">
+      <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-30">
         <div className="bg-white rounded-lg shadow-lg w-96 p-6">
           <h2 className="text-xl font-semibold mb-4">Update Attendance</h2>
-          <p className="mb-2">User: <strong>{selectedAttendance.Users?.name}</strong></p>
+          <p className="mb-2">
+            User: <strong>{selectedAttendance.Users?.name}</strong>
+          </p>
 
           <div className="mb-4">
             <label className="block mb-1 font-medium">Status</label>
@@ -231,12 +303,8 @@ const handleSave = async () => {
               onChange={(e) => {
                 const status = e.target.value;
                 setNewStatus(status);
-
-                if (status === "Denied") {
-                  setNewType("Absent"); // Auto-set type
-                } else if (status === "Approved") {
-                  setNewType(""); // Reset type for manual selection
-                }
+                if (status === "Denied") setNewType("Absent");
+                else if (status === "Approved") setNewType("");
               }}
             >
               <option value="">Select Status</option>
@@ -251,7 +319,7 @@ const handleSave = async () => {
               className="w-full border p-2 rounded-md"
               value={newType}
               onChange={(e) => setNewType(e.target.value)}
-              disabled={newStatus === "Denied"} // Disable if status is Denied
+              disabled={newStatus === "Denied"}
             >
               {newStatus === "Denied" ? (
                 <option value="Absent">Absent</option>
@@ -275,7 +343,7 @@ const handleSave = async () => {
             <button
               className="py-2 px-4 rounded-md text-white bg-indigo-600 hover:bg-indigo-700"
               onClick={handleSave}
-              disabled={saving || selectedAttendance.status !== "pending"} // Prevent saving if already updated
+              disabled={saving || selectedAttendance.status !== "pending"}
             >
               {saving ? "Saving..." : "Save"}
             </button>
@@ -283,7 +351,22 @@ const handleSave = async () => {
         </div>
       </div>
     )}
+
+    {/* Calendar Filter */}
+    {showFilter && (
+      <div className="flex flex-col items-end">
+        <Calendar
+          onChange={(value) => {
+            if (value instanceof Date) setSelectedDate(value);
+          }}
+          value={selectedDate}
+          className="rounded-lg shadow-md p-3 bg-white absolute top-[190px]"
+        />
+      </div>
+    )}
   </section>
 );
+
+
 
 }
