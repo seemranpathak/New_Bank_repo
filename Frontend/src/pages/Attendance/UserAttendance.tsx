@@ -27,8 +27,9 @@ export default function UserAttendance() {
   const [newType, setNewType] = useState<string>("");
   const [newStatus, setNewStatus] = useState<string>("");
   const [saving, setSaving] = useState(false);
-  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+  const [selectedDate, setSelectedDate] = useState<Date | null>(new Date());
   const [showFilter, setShowFilter] = useState(false);
+  const [isDateManuallySelected, setIsDateManuallySelected] = useState(false);
 
   const calendarRef = useRef<HTMLDivElement>(null);
 
@@ -261,10 +262,13 @@ return (
             {/* {showFilter ? "Hide Filter" : "Filter"} */}
           </button>
 
-        {selectedDate && (
+        {isDateManuallySelected && (
           <button
-            className="bg-gray-400 text-white py-2 px-4 rounded-md hover:bg-gray-500"
-            onClick={() => setSelectedDate(null)}
+            onClick={() => {
+              setSelectedDate(new Date()); // reset to today
+              setIsDateManuallySelected(false); // hide button again
+            }}
+            className="py-2 px-4 rounded-md bg-red-600 text-white"
           >
             Clear Filter
           </button>
@@ -403,6 +407,7 @@ return (
         <Calendar
           onChange={(value) => {
             if (value instanceof Date) setSelectedDate(value);
+            setIsDateManuallySelected(true);
           }}
           value={selectedDate}
           className="rounded-lg shadow-md p-3 bg-white absolute top-[190px]"
