@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useRef, useEffect, useState } from "react";
 import { supabase } from "../../supabase";
 import Calendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
@@ -29,6 +29,8 @@ export default function UserAttendance() {
   const [saving, setSaving] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [showFilter, setShowFilter] = useState(false);
+
+  const calendarRef = useRef<HTMLDivElement>(null);
 
 
 // When clicking Update
@@ -196,7 +198,50 @@ const filteredAttendance = selectedDate
     })
   : attendance;
 
+const formatDateTime = (dt?: string) => {
+  if (!dt) return "—";
 
+  // Split the ISO string into date and time parts
+  const [datePart, timePartWithOffset] = dt.split("T");
+  if (!datePart || !timePartWithOffset) return dt;
+
+  const [year, month, day] = datePart.split("-");
+  const [timePart] = timePartWithOffset.split("+"); // remove +00:00
+  const [cleanTime] = timePart.split("."); // remove milliseconds
+
+  // Extract hours, minutes, seconds
+  let [hours, minutes, seconds] = cleanTime.split(":").map(Number);
+
+  const ampm = hours >= 12 ? "PM" : "AM";
+  hours = hours % 12 || 12; // convert 0 → 12 for midnight
+
+  const hoursStr = String(hours).padStart(2, "0");
+  const minutesStr = String(minutes).padStart(2, "0");
+  const secondsStr = String(seconds).padStart(2, "0");
+
+  return `${day}/${month}/${year} - ${hoursStr}:${minutesStr}:${secondsStr} ${ampm}`;
+};
+
+
+
+
+
+
+useEffect(() => {
+  const handleClickOutside = (event: MouseEvent) => {
+    if (
+      calendarRef.current &&
+      !calendarRef.current.contains(event.target as Node)
+    ) {
+      setShowFilter(false); // close calendar
+    }
+  };
+
+  document.addEventListener("mousedown", handleClickOutside);
+  return () => {
+    document.removeEventListener("mousedown", handleClickOutside);
+  };
+}, []);
 
 
 
@@ -261,7 +306,7 @@ return (
                   <td className="text-center py-2">{index + 1}</td>
                   <td className="text-center py-2">{att.Users?.name || "—"}</td>
                   <td className="text-center py-2">
-                    {att.signin_dt?.slice(0, 19).replace("T", " ") || "—"}
+                     {formatDateTime(att.signin_dt)}
                   </td>
                   <td className="text-center py-2">{att.atdn_type || "—"}</td>
                   <td className="text-center py-2">{att.status || "—"}</td>
@@ -354,7 +399,7 @@ return (
 
     {/* Calendar Filter */}
     {showFilter && (
-      <div className="flex flex-col items-end">
+      <div ref={calendarRef} className="flex flex-col items-end">
         <Calendar
           onChange={(value) => {
             if (value instanceof Date) setSelectedDate(value);
