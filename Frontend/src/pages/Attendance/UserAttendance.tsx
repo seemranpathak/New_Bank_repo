@@ -165,8 +165,8 @@ const handleSave = async () => {
   };
 
   return (
-  <section className="w-full mx-auto h-full p-8">
-    <h1 className="text-3xl font-bold text-indigo-600 mb-6">Attendance Records</h1>
+  <section className="w-full mx-auto h-full p-8 bg-white rounded-2xl shadow-md">
+    <h1 className="text-4xl font-bold text-indigo-600 mb-6 pb-6 border-b">Attendance Records</h1>
 
     {loading ? (
       <p>Loading attendance...</p>

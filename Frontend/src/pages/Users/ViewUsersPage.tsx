@@ -61,20 +61,20 @@ export default function ViewUsersPage() {
       {selectedUser ? (
         <UserDetailsPage />
       ) : (
-        <div className="bg-white rounded-2xl shadow-lg p-8">
-          <div className="flex justify-between mb-6 pb-3 border-b items-center">
-            <h2 className="text-4xl font-bold text-indigo-600 mb-4 ">
+        <div className="bg-white rounded-2xl shadow-lg p-8 h-full">
+          <div className="flex justify-between mb-6  border-b items-center">
+            <h2 className="text-4xl font-bold text-indigo-600 mb-5 ">
               View Users
             </h2>
 
             {/* Filter Dropdown */}
             <div className="mb-6">
-              <label
+              {/* <label
                 htmlFor="filter"
                 className="block mb-2 text-gray-700 font-medium text-center"
                 >
                 Filter by User Type
-              </label>
+              </label> */}
               <select
                 value={filter}
                 id="filter"

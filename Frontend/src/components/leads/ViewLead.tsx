@@ -78,9 +78,9 @@ export default function ViewLeads() {
           {/* Filter Dropdown */}
           <div className="w-[40%] flex justify-end items-center">
             <div className="mb-6">
-              <label htmlFor="filterLeadStatus" className="block mb-2 text-gray-700 font-medium text-center">
-                Filter by Status
-              </label>
+              {/* <label htmlFor="filterLeadStatus" className="block mb-2 text-gray-700 font-medium text-center">
+                
+              </label> */}
               <select
                 id="filterLeadStatus"
                 value={filter}
