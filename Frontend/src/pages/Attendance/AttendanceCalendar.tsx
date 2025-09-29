@@ -76,6 +76,10 @@ export default function AttendanceCalendar() {
     attendanceMap[rec.user_id][day] = rec.atdn_type;
   });
 
+  const isSunday = (day: number) => {
+    const date = new Date(year, selectedMonth - 1, day); // month is 0-based
+    return date.getDay() === 0;
+    };
   const renderCell = (userId: number, day: number) => {
     const type = attendanceMap[userId]?.[day] || "";
     let content = "\u00A0";
@@ -98,6 +102,9 @@ export default function AttendanceCalendar() {
         content = "P";
         colorClass = "text-yellow-500 bg-yellow-100";
         break;
+    }
+    if (isSunday(day)){
+        colorClass += " bg-gray-200"
     }
 
     return (
@@ -146,8 +153,13 @@ export default function AttendanceCalendar() {
                     Employee Name
                   </th>
                   {daysArray.map((day) => (
-                    <th key={day} className="border-r border-gray-400 text-center min-w-[25px] bg-gray-100">
-                      {day}
+                    <th
+                        key={day}
+                        className={`border-r border-gray-400 text-center min-w-[25px] ${
+                        isSunday(day) ? "bg-gray-200" : "bg-gray-100"
+                        }`}
+                    >
+                        {day}
                     </th>
                   ))}
                 </tr>
@@ -161,13 +173,16 @@ export default function AttendanceCalendar() {
                   </tr>
                 ) : (
                   users.map((user) => (
-                    <tr key={user.userid}>
-                      <td className="border-solid border-t border-r border-gray-400 text-center font-medium">
+                    <tr key={user.userid}
+                        className="hover:bg-orange-200 transition-colors duration-200"
+                    >
+                        <td className="border-solid border-t border-r border-gray-400 text-center font-medium">
                         {user.name}
-                      </td>
-                      {daysArray.map((day) => renderCell(user.userid, day))}
+                        </td>
+                        {daysArray.map((day) => renderCell(user.userid, day))}
                     </tr>
-                  ))
+                    ))
+
                 )}
               </tbody>
             </table>
