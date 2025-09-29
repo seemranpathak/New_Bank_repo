@@ -80,7 +80,7 @@ const handleSave = async () => {
       console.error("Update Error:", result.error);
       alert(result.error || "Failed to update attendance.");
     } else {
-      alert("Attendance updated successfully!");
+      // alert("Attendance updated successfully!");
       setOpenModal(false);
       fetchAttendance(); // Refresh table
     }

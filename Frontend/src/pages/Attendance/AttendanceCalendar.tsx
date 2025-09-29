@@ -15,20 +15,20 @@ interface AttendanceRecord {
 export default function AttendanceCalendar() {
   const year = 2025;
   const currentMonth = new Date().getMonth() + 1; // 1-based
-  const [selectedMonth, setSelectedMonth] = useState(currentMonth); // number 1-12
+  const [selectedMonth, setSelectedMonth] = useState<number>(currentMonth);
   const [users, setUsers] = useState<User[]>([]);
   const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecord[]>([]);
 
   const daysInMonth = new Date(year, selectedMonth, 0).getDate();
   const daysArray = Array.from({ length: daysInMonth }, (_, i) => i + 1);
 
-  // Fetch attendance and users for the selected month
   const fetchAttendanceAndUsers = async (month: number) => {
     const startDate = `${year}-${month.toString().padStart(2, "0")}-01`;
     const endDate = `${year}-${month.toString().padStart(2, "0")}-${daysInMonth}`;
 
+    // Fetch attendance
     const { data: attendanceData, error: attendanceError } = await supabase
-      .from<AttendanceRecord>("Attendance")
+      .from("Attendance")
       .select("user_id, signin_dt, atdn_type")
       .gte("signin_dt", startDate)
       .lte("signin_dt", endDate);
@@ -42,14 +42,15 @@ export default function AttendanceCalendar() {
 
     setAttendanceRecords(attendanceData || []);
 
+    // Fetch users who have attendance
     const userIds = [...new Set((attendanceData || []).map((rec) => rec.user_id))];
     if (userIds.length === 0) {
-      setUsers([]); // No attendance → empty table
+      setUsers([]);
       return;
     }
 
     const { data: userData, error: userError } = await supabase
-      .from<User>("Users")
+      .from("Users")
       .select("userid, name")
       .in("userid", userIds);
 
@@ -66,7 +67,7 @@ export default function AttendanceCalendar() {
     fetchAttendanceAndUsers(selectedMonth);
   }, [selectedMonth]);
 
-  // Map attendance for easy access
+  // Map attendance for quick access
   const attendanceMap: Record<number, Record<number, string>> = {};
   attendanceRecords.forEach((rec) => {
     const date = new Date(rec.signin_dt);
@@ -77,7 +78,7 @@ export default function AttendanceCalendar() {
 
   const renderCell = (userId: number, day: number) => {
     const type = attendanceMap[userId]?.[day] || "";
-    let content = "";
+    let content = "\u00A0";
     let colorClass = "text-gray-300";
 
     switch (type) {
@@ -97,9 +98,6 @@ export default function AttendanceCalendar() {
         content = "P";
         colorClass = "text-yellow-500 bg-yellow-100";
         break;
-      default:
-        content = "\u00A0";
-        colorClass = "text-gray-300";
     }
 
     return (
@@ -144,9 +142,13 @@ export default function AttendanceCalendar() {
             <table className="w-full text-[14px] border border-solid border-gray-400 border-collapse">
               <thead>
                 <tr>
-                  <th className="border-r border-gray-400 border-solid w-[200px] text-center bg-gray-100">Employee Name</th>
+                  <th className="border-r border-gray-400 border-solid w-[200px] text-center bg-gray-100">
+                    Employee Name
+                  </th>
                   {daysArray.map((day) => (
-                    <th key={day} className="border-r border-gray-400 text-center min-w-[25px] bg-gray-100">{day}</th>
+                    <th key={day} className="border-r border-gray-400 text-center min-w-[25px] bg-gray-100">
+                      {day}
+                    </th>
                   ))}
                 </tr>
               </thead>
@@ -160,7 +162,9 @@ export default function AttendanceCalendar() {
                 ) : (
                   users.map((user) => (
                     <tr key={user.userid}>
-                      <td className="border-solid border-t border-r border-gray-400 text-center font-medium">{user.name}</td>
+                      <td className="border-solid border-t border-r border-gray-400 text-center font-medium">
+                        {user.name}
+                      </td>
                       {daysArray.map((day) => renderCell(user.userid, day))}
                     </tr>
                   ))
