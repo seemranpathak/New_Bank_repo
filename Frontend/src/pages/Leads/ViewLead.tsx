@@ -68,8 +68,8 @@ export default function ViewLeads() {
     : leads;
 
   return (
-    <section className="w-full mx-auto h-[100%] ">
-      <div className="bg-white rounded-2xl shadow-lg p-8">
+    <section className="w-full mx-auto h-[100%] border rounded-3xl shadow">
+      <div className="bg-white rounded-3xl shadow-lg p-8">
         <div className="flex justify-between items-center border-b mb-6">
           <h2 className="text-4xl font-bold text-indigo-600 mb-4 w-[70%]">
             View Leads

@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, ReactNode } from "react";
-import { Lead } from "../components/leads/ViewLead";
+import { Lead } from "../pages/Leads/ViewLead";
 
 interface LeadContextType {
   lead: Lead | null;

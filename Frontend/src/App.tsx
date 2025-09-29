@@ -7,7 +7,7 @@ import Home from "./pages/Dashboard/Home";
 import AddNewUserPage from "./pages/Users/AddNewUserPage";
 import ViewUsersPage from "./pages/Users/ViewUsersPage";
 import AddNewLead from "./pages/Leads/AddNewLead";
-import ViewLead from "./components/leads/ViewLead";
+import ViewLead from "./pages/Leads/ViewLead";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import UserProfiles from "./pages/UserProfiles";
 import UserDetailsPage from "./pages/Users/UserDetailsPage";
@@ -15,6 +15,7 @@ import UserRoute from "./routes/UserRoute";
 import { LeadProvider } from "./context/LeadContext";
 import ViewLeadDetails from "./pages/Leads/ViewLeadDetails";
 import UserAttendance from "./pages/Attendance/UserAttendance";
+import AttendanceCalendar from "./pages/Attendance/AttendanceCalendar";
 
 
 
@@ -64,6 +65,7 @@ export default function App() {
 
       {/* Attendance */}
       <Route path="attendance" element={<UserRoute><UserAttendance/></UserRoute>}/>
+      <Route path="calendar" element={<UserRoute><AttendanceCalendar/></UserRoute>}/>
 
       </Route>
 

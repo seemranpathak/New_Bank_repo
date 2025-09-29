@@ -167,7 +167,6 @@ const handleSave = async () => {
     }
   };
 
-
   const closeModal = () => {
     setOpenModal(false);
     setSelectedAttendance(null);
@@ -223,11 +222,6 @@ const formatDateTime = (dt?: string) => {
   return `${day}/${month}/${year} - ${hoursStr}:${minutesStr}:${secondsStr} ${ampm}`;
 };
 
-
-
-
-
-
 useEffect(() => {
   const handleClickOutside = (event: MouseEvent) => {
     if (
@@ -246,11 +240,8 @@ useEffect(() => {
 
 
 
-
-
-
 return (
-  <section className="w-full mx-auto h-full p-8 bg-white rounded-2xl shadow-md">
+  <section className="w-full mx-auto h-full p-8 bg-white rounded-3xl shadow-md border">
     <div className="flex items-center justify-between mb-6 border-b pb-6 ">
       <h1 className="text-4xl font-bold text-indigo-600">Attendance Records</h1>
       <div className="flex items-center gap-3">
@@ -337,7 +328,7 @@ return (
 
     {/* Modal */}
     {openModal && selectedAttendance && (
-      <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-30">
+      <div className="fixed inset-0 flex items-center justify-center bg-opacity-30">
         <div className="bg-white rounded-lg shadow-lg w-96 p-6">
           <h2 className="text-xl font-semibold mb-4">Update Attendance</h2>
           <p className="mb-2">
@@ -416,7 +407,4 @@ return (
     )}
   </section>
 );
-
-
-
 }

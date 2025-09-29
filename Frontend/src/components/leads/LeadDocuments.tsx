@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Lead } from "./ViewLead";
+import { Lead } from "../../pages/Leads/ViewLead";
 import { FaDownload, FaTrashCan } from "react-icons/fa6";
 import { supabase } from "../../supabase"; // ✅ Import your Supabase client
 import { useLeadContext } from "../../context/LeadContext";

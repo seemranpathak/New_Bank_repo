@@ -63,7 +63,10 @@ const navItems: NavItem[] = [
     {
     icon: <PiCalendarCheckDuotone />,
     name: "Attendance",
-    path: '/attendance',
+    subItems: [
+      { name: "Attendance Muster", path: "/attendance", pro: false },
+      { name: "Attendance Calendar", path: "/calendar", pro: false }
+    ],
   },
 ];
 

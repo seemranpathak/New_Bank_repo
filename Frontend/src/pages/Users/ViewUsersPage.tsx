@@ -57,11 +57,11 @@ export default function ViewUsersPage() {
     : users;
 
   return (
-    <section className="w-full mx-auto h-full">
+    <section className="w-full mx-auto h-full rounded-3xl border shadow">
       {selectedUser ? (
         <UserDetailsPage />
       ) : (
-        <div className="bg-white rounded-2xl shadow-lg p-8 h-full">
+        <div className="bg-white rounded-3xl shadow-lg p-8 h-full">
           <div className="flex justify-between mb-6  border-b items-center">
             <h2 className="text-4xl font-bold text-indigo-600 mb-5 ">
               View Users
