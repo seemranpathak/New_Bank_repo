@@ -16,6 +16,10 @@ import { LeadProvider } from "./context/LeadContext";
 import ViewLeadDetails from "./pages/Leads/ViewLeadDetails";
 import UserAttendance from "./pages/Attendance/UserAttendance";
 import AttendanceCalendar from "./pages/Attendance/AttendanceCalendar";
+import TermsAndConditionsPage from "./pages/Policies/TermsAndConditionsPage";
+import PrivacyAndPolicy from "./pages/Policies/PrivacyAndPolicyPage";
+import DisclaimerPage from "./pages/Policies/DisclaimerPage";
+import RefundPolicyPage from "./pages/Policies/RefundPolicyPage";
 
 
 
@@ -66,6 +70,12 @@ export default function App() {
       {/* Attendance */}
       <Route path="attendance" element={<UserRoute><UserAttendance/></UserRoute>}/>
       <Route path="calendar" element={<UserRoute><AttendanceCalendar/></UserRoute>}/>
+
+      {/* Policy */}
+      <Route path="terms-conditions" element={<TermsAndConditionsPage/>}/>
+      <Route path="privacy-policy" element={<PrivacyAndPolicy/>}/>
+      <Route path="disclaimer" element={<DisclaimerPage/>}/>
+      <Route path="refund-policy" element={<RefundPolicyPage/>}/>
 
       </Route>
 
