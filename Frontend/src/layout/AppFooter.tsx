@@ -1,28 +1,6 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 
-type NavItems = {
-  name: string;
-  path?: string;
-}
 
-const navItems : NavItems[] = [
-  {
-    name: "Terms & Condition",
-    path: ""
-  },
-  {
-    name: "Privacy & Policy",
-    path: ""
-  },
-  {
-    name: "Desclaimer",
-    path: ""
-  },
-  {
-    name: "Refund Policy",
-    path: ""
-  }
-]
 
 export default function footer() {
   return (
