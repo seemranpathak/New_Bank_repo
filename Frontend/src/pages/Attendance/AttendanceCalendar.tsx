@@ -13,7 +13,7 @@ interface AttendanceRecord {
 }
 
 export default function AttendanceCalendar() {
-  const year = 2025;
+  const year = new Date().getFullYear();
   const currentMonth = new Date().getMonth() + 1; // 1-based
   const [selectedMonth, setSelectedMonth] = useState<number>(currentMonth);
   const [users, setUsers] = useState<User[]>([]);
@@ -23,8 +23,10 @@ export default function AttendanceCalendar() {
   const daysArray = Array.from({ length: daysInMonth }, (_, i) => i + 1);
 
   const fetchAttendanceAndUsers = async (month: number) => {
+    const daysInMonth = new Date(year, month, 0).getDate();
     const startDate = `${year}-${month.toString().padStart(2, "0")}-01`;
-    const endDate = `${year}-${month.toString().padStart(2, "0")}-${daysInMonth}`;
+    const endDate = `${year}-${month.toString().padStart(2, "0")}-${daysInMonth} 23:59:59`;
+
 
     // Fetch attendance
     const { data: attendanceData, error: attendanceError } = await supabase
@@ -67,14 +69,14 @@ export default function AttendanceCalendar() {
     fetchAttendanceAndUsers(selectedMonth);
   }, [selectedMonth]);
 
-  // Map attendance for quick access
-  const attendanceMap: Record<number, Record<number, string>> = {};
-  attendanceRecords.forEach((rec) => {
-    const date = new Date(rec.signin_dt);
-    const day = date.getDate();
-    if (!attendanceMap[rec.user_id]) attendanceMap[rec.user_id] = {};
-    attendanceMap[rec.user_id][day] = rec.atdn_type;
-  });
+// Map attendance for quick access in IST (DB already stores in IST)
+const attendanceMap: Record<number, Record<number, string>> = {};
+attendanceRecords.forEach((rec) => {
+  const date = new Date(rec.signin_dt); // Already in IST
+  const day = date.getDate();           // Day in current month
+  if (!attendanceMap[rec.user_id]) attendanceMap[rec.user_id] = {};
+  attendanceMap[rec.user_id][day] = rec.atdn_type;
+});
 
   const isSunday = (day: number) => {
     const date = new Date(year, selectedMonth - 1, day); // month is 0-based
