@@ -20,7 +20,6 @@ export default function CheckoutButtone() {
     try {
         const {
                 data: { session },
-                error: sessionError,
               } = await supabase.auth.getSession();
       setLoading(true);
 
