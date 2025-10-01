@@ -20,10 +20,12 @@ const LayoutContent: React.FC = () => {
         } ${isMobileOpen ? "ml-0" : ""}`}
       >
         <AppHeader />
-        <div className="p-4 mx-auto max-w-(--breakpoint-2xl) md:p-6 h-[100%]">
-          <Outlet />
-        </div>
+        <div className=" mx-auto max-w-(--breakpoint-2xl)">
+          <div className="md:p-6  pb-[600px] ">
+            <Outlet />
+          </div>
         <AppFooter/>
+        </div>
       </div>
     </div>
   );

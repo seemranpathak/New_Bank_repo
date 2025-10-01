@@ -10,7 +10,7 @@ function UserDetailsPage() {
   if (!selectedUser) return <p>No user selected</p>;
 
   return (
-    <section className="w-full h-full bg-white border rounded-xl shadow-lg p-8">
+    <section className="w-full min-h-[100vh] bg-white border rounded-xl shadow-lg p-8   ">
       <div className="flex justify-between">
         {!active && (
           <button

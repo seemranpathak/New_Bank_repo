@@ -67,7 +67,7 @@ export default function ViewLeadDetails() {
   const handleBack = () => navigate("/view-lead");
 
   return (
-    <section className="h-[100%] w-[100%] bg-white shadow border rounded-3xl p-8">
+    <section className="h-[100vh] w-[100%] bg-white shadow border rounded-3xl p-8">
       {/* Back button */}
       <div className="w-full h-[5%] flex items-center">
         <button onClick={handleBack} className="border py-1 px-3 text-red-600">

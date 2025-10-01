@@ -241,7 +241,7 @@ useEffect(() => {
 
 
 return (
-  <section className="w-full mx-auto h-full p-8 bg-white rounded-3xl shadow-md border">
+  <section className="w-full mx-auto h-auto min-h-[100vh] p-8 bg-white rounded-3xl shadow-md border">
     <div className="flex items-center justify-between mb-6 border-b pb-6 ">
       <h1 className="text-4xl font-bold text-indigo-600">Attendance Records</h1>
       <div className="flex items-center gap-3">

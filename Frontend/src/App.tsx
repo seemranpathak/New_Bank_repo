@@ -18,8 +18,9 @@ import UserAttendance from "./pages/Attendance/UserAttendance";
 import AttendanceCalendar from "./pages/Attendance/AttendanceCalendar";
 import TermsAndConditionsPage from "./pages/Policies/TermsAndConditionsPage";
 import PrivacyAndPolicy from "./pages/Policies/PrivacyAndPolicyPage";
-import DisclaimerPage from "./pages/Policies/DisclaimerPage";
 import RefundPolicyPage from "./pages/Policies/RefundPolicyPage";
+import InvoicesPage from "./pages/Billing/InvoicesPage";
+import ReceiptsPage from "./pages/Billing/ReceiptsPage";
 
 
 
@@ -66,6 +67,10 @@ export default function App() {
       {/* UserProfile */}
       <Route path="profile" element={<UserProfiles />} />
 
+      {/* Billing */}
+      <Route path="invoices" element={<InvoicesPage/>} />
+      <Route path="receipts" element={<ReceiptsPage/>} />
+
 
       {/* Attendance */}
       <Route path="attendance" element={<UserRoute><UserAttendance/></UserRoute>}/>
@@ -74,7 +79,6 @@ export default function App() {
       {/* Policy */}
       <Route path="terms-conditions" element={<TermsAndConditionsPage/>}/>
       <Route path="privacy-policy" element={<PrivacyAndPolicy/>}/>
-      <Route path="disclaimer" element={<DisclaimerPage/>}/>
       <Route path="refund-policy" element={<RefundPolicyPage/>}/>
 
       </Route>

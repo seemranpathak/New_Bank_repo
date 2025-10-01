@@ -117,7 +117,7 @@ attendanceRecords.forEach((rec) => {
   };
 
   return (
-    <section className="w-full h-[100%] flex justify-center items-center bg-white rounded-3xl shadow border p-8">
+    <section className="w-full min-h-[100vh] flex justify-center  bg-white rounded-3xl shadow border p-8 ">
       <div className="w-full h-full">
         {/* Header */}
         <div className="border-b pb-6 h-[10%] flex justify-between items-center">
