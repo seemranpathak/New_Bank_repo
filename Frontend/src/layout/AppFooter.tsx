@@ -31,9 +31,9 @@ export default function footer() {
           }>
             &#8226; Refund Policy
           </NavLink> */}
-          <a href="https://merchant.razorpay.com/policy/ROA8TgIChCnsw7/terms" target="_blank">&#8226; Terms & Conditions</a>
-          <a href="https://merchant.razorpay.com/policy/ROA8TgIChCnsw7/refund" target="_blank">&#8226; Cancellation and Refund Policy</a>
-          <a href="https://merchant.razorpay.com/policy/ROA8TgIChCnsw7/shipping" target="_blank">&#8226; Shipping and Delivery Policy</a>
+          <a rel="noopener noreferrer" href="https://merchant.razorpay.com/policy/ROA8TgIChCnsw7/terms" target="_blank">&#8226; Terms & Conditions</a>
+          <a rel="noopener noreferrer"  href="https://merchant.razorpay.com/policy/ROA8TgIChCnsw7/refund" target="_blank">&#8226; Cancellation and Refund Policy</a>
+          <a rel="noopener noreferrer"  href="https://merchant.razorpay.com/policy/ROA8TgIChCnsw7/shipping" target="_blank">&#8226; Shipping and Delivery Policy</a>
         </div>
       </div>
     </footer>

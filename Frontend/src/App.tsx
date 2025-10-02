@@ -21,6 +21,7 @@ import PrivacyAndPolicy from "./pages/Policies/PrivacyAndPolicyPage";
 import RefundPolicyPage from "./pages/Policies/RefundPolicyPage";
 import InvoicesPage from "./pages/Billing/InvoicesPage";
 import ReceiptsPage from "./pages/Billing/ReceiptsPage";
+import UserWalletPage from "./pages/PaymentPages/UserWalletPage";
 
 
 
@@ -80,6 +81,9 @@ export default function App() {
       <Route path="terms-conditions" element={<TermsAndConditionsPage/>}/>
       <Route path="privacy-policy" element={<PrivacyAndPolicy/>}/>
       <Route path="refund-policy" element={<RefundPolicyPage/>}/>
+
+      {/* Payment */}
+      <Route path="user-wallet" element={<UserWalletPage/>}/>
 
       </Route>
 

@@ -6,7 +6,6 @@ import { IoDocumentsOutline } from "react-icons/io5";
 import { IoReceiptOutline } from "react-icons/io5";
 import { TbUsers } from "react-icons/tb";
 import { PiCalendarCheckDuotone } from "react-icons/pi";
-import CheckoutButtone from "../components/payments/CheckoutButtone";
 
 // Assume these icons are imported from an icon library
 import {
@@ -336,10 +335,6 @@ const AppSidebar: React.FC = () => {
                 )}
               </h2>
               {renderMenuItems(filteredNavItems, "main")}
-
-                  <div className="flex justify-center items-center h-screen bg-gray-100">
-                    <CheckoutButtone />
-                  </div>
             </div>
           </div>
         </nav>

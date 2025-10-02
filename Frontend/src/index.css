@@ -291,6 +291,8 @@ layer(base);
   }
 }
 
+
+
 .tableCheckbox:checked ~ span span {
   @apply opacity-100;
 }
