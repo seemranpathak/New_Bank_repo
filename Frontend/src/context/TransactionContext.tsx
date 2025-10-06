@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useEffect, useState, ReactNode } from "react";
 import { supabase } from "../supabase"; // Adjust path if needed
 
 export interface Transaction {
