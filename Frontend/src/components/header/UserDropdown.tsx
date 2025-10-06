@@ -10,9 +10,10 @@ import { PiWalletLight } from "react-icons/pi";
 
 export default function UserDropdown() {
   const [isOpen, setIsOpen] = useState(false);
-    const [displayName, setDisplayName] = useState('');
-    const [email, setEmail] = useState('')
-    const navigate = useNavigate();
+  const [displayName, setDisplayName] = useState('');
+  const [email, setEmail] = useState('');
+  const [usertype, setUsertype] = useState('');
+  const navigate = useNavigate();
 
     useEffect(() => {
     const fetchUser = async () => {
@@ -31,6 +32,9 @@ export default function UserDropdown() {
 
       const email = user?.user_metadata?.email || 'Email';
       setEmail(email);
+
+      const type = (user?.app_metadata as any)?.usertype || '';
+      setUsertype(type);
     };
 
     fetchUser();
@@ -119,18 +123,20 @@ export default function UserDropdown() {
               User Profile
             </DropdownItem>
           </li>
-          <li>
-            <DropdownItem
-              onItemClick={closeDropdown}
-              tag="a"
-              to='/user-wallet'
-              className="flex items-center gap-3 px-3 py-2 font-medium text-gray-700 rounded-lg group text-theme-sm hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
-            >
-            <div className="text-[23px]"><PiWalletLight /></div>
-
-              User Wallet
-            </DropdownItem>
-          </li>
+          {/* Only show User Wallet for Admin, Customer, Lawyer */}
+          {["admin", "customer", "lawyer"].includes(usertype.toLowerCase()) && (
+            <li>
+              <DropdownItem
+                onItemClick={closeDropdown}
+                tag="a"
+                to='/user-wallet'
+                className="flex items-center gap-3 px-3 py-2 font-medium text-gray-700 rounded-lg group text-theme-sm hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+              >
+                <div className="text-[23px]"><PiWalletLight /></div>
+                User Wallet
+              </DropdownItem>
+            </li>
+          )}
           {/* <li>
             <DropdownItem
               onItemClick={closeDropdown}
