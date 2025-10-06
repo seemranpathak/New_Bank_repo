@@ -7,7 +7,7 @@ export interface User {
   userid: number;
   name: string;
   email: string;
-  usertype: "Admin" | "Lawyer" | "Customer";
+  usertype: "Admin" | "Lawyer" | "Customer" | string;
 }
 
 interface AdminWalletTransferCardProps {
