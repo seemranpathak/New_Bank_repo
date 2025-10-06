@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { supabase } from "../../supabase";
 import CheckoutButton from "../../components/payments/CheckoutButton";
 import { TransactionProvider } from "../../context/TransactionContext";
 import TransactionsTable from "../../components/payments/TransactionsTable";
 import { useNavigate } from "react-router-dom";
 import AdminWalletTransferCard from "../../components/payments/AdminWalletTransferCard";
+import { useAuth } from "../../context/AuthContext";
+
 
 
 interface Wallet {
@@ -25,6 +27,7 @@ export default function UserWalletPage() {
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
   const [authorized, setAuthorized] = useState(false);
+  const { currentUser } = useAuth();
   const [billingInfo, setBillingInfo] = useState<BillingInfo>({
     name: "",
     address: "",
@@ -39,33 +42,53 @@ export default function UserWalletPage() {
   const topupOptions = [100, 200, 500, 1000, 2000];
   const [openAddFund, setOpenAddFund] = useState(false);
   const [openTransferCard, setOpenTransferCard] = useState(false)
+  const addFundRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (addFundRef.current && !addFundRef.current.contains(event.target as Node)) {
+        setOpenAddFund(false);
+      }
+    };
+
+    if (openAddFund) {
+      document.addEventListener("mousedown", handleClickOutside);
+    } else {
+      document.removeEventListener("mousedown", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [openAddFund]);
+
 
   const handleToggleCard = ()=>{
     setOpenTransferCard(!openTransferCard)
   }
 
-useEffect(() => {
-    const checkUser = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
+  useEffect(() => {
+      const checkUser = async () => {
+        const { data: { user } } = await supabase.auth.getUser();
 
-      if (!user) {
-        navigate("/login"); // Not logged in
-        return;
-      }
+        if (!user) {
+          navigate("/login"); // Not logged in
+          return;
+        }
 
-      const usertype = ((user.app_metadata as any)?.usertype || "").toLowerCase();
+        const usertype = ((user.app_metadata as any)?.usertype || "").toLowerCase();
 
-      if (["admin", "customer", "lawyer"].includes(usertype)) {
-        setAuthorized(true);
-      } else {
-        navigate("/"); // Not authorized, go to homepage
-      }
+        if (["admin", "customer", "lawyer"].includes(usertype)) {
+          setAuthorized(true);
+        } else {
+          navigate("/"); // Not authorized, go to homepage
+        }
 
-      setLoading(false);
-    };
+        setLoading(false);
+      };
 
-    checkUser();
-  }, [navigate]);
+      checkUser();
+    }, [navigate]);
 
   const handleToggle = ()=>{
     setOpenAddFund(!openAddFund)
@@ -172,6 +195,7 @@ useEffect(() => {
     (!customAmount || Number(customAmount) % 100 === 0);
 
   if (loading) return <div className="p-8">Loading wallet...</div>;
+
   if (!authorized) return null; // or navigate("/")
 
   return (
@@ -192,11 +216,14 @@ useEffect(() => {
               className="bg-green-500 p-2 rounded-md">
                 Add Funds
               </button>
-              <button 
-              onClick={handleToggleCard}
-              className="bg-blue-500 p-2 rounded-md">
-                Transfer
-              </button>
+              {currentUser?.usertype === "Admin" && (
+                <button 
+                  onClick={handleToggleCard}
+                  className="bg-blue-500 p-2 rounded-md"
+                >
+                  Transfer
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -206,7 +233,9 @@ useEffect(() => {
             </TransactionProvider>
           </div>
         {openAddFund &&
-        <div className=" mx-auto  w-[30%] rounded-xl shadow border absolute top-[20%] left-[60%]">
+        <div
+        ref={addFundRef}
+        className=" mx-auto  w-[30%] rounded-xl shadow border fixed transform -translate-x-1/2 -translate-y-1/2 top-[50%] left-[50%]">
           <div className=" bg-white border p-8 rounded-xl">
 
           <h3 className="text-xl font-semibold mb-2">Add Funds</h3>
@@ -295,11 +324,10 @@ useEffect(() => {
               disabled={!isFormValid}
           />
           </div>
-        </div>
-        }
-        {openTransferCard &&
-          <AdminWalletTransferCard />
-        }
+        </div>}
+        {openTransferCard && currentUser?.usertype === "Admin" && (
+          <AdminWalletTransferCard onClose={() => setOpenTransferCard(false)} />
+        )}
     </section>
   );
 }

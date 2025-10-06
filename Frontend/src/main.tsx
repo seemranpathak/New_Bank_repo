@@ -10,6 +10,7 @@ import { BrowserRouter } from "react-router-dom"; // <-- Add this
 import { PhaseProvider } from "./context/PhaseContext.tsx"
 import { UserProvider } from "./context/UserContext.tsx"
 import { SelectedUserProvider } from "./context/SelectedUserContext.tsx";
+import { AuthProvider } from "./context/AuthContext.tsx";
 
 
 createRoot(document.getElementById("root")!).render(
@@ -20,7 +21,9 @@ createRoot(document.getElementById("root")!).render(
               <AppWrapper>
                 <UserProvider>
                   <SelectedUserProvider>
+                    <AuthProvider>
                     <App />
+                    </AuthProvider>
                   </SelectedUserProvider>
                 </UserProvider>
               </AppWrapper>
