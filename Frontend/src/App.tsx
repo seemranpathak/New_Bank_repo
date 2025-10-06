@@ -22,6 +22,8 @@ import RefundPolicyPage from "./pages/Policies/RefundPolicyPage";
 import InvoicesPage from "./pages/Billing/InvoicesPage";
 import ReceiptsPage from "./pages/Billing/ReceiptsPage";
 import UserWalletPage from "./pages/PaymentPages/UserWalletPage";
+import WalletTransactionsPage from "./pages/Reports/WalletTransactionsPage";
+import AdminRoute from "./routes/AdminRoute";
 
 
 
@@ -84,6 +86,9 @@ export default function App() {
 
       {/* Payment */}
       <Route path="user-wallet" element={<UserWalletPage/>}/>
+
+      {/* Reports */}
+      <Route path="wallet-transactions" element={<AdminRoute><WalletTransactionsPage/></AdminRoute>}/>
 
       </Route>
 

@@ -124,7 +124,7 @@ export default function UserDropdown() {
             </DropdownItem>
           </li>
           {/* Only show User Wallet for Admin, Customer, Lawyer */}
-          {["admin", "customer", "lawyer"].includes(usertype.toLowerCase()) && (
+          {["customer", "lawyer"].includes(usertype.toLowerCase()) && (
             <li>
               <DropdownItem
                 onItemClick={closeDropdown}

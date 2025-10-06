@@ -6,6 +6,11 @@ import { IoDocumentsOutline } from "react-icons/io5";
 import { IoReceiptOutline } from "react-icons/io5";
 import { TbUsers } from "react-icons/tb";
 import { PiCalendarCheckDuotone } from "react-icons/pi";
+import { VscFileSubmodule } from "react-icons/vsc";
+
+
+
+
 
 // Assume these icons are imported from an icon library
 import {
@@ -53,12 +58,19 @@ const navItems: NavItem[] = [
       { name: "Receipts", path: "/receipts", pro: false }
     ],
   },
-    {
+  {
     icon: <PiCalendarCheckDuotone />,
     name: "Attendance",
     subItems: [
       { name: "Attendance Muster", path: "/attendance", pro: false },
       { name: "Attendance Calendar", path: "/calendar", pro: false }
+    ],
+  },
+  {
+    icon: <VscFileSubmodule />,
+    name: "Reports",
+    subItems: [
+      { name: "Wallet Transactions", path: "/wallet-transactions", pro: false },
     ],
   },
 ];
@@ -111,12 +123,12 @@ const AppSidebar: React.FC = () => {
       return navItems; // full access
     case "relationship-manager":
       return navItems.filter(
-        (item) => item.name !== "Billing" && item.name !== "Attendance" // RM cannot see Billing
+        (item) => item.name !== "Billing" && item.name !== "Attendance" && item.name !== "Reports"// RM cannot see Billing
       );
     default:
       // other user types see only relevant menus (example: Leads only)
       return navItems.filter(
-        (item) => item.name !== "Users" && item.name !== "Billing" && item.name !== "Attendance"
+        (item) => item.name !== "Users" && item.name !== "Billing" && item.name !== "Attendance" && item.name !== "Reports"
       );
   }
 }, [userType]);
