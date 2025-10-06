@@ -6,6 +6,7 @@ import TransactionsTable from "../../components/payments/TransactionsTable";
 import { useNavigate } from "react-router-dom";
 import AdminWalletTransferCard from "../../components/payments/AdminWalletTransferCard";
 import { useUser } from "../../context/UserContext";
+import { User } from "../../pages/Users/ViewUsersPage";
 
 interface Wallet {
   wallet_id: number;
@@ -24,6 +25,7 @@ export default function UserWalletPage() {
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+  
 
   const { user: currentUser, isLoading } = useUser();
 
@@ -43,6 +45,8 @@ export default function UserWalletPage() {
   const [openAddFund, setOpenAddFund] = useState(false);
   const [openTransferCard, setOpenTransferCard] = useState(false);
   const addFundRef = useRef<HTMLDivElement>(null);
+  const [selectedTargetUser, setSelectedTargetUser] = useState<User | null>(null);
+
 
   // Close Add Funds modal when clicking outside
   useEffect(() => {
@@ -294,8 +298,14 @@ export default function UserWalletPage() {
       )}
 
       {/* Transfer Modal */}
-      {openTransferCard && currentUser.usertype === "Admin" && (
-        <AdminWalletTransferCard onClose={() => setOpenTransferCard(false)} />
+      {openTransferCard && currentUser.usertype === "Admin" && selectedTargetUser && (
+        <AdminWalletTransferCard
+          onClose={() => {
+            setOpenTransferCard(false);
+            setSelectedTargetUser(null); // reset
+          }}
+          targetUser={selectedTargetUser} // TypeScript knows this is User, not null
+        />
       )}
     </section>
   );
