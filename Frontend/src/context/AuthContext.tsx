@@ -17,6 +17,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [crntUser, setCurrentUser] = useState<User | null>(null);
+  console.log(crntUser?.name)
 
   useEffect(() => {
     const fetchUser = async () => {
