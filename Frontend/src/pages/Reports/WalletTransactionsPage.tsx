@@ -3,7 +3,7 @@ import TransactionsTable from "../../components/payments/TransactionsTable";
 import { TransactionProvider } from "../../context/TransactionContext";
 
 export default function WalletTransactionsPage() {
-  const [selectedRange, setSelectedRange] = useState("24h");
+  const [selectedRange, setSelectedRange] = useState("3h");
   const [customStartDate, setCustomStartDate] = useState("");
   const [customEndDate, setCustomEndDate] = useState("");
 
