@@ -65,70 +65,84 @@ export default function UserWalletPage() {
   const handleToggleAddFund = () => setOpenAddFund(!openAddFund);
 
   // Fetch wallet and subscribe to real-time changes
-  const fetchWallet = async () => {
-    try {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.user) throw new Error("User not logged in");
+const fetchWallet = async () => {
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.user) throw new Error("User not logged in");
 
-      const { data: user, error: userError } = await supabase
-        .from("Users")
-        .select("*")
-        .eq("auth_id", session.user.id)
-        .maybeSingle();
-      if (userError || !user) throw new Error("User not found");
+    const { data: user, error: userError } = await supabase
+      .from("Users")
+      .select("*")
+      .eq("auth_id", session.user.id)
+      .maybeSingle();
+    if (userError || !user) throw new Error("User not found");
 
-      if (autofill) {
-        setBillingInfo({
-          name: user.name,
-          email: user.email,
-          phone: user.mobile1 || user.phone,
-          address: user.add1 || "",
-        });
-      }
-
-      const { data: walletData, error: walletError } = await supabase
-        .from("Wallets")
-        .select("*")
-        .eq("user_id", user.userid)
-        .maybeSingle();
-      if (walletError) throw walletError;
-
-      if (!walletData) {
-        const { data: newWallet, error: createError } = await supabase
-          .from("Wallets")
-          .insert([{ user_id: user.userid, balance: 0 }])
-          .select()
-          .maybeSingle();
-        if (createError) throw createError;
-        setWallet(newWallet);
-      } else {
-        setWallet(walletData);
-      }
-
-      setLoading(false);
-
-      const subscription = supabase
-        .channel(`wallet-${user.userid}`)
-        .on(
-          "postgres_changes",
-          {
-            event: "*",
-            schema: "public",
-            table: "Wallets",
-            filter: `user_id=eq.${user.userid}`,
-          },
-          (payload) => {
-            if (payload.new) setWallet(payload.new as Wallet);
-          }
-        )
-        .subscribe();
-
-      return () => supabase.removeChannel(subscription);
-    } catch (err) {
-      console.error("❌ Failed to fetch wallet:", err);
-      setLoading(false);
+    if (autofill) {
+      setBillingInfo({
+        name: user.name,
+        email: user.email,
+        phone: user.mobile1 || user.phone,
+        address: user.add1 || "",
+      });
     }
-  };
+
+    // Call Edge Function to fetch wallet
+    const res = await fetch("https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/Fetch-wallet", {
+      method: "POST",
+      headers: {
+         "Content-Type": "application/json",
+         Authorization: `Bearer ${session.access_token}`
+        },
+      body: JSON.stringify({ user_id: user.userid }),
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData?.error || "Failed to fetch wallet");
+    }
+
+    const walletData = await res.json();
+    console.log("Fetched wallet via Edge Function:", walletData);
+
+    // If wallet doesn't exist, create a default wallet locally (Edge Function should handle creation normally)
+    if (!walletData) {
+      const { data: newWallet, error: createError } = await supabase
+        .from("Wallets")
+        .insert([{ user_id: user.userid, balance: 0 }])
+        .select()
+        .maybeSingle();
+      if (createError) throw createError;
+      setWallet(newWallet);
+    } else {
+      setWallet(walletData);
+    }
+
+    setLoading(false);
+
+    // Subscribe to real-time updates
+    const subscription = supabase
+      .channel(`wallet-${user.userid}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "Wallets",
+          filter: `user_id=eq.${user.userid}`,
+        },
+        (payload) => {
+          if (payload.new) setWallet(payload.new as Wallet);
+        }
+      )
+      .subscribe();
+
+    return () => supabase.removeChannel(subscription);
+  } catch (err) {
+    console.error("❌ Failed to fetch wallet:", err);
+    setLoading(false);
+  }
+};
+
 
   // Run fetchWallet and ensure cleanup
   useEffect(() => {
