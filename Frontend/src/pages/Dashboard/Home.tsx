@@ -10,7 +10,8 @@ export default function Home() {
 
   return (
     <section className="w-full min-h-[100vh] bg-white rounded-3xl shadow border p-8">
-      <div className=" w-full border-b pb-3 mb-6">
+
+            <div className=" w-full border-b pb-3 mb-6">
             <SplitText
             text={`Hello ${crntUser.name}!`}
             className="text-4xl font-semibold text-center text-indigo-600"
@@ -26,17 +27,18 @@ export default function Home() {
             />
       </div>
 
-        <div>
+        <div className="text-center">
             <TextType
             text={["Welcome to Law Junction", "Your all in one Law Junction"]}
             className="text-3xl font-semibold"
-            textColors={['']}
+            textColors={['#6B7280']}
             typingSpeed={75}
             pauseDuration={1500}
             showCursor={true}
             cursorCharacter="|"
             />
         </div>
+        <div className="border w-[35%] mx-auto mt-1"/>
 
         <div className="flex justify-center">
             <MagicBento 
@@ -52,7 +54,6 @@ export default function Home() {
             glowColor="9, 70, 229"
             />
         </div>
-
-    </section>
+     </section>
   )
 }

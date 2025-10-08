@@ -98,9 +98,6 @@ export default function SignInForm() {
     } else if (userData.usertype === "Admin") {
       // 4️⃣ Admin flow: navigate to the original target page
       navigate(from, { replace: true });
-    } else {
-      // 5️⃣ Other user types: block access
-      alert("Access denied for your user type.");
     }
   } catch (err) {
     console.error("Login failed:", err);

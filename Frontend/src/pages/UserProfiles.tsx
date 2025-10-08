@@ -4,6 +4,7 @@ import UserInfoCard from "../components/UserProfile/UserInfoCard";
 import UserAddressCard from "../components/UserProfile/UserAddressCard";
 import PageMeta from "../components/common/PageMeta";
 import UserCompanyInfo from "../components/UserProfile/UserCompanyInfo";
+import UserBankDetails from "../components/UserProfile/UserBankDetails";
 
 export default function UserProfiles() {
 
@@ -23,6 +24,7 @@ export default function UserProfiles() {
           <UserInfoCard />
           <UserAddressCard />
           <UserCompanyInfo />
+          <UserBankDetails />
         </div>
       </div>
     </>

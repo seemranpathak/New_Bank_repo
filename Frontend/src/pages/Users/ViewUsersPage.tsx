@@ -24,6 +24,12 @@ export interface User {
   auth_id: string;
   name: string;
   email: string;
+  base_salary: number;
+  bank_acc_name: string;
+  bank_acc_number: number;
+  bank_name: string;
+  bank_branch: string;
+  bank_ifsc: string;
 }
 
 export default function ViewUsersPage() {

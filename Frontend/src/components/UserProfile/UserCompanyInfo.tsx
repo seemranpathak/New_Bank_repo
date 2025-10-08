@@ -15,6 +15,7 @@ function UserCompanyInfo() {
     companyname: "",
     companyzone: "",
     companybranch: "",
+    base_salary: 0,
   });
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
@@ -26,6 +27,7 @@ function UserCompanyInfo() {
         companyname: user.companyname || "",
         companyzone: user.companyzone || "",
         companybranch: user.companybranch || "",
+        base_salary: user.base_salary,
       });
     }
   }, [user]);
@@ -59,6 +61,7 @@ function UserCompanyInfo() {
           companyname: formData.companyname,
           companybranch: formData.companybranch,
           companyzone: formData.companyzone,
+          base_salary: formData.base_salary,
         })
         .eq("userid", user.userid)
         .select()
@@ -101,6 +104,10 @@ function UserCompanyInfo() {
                 <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">Company Zone</p>
                 <p className="text-sm font-medium text-gray-800 dark:text-white/90">{user.companyzone}</p>
               </div>
+              <div>
+                <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">Salary</p>
+                <p className="text-sm font-medium text-gray-800 dark:text-white/90">{user.base_salary}</p>
+              </div>
             </div>
           </div>
 
@@ -135,6 +142,10 @@ function UserCompanyInfo() {
               <div>
                 <Label>Company Zone</Label>
                 <Input name="companyzone" value={formData.companyzone} onChange={handleChange} />
+              </div>
+              <div>
+                <Label>Salary</Label>
+                <Input name="companyzone" value={formData.base_salary} onChange={handleChange} />
               </div>
             </div>
 
