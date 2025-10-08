@@ -23,6 +23,7 @@ interface UserData {
 }
 
 const Phase2UserProfile: React.FC<Phase2Props> = ({ authId, onComplete, currentUserRole }) => {
+  if (!currentUserRole) return null;
   const { setPhase } = usePhaseContext();
   const [ errors, setErrors ] = useState<{ [key: string]: string }>({});
 
