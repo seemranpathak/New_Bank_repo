@@ -24,79 +24,71 @@ import ReceiptsPage from "./pages/Billing/ReceiptsPage";
 import UserWalletPage from "./pages/PaymentPages/UserWalletPage";
 import WalletTransactionsPage from "./pages/Reports/WalletTransactionsPage";
 import AdminRoute from "./routes/AdminRoute";
+import { Toaster } from 'react-hot-toast';
 
 
 
 export default function App() {
   return (
-    
-    <Routes>
-      {/* Auth Pages */}
-      <Route path="/signin" element={<SignIn />} />
-      <Route path="/signup" element={<SignUp />} />
+    <>
+      {/* Toast container */}
+      <Toaster position="top-right" reverseOrder={false} />
 
-      {/* Protected Dashboard/Layout */}
-      <Route
-        path="/*"
-        element={
-          <ProtectedRoute>
-            <AppLayout />
-          </ProtectedRoute>
-        }
-      >
-        {/* Dashboard default route */}
-        <Route index element={<Home />} />
+      <Routes>
+        {/* Auth Pages */}
+        <Route path="/signin" element={<SignIn />} />
+        <Route path="/signup" element={<SignUp />} />
 
+        {/* Protected Dashboard/Layout */}
+        <Route
+          path="/*"
+          element={
+            <ProtectedRoute>
+              <AppLayout />
+            </ProtectedRoute>
+          }
+        >
+          {/* Dashboard default route */}
+          <Route index element={<Home />} />
 
+          {/* Users */}
+          <Route path="add-new-user" element={<UserRoute><AddNewUserPage /></UserRoute>} />
+          <Route path="view-user" element={<UserRoute><ViewUsersPage /></UserRoute>} />
+          <Route path="view-user-details" element={<UserRoute><UserDetailsPage /></UserRoute>} />
 
-        {/* Users */}
-        <Route path="add-new-user" element={
-          <UserRoute><AddNewUserPage /></UserRoute>
-          } />
-        <Route path="view-user" element={
-          <UserRoute><ViewUsersPage /></UserRoute>
-          } />
-        <Route path="view-user-details" element={
-          <UserRoute><UserDetailsPage /></UserRoute>
-          } />
+          {/* Leads */}
+          <Route path="add-new-lead" element={<AddNewLead />} />
+          <Route path="view-lead" element={<LeadProvider><ViewLead /></LeadProvider>} />
+          <Route path="view-lead/:leadid" element={<LeadProvider><ViewLeadDetails /></LeadProvider>} />
 
+          {/* UserProfile */}
+          <Route path="profile" element={<UserProfiles />} />
 
-        {/* Leads */}
-        <Route path="add-new-lead" element={<AddNewLead />} />
-        <Route path="view-lead" element={<LeadProvider><ViewLead /></LeadProvider>} />
-        <Route path="view-lead/:leadid" element={<LeadProvider><ViewLeadDetails /></LeadProvider>} />
+          {/* Billing */}
+          <Route path="invoices" element={<InvoicesPage/>} />
+          <Route path="receipts" element={<ReceiptsPage/>} />
 
-        
-      {/* UserProfile */}
-      <Route path="profile" element={<UserProfiles />} />
+          {/* Attendance */}
+          <Route path="attendance" element={<UserRoute><UserAttendance/></UserRoute>}/>
+          <Route path="calendar" element={<UserRoute><AttendanceCalendar/></UserRoute>}/>
 
-      {/* Billing */}
-      <Route path="invoices" element={<InvoicesPage/>} />
-      <Route path="receipts" element={<ReceiptsPage/>} />
+          {/* Policy */}
+          <Route path="terms-conditions" element={<TermsAndConditionsPage/>}/>
+          <Route path="privacy-policy" element={<PrivacyAndPolicy/>}/>
+          <Route path="refund-policy" element={<RefundPolicyPage/>}/>
 
+          {/* Payment */}
+          <Route path="user-wallet" element={<UserWalletPage/>}/>
 
-      {/* Attendance */}
-      <Route path="attendance" element={<UserRoute><UserAttendance/></UserRoute>}/>
-      <Route path="calendar" element={<UserRoute><AttendanceCalendar/></UserRoute>}/>
+          {/* Reports */}
+          <Route path="wallet-transactions" element={<AdminRoute><WalletTransactionsPage/></AdminRoute>}/>
 
-      {/* Policy */}
-      <Route path="terms-conditions" element={<TermsAndConditionsPage/>}/>
-      <Route path="privacy-policy" element={<PrivacyAndPolicy/>}/>
-      <Route path="refund-policy" element={<RefundPolicyPage/>}/>
+        </Route>
 
-      {/* Payment */}
-      <Route path="user-wallet" element={<UserWalletPage/>}/>
-
-      {/* Reports */}
-      <Route path="wallet-transactions" element={<AdminRoute><WalletTransactionsPage/></AdminRoute>}/>
-
-      </Route>
-
-
-
-      {/* Fallback */}
-      <Route path="*" element={<NotFound />} />
-    </Routes>
-
+        {/* Fallback */}
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </>
   );
 }
+

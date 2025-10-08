@@ -17,46 +17,48 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [crntUser, setCurrentUser] = useState<User | null>(null);
-  console.log(crntUser?.name)
 
-  useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        const {
-          data: { user: supabaseUser },
-        } = await supabase.auth.getUser();
 
-        if (!supabaseUser) {
-          setCurrentUser(null);
-          return;
-        }
+useEffect(() => {
+  const fetchUser = async (supabaseUser: any) => {
+    if (!supabaseUser) {
+      setCurrentUser(null);
+      return;
+    }
 
-        // Fetch extra user info from Users table
-        const { data, error } = await supabase
-          .from("Users")
-          .select("*")
-          .eq("auth_id", supabaseUser.id)
-          .maybeSingle();
+    const { data, error } = await supabase
+      .from("Users")
+      .select("*")
+      .eq("auth_id", supabaseUser.id)
+      .maybeSingle();
 
-        if (error || !data) {
-          console.error("Failed to fetch user from Users table");
-          setCurrentUser(null);
-          return;
-        }
+    if (error || !data) {
+      console.error("Failed to fetch user from Users table");
+      setCurrentUser(null);
+      return;
+    }
 
-        setCurrentUser({
-          userid: data.userid,
-          name: data.name,
-          email: data.email,
-          usertype: data.usertype,
-        });
-      } catch (err) {
-        console.error(err);
-      }
-    };
+    setCurrentUser({
+      userid: data.userid,
+      name: data.name,
+      email: data.email,
+      usertype: data.usertype,
+    });
+  };
 
-    fetchUser();
-  }, []);
+  // Initial fetch on mount
+  supabase.auth.getUser().then(({ data: { user } }) => fetchUser(user));
+
+  // Listen for auth changes (login/logout/switch)
+  const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+    fetchUser(session?.user || null);
+  });
+
+  return () => {
+    listener.subscription.unsubscribe();
+  };
+}, []);
+
 
   return (
     <AuthContext.Provider value={{ crntUser, setCurrentUser }}>

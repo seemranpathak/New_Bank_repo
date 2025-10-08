@@ -41,6 +41,7 @@ const AddNewUserPage = () => {
     password: "",
     name: "",
     usertype: "",
+    archived: false,
   });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -64,7 +65,6 @@ const AddNewUserPage = () => {
 
       if (sessionError) throw sessionError;
       if (!session) throw new Error("You must be logged in as Admin or RM to create a user.");
-      console.log("JWT token:", session.access_token);
 
 
       const API_BASE_URL = import.meta.env.VITE_BACKEND_URL;
@@ -84,15 +84,14 @@ const AddNewUserPage = () => {
           },
           user_metadata: {
             display_name: formData.name || "",
+            archived: formData.archived,
           },
         }),
 
       });
-      console.log("Edge Key (Frontend):", import.meta.env.VITE_EDGE_KEY);
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to create user");
 
-      console.log("✅ User created:", data);
 
       const newAuthId = data.user?.id;
       if (!newAuthId) throw new Error("Failed to retrieve user ID");

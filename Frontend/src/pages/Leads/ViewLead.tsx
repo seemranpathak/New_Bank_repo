@@ -107,10 +107,10 @@ export default function ViewLeads() {
             <table className="min-w-full border text-center border-gray-200 rounded-lg overflow-hidden">
               <thead className="bg-indigo-600 text-white">
                 <tr>
+                  <th className="px-4 py-2">Created At</th>
                   <th className="px-4 py-2 text-center">Lead ID</th>
                   <th className="px-4 py-2">Title</th>
                   <th className="px-4 py-2">Status</th>
-                  <th className="px-4 py-2">Created At</th>
                   <th className="px-4 py-2">Actions</th>
                 </tr>
               </thead>
@@ -120,10 +120,10 @@ export default function ViewLeads() {
                     key={lead.leadid}
                     className="border-b hover:bg-gray-50 cursor-pointer"
                   >
+                    <td className="px-4 py-2">{new Date(lead.createdt).toLocaleDateString()}</td>
                     <td className="px-4 py-2">{lead.leadid}</td>
                     <td className="px-4 py-2">{lead.custname}</td>
                     <td className="px-4 py-2">{lead.leadstatus}</td>
-                    <td className="px-4 py-2">{new Date(lead.createdt).toLocaleDateString()}</td>
                     <td className="px-4 py-2">
                       <button
                         onClick={() => navigate(`/view-lead/${lead.leadid}`)}

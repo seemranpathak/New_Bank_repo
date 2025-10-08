@@ -15,13 +15,42 @@ export default function LeadDetails() {
           <div>
             <div className="border border-gray-400 flex items-center">
               <p className="font-semibold border-r w-[30%] text-center p-3">
+                Created On
+              </p>
+              <p className="w-[70%] text-center">{lead.createdt}</p>
+            </div>
+            <div className="border border-gray-400 flex items-center">
+              <p className="font-semibold border-r w-[30%] text-center p-3">
                 Lead Id
               </p>
               <p className="w-[70%] text-center">{lead.leadid}</p>
             </div>
             <div className="border border-gray-400 flex items-center">
               <p className="font-semibold border-r w-[30%] text-center p-3">
-                Customer Type
+                Lead Type
+              </p>
+              <p className="w-[70%] text-center">{lead.leadtype}</p>
+            </div>
+            <div className="border border-gray-400 flex items-center">
+              <p className="font-semibold border-r w-[30%] text-center p-3">
+                Type of Work
+              </p>
+              <p className="w-[70%] text-center">{lead.typeofwork || "N/A"}</p>
+            </div>
+            <div className="border border-gray-400 flex items-center">
+              <p className="font-semibold border-r w-[30%] text-center p-3">
+                Status
+              </p>
+              <p className="w-[70%] text-center">{lead.leadstatus}</p>
+            </div>
+
+          </div>
+
+          {/* Right Column */}
+          <div>
+            <div className="border border-gray-400 flex items-center">
+              <p className="font-semibold border-r w-[30%] text-center p-3">
+                Customer Name
               </p>
               <p className="w-[70%] text-center">{lead.custname}</p>
             </div>
@@ -45,33 +74,6 @@ export default function LeadDetails() {
             </div>
           </div>
 
-          {/* Right Column */}
-          <div>
-            <div className="border border-gray-400 flex items-center">
-              <p className="font-semibold border-r w-[30%] text-center p-3">
-                Type of Work
-              </p>
-              <p className="w-[70%] text-center">{lead.typeofwork || "N/A"}</p>
-            </div>
-            <div className="border border-gray-400 flex items-center">
-              <p className="font-semibold border-r w-[30%] text-center p-3">
-                Status
-              </p>
-              <p className="w-[70%] text-center">{lead.leadstatus}</p>
-            </div>
-            <div className="border border-gray-400 flex items-center">
-              <p className="font-semibold border-r w-[30%] text-center p-3">
-                Lead Type
-              </p>
-              <p className="w-[70%] text-center">{lead.leadtype}</p>
-            </div>
-            <div className="border border-gray-400 flex items-center">
-              <p className="font-semibold border-r w-[30%] text-center p-3">
-                Created On
-              </p>
-              <p className="w-[70%] text-center">{lead.createdt}</p>
-            </div>
-          </div>
         </div>
       </div>
     </section>

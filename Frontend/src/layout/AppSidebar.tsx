@@ -101,7 +101,6 @@ const AppSidebar: React.FC = () => {
           .single();
 
         if (!error && data) {
-          console.log("Fetched usertype:", data.usertype);
           setUserType(data.usertype);
         } else {
           console.error("Error fetching usertype:", error);
