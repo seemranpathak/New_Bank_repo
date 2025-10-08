@@ -41,7 +41,6 @@ const Phase2UserProfile: React.FC<Phase2Props> = ({ authId, onComplete, currentU
     dob: "",
   });
 
-  console.log(currentUserRole);
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({

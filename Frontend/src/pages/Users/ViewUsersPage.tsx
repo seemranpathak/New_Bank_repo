@@ -90,7 +90,7 @@ const handleDelete = async (user: User) => {
           "Content-Type": "application/json",
           Authorization: `Bearer ${session?.access_token}`
         },
-        body: JSON.stringify({ auth_id: user.auth_id, archived: true }), // archive
+        body: JSON.stringify({ auth_id: user.auth_id, archived: true }),
       }
     );
 
@@ -99,14 +99,8 @@ const handleDelete = async (user: User) => {
 
     toast.success(`${user.name} has been archived!`);
 
-    // Update the user in state directly
-    setUsers((prevUsers) =>
-      prevUsers.map((u) =>
-        u.auth_id === user.auth_id
-          ? { ...u, raw_user_meta_data: data.user.raw_user_meta_data }
-          : u
-      )
-    );
+    // Remove archived user from frontend state
+    setUsers((prevUsers) => prevUsers.filter(u => u.auth_id !== user.auth_id));
 
   } catch (err) {
     toast.error("Failed to archive user.");
@@ -128,7 +122,7 @@ const handleRestore = async (user: User) => {
           "Content-Type": "application/json",
           Authorization: `Bearer ${session?.access_token}`
         },
-        body: JSON.stringify({ auth_id: user.auth_id, archived: false }), // restore
+        body: JSON.stringify({ auth_id: user.auth_id, archived: false }),
       }
     );
 
@@ -137,22 +131,17 @@ const handleRestore = async (user: User) => {
 
     toast.success(`${user.name} has been restored!`);
 
-    // Update the user in state directly
-    setUsers((prevUsers) =>
-      prevUsers.map((u) =>
-        u.auth_id === user.auth_id
-          ? { ...u, raw_user_meta_data: data.user.raw_user_meta_data }
-          : u
-      )
-    );
+    // Option 1: fetch all users again
+    fetchUsers();
+
+    // Option 2 (if you already store archived users somewhere):
+    // setUsers(prevUsers => [...prevUsers, data.user]);
 
   } catch (err) {
     toast.error("Failed to restore user.");
     console.error(err);
   }
 };
-
-
 
   return (
     <section className="w-full min-h-[100vh] mx-auto rounded-3xl border shadow bg-white">
