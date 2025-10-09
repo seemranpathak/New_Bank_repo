@@ -39,7 +39,8 @@ const navItems: NavItem[] = [
     name: "Users",
     subItems: [
       { name: "Add New", path: "/add-new-user", pro: false },
-      { name: "View User", path: "/view-user", pro: false }
+      { name: "View Users", path: "/view-user", pro: false },
+      { name: "View Archive", path: "/view-archive", pro: false }
     ],
   },
   {
@@ -47,7 +48,7 @@ const navItems: NavItem[] = [
     name: "Leads",
     subItems: [
       { name: "Add New", path: "/add-new-lead", pro: false },
-      { name: "View Lead", path: "/view-lead", pro: false },
+      { name: "View Leads", path: "/view-lead", pro: false },
     ],
   },
   {
@@ -114,23 +115,43 @@ const AppSidebar: React.FC = () => {
   }, []);
 
   // Compute menu items based on user type
-  const filteredNavItems = useMemo(() => {
+const filteredNavItems = useMemo(() => {
   if (!userType) return [];
+
+  const baseItems = navItems.map((item) => {
+    if (item.name === "Users" && item.subItems) {
+      // Filter out "View Archive" if not admin
+      const filteredSubItems = item.subItems.filter((sub) => {
+        if (sub.name === "View Archive" && userType.toLowerCase() !== "admin")
+          return false;
+        return true;
+      });
+      return { ...item, subItems: filteredSubItems };
+    }
+    return item;
+  });
 
   switch (userType.toLowerCase()) {
     case "admin":
-      return navItems; // full access
+      return baseItems; // full access
     case "relationship-manager":
-      return navItems.filter(
-        (item) => item.name !== "Billing" && item.name !== "Attendance" && item.name !== "Reports"// RM cannot see Billing
+      return baseItems.filter(
+        (item) =>
+          item.name !== "Billing" &&
+          item.name !== "Attendance" &&
+          item.name !== "Reports"
       );
     default:
-      // other user types see only relevant menus (example: Leads only)
-      return navItems.filter(
-        (item) => item.name !== "Users" && item.name !== "Billing" && item.name !== "Attendance" && item.name !== "Reports"
+      return baseItems.filter(
+        (item) =>
+          item.name !== "Users" &&
+          item.name !== "Billing" &&
+          item.name !== "Attendance" &&
+          item.name !== "Reports"
       );
   }
 }, [userType]);
+
 
   useEffect(() => {
     if (openSubmenu !== null) {

@@ -25,6 +25,8 @@ import UserWalletPage from "./pages/PaymentPages/UserWalletPage";
 import WalletTransactionsPage from "./pages/Reports/WalletTransactionsPage";
 import AdminRoute from "./routes/AdminRoute";
 import { Toaster } from 'react-hot-toast';
+import UsersArchiveDetailsPage from "./pages/Users/UsersArchiveDetailsPage";
+import ViewUsersArchivePage from "./pages/Users/ViewUsersArchivePage";
 
 
 
@@ -55,6 +57,8 @@ export default function App() {
           <Route path="add-new-user" element={<UserRoute><AddNewUserPage /></UserRoute>} />
           <Route path="view-user" element={<UserRoute><ViewUsersPage /></UserRoute>} />
           <Route path="view-user-details" element={<UserRoute><UserDetailsPage /></UserRoute>} />
+          <Route path="view-archive" element={<AdminRoute><ViewUsersArchivePage /></AdminRoute>} />
+          <Route path="view-archive-details" element={<AdminRoute><UsersArchiveDetailsPage /></AdminRoute>} />
 
           {/* Leads */}
           <Route path="add-new-lead" element={<AddNewLead />} />
