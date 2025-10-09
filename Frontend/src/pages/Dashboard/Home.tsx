@@ -9,7 +9,7 @@ export default function Home() {
   if (!crntUser) return null; // <-- wait until user is loaded
 
   return (
-    <section className="w-full min-h-[100vh] bg-white rounded-3xl shadow border p-8">
+    <section className="w-full min-h-[100vh] bg-white rounded-3xl shadow border p-8 opacity-0 animate-fadeIn">
 
             <div className=" w-full border-b pb-3 mb-6">
             <SplitText

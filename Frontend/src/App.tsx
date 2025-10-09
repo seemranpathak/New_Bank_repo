@@ -58,7 +58,7 @@ export default function App() {
           <Route path="view-user" element={<UserRoute><ViewUsersPage /></UserRoute>} />
           <Route path="view-user-details" element={<UserRoute><UserDetailsPage /></UserRoute>} />
           <Route path="view-archive" element={<AdminRoute><ViewUsersArchivePage /></AdminRoute>} />
-          <Route path="view-archive-details" element={<AdminRoute><UsersArchiveDetailsPage /></AdminRoute>} />
+          <Route path="view-archive-details/:id" element={<AdminRoute><UsersArchiveDetailsPage /></AdminRoute>} />
 
           {/* Leads */}
           <Route path="add-new-lead" element={<AddNewLead />} />

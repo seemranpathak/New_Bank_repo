@@ -3,7 +3,7 @@ import { supabase } from "../../supabase";
 import UserDetailsPage from "../../pages/Users/UserDetailsPage";
 import { useSelectedUser } from "../../context/SelectedUserContext";
 import AdminWalletTransferCard from "../../components/payments/AdminWalletTransferCard";
-import { useAuth } from "../../context/AuthContext";
+// import { useAuth } from "../../context/AuthContext";
 import toast from "react-hot-toast";
 
 export interface User {
@@ -43,7 +43,7 @@ export default function ViewUsersPage() {
   const [openModal, setOpenModal] = useState(false);
   const [modalUser, setModalUser] = useState<User | null>(null);
   const { selectedUser, setSelectedUser } = useSelectedUser();
-  const { crntUser } = useAuth();
+  // const { crntUser } = useAuth();
 
   const handleToggle = (user?: User) => {
     setModalUser(user || null);
@@ -80,17 +80,21 @@ export default function ViewUsersPage() {
 const handleDelete = async (user: User) => {
   try {
     const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.access_token) throw new Error("Not authenticated");
     if (!user.auth_id) throw new Error("User auth_id missing");
 
     const res = await fetch(
       "https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/Delete_restore_users",
       {
         method: "POST",
-        headers: { 
+        headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${session?.access_token}`
+          Authorization: `Bearer ${session.access_token}`,
         },
-        body: JSON.stringify({ auth_id: user.auth_id, archived: true }),
+        body: JSON.stringify({
+          auth_id: user.auth_id,
+          archived: true,
+        }),
       }
     );
 
@@ -99,14 +103,15 @@ const handleDelete = async (user: User) => {
 
     toast.success(`${user.name} has been archived!`);
 
-    // Remove archived user from frontend state
-    setUsers((prevUsers) => prevUsers.filter(u => u.auth_id !== user.auth_id));
+    // ✅ Instantly remove from UI
+    setUsers((prevUsers) => prevUsers.filter((u) => u.auth_id !== user.auth_id));
 
   } catch (err) {
+    console.error("❌ Archive failed:", err);
     toast.error("Failed to archive user.");
-    console.error(err);
   }
 };
+
 
 // Restore user
 const handleRestore = async (user: User) => {
@@ -144,7 +149,7 @@ const handleRestore = async (user: User) => {
 };
 
   return (
-    <section className="w-full min-h-[100vh] mx-auto rounded-3xl border shadow bg-white">
+    <section className="w-full min-h-[100vh] mx-auto rounded-3xl border shadow bg-white opacity-0 animate-fadeIn">
       {selectedUser ? (
         <UserDetailsPage />
       ) : (
@@ -174,15 +179,16 @@ const handleRestore = async (user: User) => {
           ) : filteredUsers.length === 0 ? (
             <p className="text-gray-500">No users found.</p>
           ) : (
-            <div className="overflow-x-auto min-h-[70vh]">
+            <div className="overflow-x-auto min-h-[70vh] rounded-xl">
               <table className="min-w-full border w-full border-gray-200 rounded-lg">
-                <thead className="bg-indigo-600 text-white">
+                <thead className="bg-indigo-600 text-white ">
                   <tr>
                     <th className="text-center py-2">Sr No.</th>
                     <th className="text-center py-2">Name</th>
                     <th className="text-center py-2">User Type</th>
                     <th className="text-center py-2">Mobile</th>
                     <th className="text-center py-2">State</th>
+                    <th className="text-center py-2">Status</th>
                     <th className="text-center py-2">Actions</th>
                   </tr>
                 </thead>
@@ -198,92 +204,84 @@ const handleRestore = async (user: User) => {
                       <td className="text-center py-2">{u.usertype}</td>
                       <td className="text-center py-2">{u.mobile1}</td>
                       <td className="text-center py-2">{u.state}</td>
+                      <td className="text-center py-2">{u.status}</td>
                       <td className="text-center py-2">
-                        {["Customer", "Lawyer"].includes(u.usertype) ? (
-                          <div className="relative inline-block text-left">
-                            <button
-                              type="button"
-                              className="inline-flex justify-center w-full px-7 py-1 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 focus:outline-none"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setOpenDropdownUserId(
-                                  openDropdownUserId === u.userid ? null : u.userid
-                                );
-                              }}
-                            >
-                              Actions
-                            </button>
-
-                            {openDropdownUserId === u.userid && (
-                              <div className="origin-top-right absolute right-0 transform -translate-x-[-5px] mt-2 w-30 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-10">
-                                <div className="py-1">
-                                  {crntUser?.usertype === "Admin" && (
-                                    <>
-                                      <button
-                                        className="w-full px-4 py-2 text-gray-700 hover:bg-gray-100 text-center"
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          setSelectedUser(u);
-                                          setOpenDropdownUserId(null);
-                                        }}
-                                      >
-                                        View Details
-                                      </button>
-
-                                      <button
-                                        className="w-full text-center px-4 py-2 text-gray-700 hover:bg-gray-100"
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          handleToggle(u);
-                                          setOpenDropdownUserId(null);
-                                        }}
-                                      >
-                                        Transfer
-                                      </button>
-
-                                      {u.raw_user_meta_data?.Archived ? (
-                                        <button
-                                          className="w-full text-center px-4 py-2 text-green-500 hover:bg-gray-100"
-                                          onClick={(e) => {
-                                            e.stopPropagation();
-                                            handleRestore(u);
-                                            setOpenDropdownUserId(null);
-                                          }}
-                                        >
-                                          Restore
-                                        </button>
-                                      ) : (
-                                        <button
-                                          className="w-full text-center px-4 py-2 text-red-500 hover:bg-gray-100 disabled:opacity-50"
-                                          disabled={loading}
-                                          onClick={(e) => {
-                                            e.stopPropagation();
-                                            handleDelete(u);
-                                            setOpenDropdownUserId(null);
-                                          }}
-                                        >
-                                          Delete
-                                        </button>
-                                      )}
-
-                                    </>
-                                  )}
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        ) : (
+                        <div className="relative inline-block text-left">
                           <button
+                            type="button"
+                            className="inline-flex justify-center w-full px-7 py-1 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 focus:outline-none"
                             onClick={(e) => {
                               e.stopPropagation();
-                              setSelectedUser(u);
+                              setOpenDropdownUserId(openDropdownUserId === u.userid ? null : u.userid);
                             }}
-                            className="px-3 py-1 bg-indigo-600 text-white rounded-md hover:bg-indigo-700"
                           >
-                            View Details
+                            Actions
                           </button>
-                        )}
+
+                          {openDropdownUserId === u.userid && (
+                            <div className="origin-top-right absolute right-0 transform -translate-x-[-5px] mt-2 w-36 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-10 opacity-0 animate-fadeIn">
+                              <div className="py-1">
+                                <button
+                                  className="w-full px-4 py-2 text-gray-700 hover:bg-gray-100 text-center"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedUser(u);
+                                    setOpenDropdownUserId(null);
+                                  }}
+                                >
+                                  View Details
+                                </button>
+
+                                <div className="border w-[50%] mx-auto my-1" />
+
+                                {/* Show Transfer only for Customer or RM */}
+                                {["Customer", "Relationship-Manager"].includes(u.usertype) && (
+                                  <>
+                                    <button
+                                      className="w-full px-4 py-2 text-gray-700 hover:bg-gray-100 text-center"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleToggle(u);
+                                        setOpenDropdownUserId(null);
+                                      }}
+                                    >
+                                      Transfer
+                                    </button>
+                                    <div className="border w-[50%] mx-auto my-1" />
+                                  </>
+                                )}
+
+                                {/* Delete / Restore */}
+                                {u.raw_user_meta_data?.Archived ? (
+                                  <button
+                                    className="w-full text-center px-4 py-2 text-green-500 hover:bg-gray-100"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleRestore(u);
+                                      setOpenDropdownUserId(null);
+                                    }}
+                                  >
+                                    Restore
+                                  </button>
+                                ) : (
+                                  <button
+                                    className="w-full text-center px-4 py-2 text-red-500 hover:bg-gray-100 disabled:opacity-50"
+                                    disabled={loading}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleDelete(u);
+                                      setOpenDropdownUserId(null);
+                                    }}
+                                  >
+                                    Delete
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          )}
+                        </div>
                       </td>
+
                     </tr>
                   ))}
                 </tbody>

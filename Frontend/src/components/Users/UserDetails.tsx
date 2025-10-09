@@ -1,18 +1,11 @@
 import { useSelectedUser } from "../../context/SelectedUserContext";
 
 export default function UserDetails() {
-  const { selectedUser, setSelectedUser } = useSelectedUser(); // ✅ use clicked user
+  const { selectedUser} = useSelectedUser(); // ✅ use clicked user
   if (!selectedUser) return null;
 
   return (
-    <section>
-      <button
-        onClick={() => setSelectedUser(null)} // ✅ clear selected user
-        className="absolute top-3 right-3 text-gray-500 hover:text-gray-700"
-      >
-        ✖
-      </button>
-
+    <section className="opacity-0 animate-fadeIn">
       <h3 className="text-2xl font-bold text-indigo-600 mb-4">User Details</h3>
 
       <div className="border-b w-full mt-6 mb-8 border-solid border-gray-300" />

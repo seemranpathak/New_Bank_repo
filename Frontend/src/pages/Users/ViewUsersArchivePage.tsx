@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createClient } from "@supabase/supabase-js";
+import toast from "react-hot-toast";
 
 export interface UsersArchive {
   userid: number;
@@ -38,71 +39,139 @@ const supabase = createClient(
 export default function UsersArchivePage() {
   const navigate = useNavigate();
   const [archivedUsers, setArchivedUsers] = useState<UsersArchive[]>([]);
+  const [openDropDownId, setOpenDropDownId] = useState<number | null>(null);
+  const [loading, setLoading] = useState(true);
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
+
+  const handleToggle = (id: number) =>
+    setOpenDropDownId(openDropDownId === id ? null : id);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setOpenDropDownId(null);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const fetchArchivedUsers = async () => {
+    setLoading(true);
+    const { data, error } = await supabase.from("UsersArchive").select("*");
+    if (error) {
+      console.error("Error fetching archived users:", error);
+    } else {
+      setArchivedUsers(data || []);
+    }
+    setLoading(false);
+  };
 
   useEffect(() => {
-    const fetchArchivedUsers = async () => {
-      const { data, error } = await supabase.from("UsersArchive").select("*");
-      if (error) console.error("Error fetching archived users:", error);
-      else setArchivedUsers(data || []);
-    };
     fetchArchivedUsers();
   }, []);
 
+const handleRestore = async (user: UsersArchive) => {
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!user.auth_id) throw new Error("User auth_id missing");
+
+    const res = await fetch(
+      "https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/Delete_restore_users",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session?.access_token}`,
+        },
+        body: JSON.stringify({
+          auth_id: user.auth_id,
+          archived: false, // ✅ just toggle existing lowercase field
+        }),
+      }
+    );
+
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Failed to restore user");
+
+    toast.success(`${user.name} has been restored successfully!`);
+
+    // ✅ Immediately remove restored user from the archived list
+    setArchivedUsers((prev) => prev.filter((u) => u.auth_id !== user.auth_id));
+  } catch (err) {
+    console.error("❌ Restore failed:", err);
+    toast.error("Failed to restore user.");
+  }
+};
+
+
+
+
   return (
-    <section className="min-h-[100vh] p-8 bg-white shadow border rounded-3xl">
+    <section className="min-h-[100vh] p-8 bg-white shadow border rounded-3xl opacity-0 animate-fadeIn">
       <div className="border-b pb-6 mb-6 flex justify-between items-center">
         <h3 className="text-4xl text-indigo-600 font-bold">Users Archive</h3>
-        <button
-          onClick={() => navigate(-1)}
-          className="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700"
-        >
-          Go Back
-        </button>
       </div>
 
-      <div className="overflow-x-auto min-h-[70vh]">
-        <table className="min-w-full border border-gray-200 rounded-lg">
-          <thead className="bg-indigo-600 text-white">
-            <tr>
-              <th className="text-center py-2 px-3">Sr No.</th>
-              <th className="text-center py-2 px-3">Name</th>
-              <th className="text-center py-2 px-3">User Type</th>
-              <th className="text-center py-2 px-3">Mobile</th>
-              <th className="text-center py-2 px-3">State</th>
-              <th className="text-center py-2 px-3">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {archivedUsers.length > 0 ? (
-              archivedUsers.map((u, index) => (
+      <div className="overflow-x-auto min-h-[70vh] rounded-xl">
+        {loading ? (
+          <p className="text-gray-500">Loading users...</p>
+        ) : archivedUsers.length === 0 ? (
+          <p className="text-gray-500">No archived users found.</p>
+        ) : (
+          <table className="min-w-full border border-gray-200 rounded-lg">
+            <thead className="bg-indigo-600 text-white">
+              <tr>
+                <th className="text-center py-2 px-3">Sr No.</th>
+                <th className="text-center py-2 px-3">Name</th>
+                <th className="text-center py-2 px-3">User Type</th>
+                <th className="text-center py-2 px-3">Mobile</th>
+                <th className="text-center py-2 px-3">State</th>
+                <th className="text-center py-2 px-3">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {archivedUsers.map((u, index) => (
                 <tr key={u.userid} className="border-b hover:bg-gray-50">
                   <td className="text-center py-2 px-3">{index + 1}</td>
                   <td className="text-center py-2 px-3">{u.name}</td>
                   <td className="text-center py-2 px-3">{u.usertype}</td>
                   <td className="text-center py-2 px-3">{u.mobile1}</td>
                   <td className="text-center py-2 px-3">{u.state}</td>
-                  <td className="text-center py-2 px-3">
+                  <td className="text-center py-2 px-3 relative">
                     <button
-                      onClick={() => navigate(`/view-archive-details/${u.userid}`)}
-                      className="text-indigo-600 hover:underline"
+                      onClick={() => handleToggle(u.userid)}
+                      className="text-white bg-indigo-600 w-[100px] rounded py-1 hover:underline"
                     >
-                      View
+                      Actions
                     </button>
+                    {openDropDownId === u.userid && (
+                      <div
+                        ref={dropdownRef}
+                        className="mt-2 bg-gray-200 absolute transform translate-x-3 border border-black rounded shadow opacity-0 animate-fadeIn z-10"
+                      >
+                        <button 
+                          className="text-gray-700 px-4 py-2 hover:bg-indigo-600 hover:text-white w-full"
+                          onClick={() => navigate(`/view-archive-details/${u.userid}`)}
+                        >
+                          View Details
+                        </button>
+                        <div className="w-[50px] border border-gray-300 mx-auto my-1"/>
+                        <button 
+                          className="text-green-500 px-4 py-2 hover:bg-green-500 hover:text-white w-full"
+                          onClick={() =>{ handleRestore(u), setOpenDropDownId(null);}}
+                        >
+                          Restore
+                        </button>
+                      </div>
+                    )}
                   </td>
                 </tr>
-              ))
-            ) : (
-              <tr>
-                <td
-                  colSpan={6}
-                  className="text-center text-gray-500 py-8 font-medium"
-                >
-                  No archived users found
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+              ))}
+            </tbody>
+          </table>
+        )}
       </div>
     </section>
   );
