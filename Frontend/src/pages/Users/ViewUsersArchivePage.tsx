@@ -131,7 +131,7 @@ export default function UsersArchivePage() {
                 <th className="text-center py-2 px-3">Name</th>
                 <th className="text-center py-2 px-3">User Type</th>
                 <th className="text-center py-2 px-3">Mobile</th>
-                <th className="text-center py-2 px-3">State</th>
+                <th className="text-center py-2 px-3">Status</th>
                 <th className="text-center py-2 px-3">Actions</th>
               </tr>
             </thead>
@@ -142,7 +142,7 @@ export default function UsersArchivePage() {
                   <td className="text-center py-2 px-3">{u.name}</td>
                   <td className="text-center py-2 px-3">{u.usertype}</td>
                   <td className="text-center py-2 px-3">{u.mobile1}</td>
-                  <td className="text-center py-2 px-3">{u.state}</td>
+                  <td className="text-center py-2 px-3 text-red-500">{u.status}</td>
                   <td className="text-center py-2 px-3 relative">
                     <button
                       onClick={() => handleToggle(u.userid)}
