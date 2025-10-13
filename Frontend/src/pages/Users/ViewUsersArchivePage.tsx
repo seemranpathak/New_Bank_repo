@@ -16,7 +16,7 @@ export interface UsersArchive {
   pincode: number | null;
   gender: string;
   mobile1: number;
-  status: number;
+  status: string; // make sure this matches Users.status type
   webaccess: number;
   agreement: number;
   dob: string;
@@ -57,11 +57,18 @@ export default function UsersArchivePage() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  // Fetch archived users directly from Users table
   const fetchArchivedUsers = async () => {
     setLoading(true);
-    const { data, error } = await supabase.from("UsersArchive").select("*");
+    const { data, error } = await supabase
+      .from("Users")
+      .select("*")
+      .eq("status", "archived"); // only archived users
+
     if (error) {
       console.error("Error fetching archived users:", error);
+      toast.error("Failed to fetch archived users");
+      setArchivedUsers([]);
     } else {
       setArchivedUsers(data || []);
     }
@@ -72,41 +79,38 @@ export default function UsersArchivePage() {
     fetchArchivedUsers();
   }, []);
 
-const handleRestore = async (user: UsersArchive) => {
-  try {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!user.auth_id) throw new Error("User auth_id missing");
+  // Restore user
+  const handleRestore = async (user: UsersArchive) => {
+    if (!user.userid) return toast.error("User ID missing");
 
-    const res = await fetch(
-      "https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/Delete_restore_users",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${session?.access_token}`,
-        },
-        body: JSON.stringify({
-          auth_id: user.auth_id,
-          archived: false, // ✅ just toggle existing lowercase field
-        }),
-      }
-    );
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) throw new Error("Not authenticated");
 
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Failed to restore user");
+      const res = await fetch(
+        "https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/Delete_restore_users",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${session.access_token}`,
+          },
+          body: JSON.stringify({ userid: user.userid, restore: true }),
+        }
+      );
 
-    toast.success(`${user.name} has been restored successfully!`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to restore user");
 
-    // ✅ Immediately remove restored user from the archived list
-    setArchivedUsers((prev) => prev.filter((u) => u.auth_id !== user.auth_id));
-  } catch (err) {
-    console.error("❌ Restore failed:", err);
-    toast.error("Failed to restore user.");
-  }
-};
+      toast.success(`${user.name} has been restored!`);
+      // Refresh the archived users list
+      fetchArchivedUsers();
 
-
-
+    } catch (err) {
+      console.error("❌ Restore failed:", err);
+      toast.error("Failed to restore user.");
+    }
+  };
 
   return (
     <section className="min-h-[100vh] p-8 bg-white shadow border rounded-3xl opacity-0 animate-fadeIn">
@@ -151,16 +155,16 @@ const handleRestore = async (user: UsersArchive) => {
                         ref={dropdownRef}
                         className="mt-2 bg-gray-200 absolute transform translate-x-3 border border-black rounded shadow opacity-0 animate-fadeIn z-10"
                       >
-                        <button 
+                        <button
                           className="text-gray-700 px-4 py-2 hover:bg-indigo-600 hover:text-white w-full"
                           onClick={() => navigate(`/view-archive-details/${u.userid}`)}
                         >
                           View Details
                         </button>
                         <div className="w-[50px] border border-gray-300 mx-auto my-1"/>
-                        <button 
+                        <button
                           className="text-green-500 px-4 py-2 hover:bg-green-500 hover:text-white w-full"
-                          onClick={() =>{ handleRestore(u), setOpenDropDownId(null);}}
+                          onClick={() => { handleRestore(u); setOpenDropDownId(null); }}
                         >
                           Restore
                         </button>

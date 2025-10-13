@@ -1,12 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { createClient } from "@supabase/supabase-js";
 import type { UsersArchive } from "./ViewUsersArchivePage";
-
-const supabase = createClient(
-  import.meta.env.VITE_SUPABASE_URL!,
-  import.meta.env.VITE_SUPABASE_ANON_KEY!
-);
+import { supabase } from '../../supabase'
 
 export default function UsersArchiveDetailsPage() {
   const navigate = useNavigate();
@@ -16,7 +11,7 @@ export default function UsersArchiveDetailsPage() {
   useEffect(() => {
     const fetchUser = async () => {
       const { data, error } = await supabase
-        .from("UsersArchive")
+        .from("Users")
         .select("*")
         .eq("userid", id)
         .single();

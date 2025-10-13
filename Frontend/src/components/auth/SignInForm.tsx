@@ -50,15 +50,22 @@ export default function SignInForm() {
       return;
     }
 
+    const status = (user.user_metadata as any)?.status; // cast to any if TypeScript complains
+    if (status === "archived") {
+      alert("⚠️ This account is deleted by admin. You cannot login.");
+      await supabase.auth.signOut(); // optional: immediately sign out if session exists
+      return;
+    }
+
     // 2️⃣ Fetch user info from Users table
     const { data: userData, error: userError } = await supabase
       .from("Users")
-      .select("userid, usertype")
+      .select("userid, usertype, status")
       .eq("auth_id", user.id)
       .maybeSingle();
 
     if (userError || !userData) {
-      alert("⚠️ User not found in Users table");
+      alert("User not found in Users table");
       setLoading(false);
       return;
     }

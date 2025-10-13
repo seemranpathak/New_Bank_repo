@@ -35,6 +35,8 @@ export interface User {
   raw_user_meta_data?: { Archived?: boolean; [key: string]: any };
 }
 
+
+
 export default function ViewUsersPage() {
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
@@ -43,7 +45,7 @@ export default function ViewUsersPage() {
   const [openModal, setOpenModal] = useState(false);
   const [modalUser, setModalUser] = useState<User | null>(null);
   const { selectedUser, setSelectedUser } = useSelectedUser();
-  // const { crntUser } = useAuth();
+  // const navigate = useNavigate();
 
   const handleToggle = (user?: User) => {
     setModalUser(user || null);
@@ -56,7 +58,10 @@ export default function ViewUsersPage() {
 
   const fetchUsers = async () => {
     setLoading(true);
-    const { data, error } = await supabase.from("Users").select("*");
+    const { data, error } = await supabase
+      .from("Users")
+      .select("*")
+      .neq("status", "archived"); // Exclude archived users
     if (error) {
       console.error("Error fetching users:", error);
     } else {
@@ -64,7 +69,7 @@ export default function ViewUsersPage() {
         .filter((u) => u.usertype.toLowerCase() !== "admin")
         .map((u) => ({
           ...u,
-          usertype: u.usertype as "Admin" | "Lawyer" | "Customer",
+          usertype: u.usertype as "Admin" | "Lawyer" | "Customer" | "Relationship-Manager",
         }));
       setUsers(filtered);
     }
@@ -75,78 +80,36 @@ export default function ViewUsersPage() {
     ? users.filter((user) => user.usertype === filter)
     : users;
 
+  // Archive user
+  const handleDelete = async (user: User) => {
+    if (!user.userid) return toast.error("User ID missing");
 
-// Archive user
-const handleDelete = async (user: User) => {
-  try {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session?.access_token) throw new Error("Not authenticated");
-    if (!user.auth_id) throw new Error("User auth_id missing");
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) throw new Error("Not authenticated");
 
-    const res = await fetch(
-      "https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/Delete_restore_users",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${session.access_token}`,
-        },
-        body: JSON.stringify({
-          auth_id: user.auth_id,
-          archived: true,
-        }),
-      }
-    );
+      const res = await fetch(
+        "https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/Delete_restore_users",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${session.access_token}`,
+          },
+          body: JSON.stringify({ userid: user.userid }), // Archive by default
+        }
+      );
 
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Failed to archive user");
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to archive user");
 
-    toast.success(`${user.name} has been archived!`);
-
-    // ✅ Instantly remove from UI
-    setUsers((prevUsers) => prevUsers.filter((u) => u.auth_id !== user.auth_id));
-
-  } catch (err) {
-    console.error("❌ Archive failed:", err);
-    toast.error("Failed to archive user.");
-  }
-};
-
-
-// Restore user
-const handleRestore = async (user: User) => {
-  try {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!user.auth_id) throw new Error("User auth_id missing");
-
-    const res = await fetch(
-      "https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/Delete_restore_users",
-      {
-        method: "POST",
-        headers: { 
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${session?.access_token}`
-        },
-        body: JSON.stringify({ auth_id: user.auth_id, archived: false }),
-      }
-    );
-
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Failed to restore user");
-
-    toast.success(`${user.name} has been restored!`);
-
-    // Option 1: fetch all users again
-    fetchUsers();
-
-    // Option 2 (if you already store archived users somewhere):
-    // setUsers(prevUsers => [...prevUsers, data.user]);
-
-  } catch (err) {
-    toast.error("Failed to restore user.");
-    console.error(err);
-  }
-};
+      toast.success(`${user.name} has been archived!`);
+      setUsers((prev) => prev.filter((u) => u.userid !== user.userid));
+    } catch (err) {
+      console.error("❌ Archive failed:", err);
+      toast.error("Failed to archive user.");
+    }
+  };
 
   return (
     <section className="w-full min-h-[100vh] mx-auto rounded-3xl border shadow bg-white opacity-0 animate-fadeIn">
@@ -251,37 +214,23 @@ const handleRestore = async (user: User) => {
                                   </>
                                 )}
 
-                                {/* Delete / Restore */}
-                                {u.raw_user_meta_data?.Archived ? (
-                                  <button
-                                    className="w-full text-center px-4 py-2 text-green-500 hover:bg-gray-100"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      handleRestore(u);
-                                      setOpenDropdownUserId(null);
-                                    }}
-                                  >
-                                    Restore
-                                  </button>
-                                ) : (
-                                  <button
-                                    className="w-full text-center px-4 py-2 text-red-500 hover:bg-gray-100 disabled:opacity-50"
-                                    disabled={loading}
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      handleDelete(u);
-                                      setOpenDropdownUserId(null);
-                                    }}
-                                  >
-                                    Delete
-                                  </button>
-                                )}
+                                {/* Delete button only */}
+                                <button
+                                  className="w-full text-center px-4 py-2 text-red-500 hover:bg-gray-100 disabled:opacity-50"
+                                  disabled={loading}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleDelete(u);
+                                    setOpenDropdownUserId(null);
+                                  }}
+                                >
+                                  Delete
+                                </button>
                               </div>
                             </div>
                           )}
                         </div>
                       </td>
-
                     </tr>
                   ))}
                 </tbody>
@@ -297,3 +246,4 @@ const handleRestore = async (user: User) => {
     </section>
   );
 }
+
