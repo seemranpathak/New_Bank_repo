@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../../supabase";
+import toast from "react-hot-toast";
 
 interface RazorpayResponse {
   razorpay_payment_id: string;
@@ -114,10 +115,10 @@ export default function CheckoutButton({
 
           const verifyResult = await verifyRes.json();
           if (verifyResult.status === "success") {
-            alert(`✅ Wallet topped up ₹${amount}!`);
+            toast(`✅ Wallet topped up ₹${amount}!`);
             onSuccess?.();
           } else {
-            alert("❌ Payment verification failed.");
+            toast.error("❌ Payment verification failed.");
           }
         },
         prefill: {
@@ -136,7 +137,7 @@ export default function CheckoutButton({
       new window.Razorpay(options).open();
     } catch (err) {
       console.error("❌ Checkout error:", err);
-      alert("Payment failed. Please try again.");
+      toast.error("Payment failed. Please try again.");
     } finally {
       setLoading(false);
     }

@@ -3,6 +3,7 @@ import { Lead } from "../../pages/Leads/ViewLead";
 import { FaDownload, FaTrashCan } from "react-icons/fa6";
 import { supabase } from "../../supabase"; // ✅ Import your Supabase client
 import { useLeadContext } from "../../context/LeadContext";
+import toast from "react-hot-toast";
 
 
 export default function LeadDocuments() {
@@ -142,7 +143,7 @@ const handleUpload = async () => {
       window.URL.revokeObjectURL(url);
     } catch (err) {
       console.error(err);
-      alert("Download failed");
+      toast.error("Download failed");
     } finally {
       setLoading(false);
     }
@@ -165,7 +166,7 @@ const handleUpload = async () => {
       window.open(data.signedUrl, "_blank");
     } catch (err) {
       console.error(err);
-      alert("Failed to view the document.");
+      toast.error("Failed to view the document.");
     } finally {
       setLoading(false);
     }

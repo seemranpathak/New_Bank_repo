@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { supabase } from "../../supabase";
 import UserDetailsPage from "../../pages/Users/UserDetailsPage";
 import { useSelectedUser } from "../../context/SelectedUserContext";
@@ -44,8 +44,28 @@ export default function ViewUsersPage() {
   const [openDropdownUserId, setOpenDropdownUserId] = useState<number | null>(null);
   const [openModal, setOpenModal] = useState(false);
   const [modalUser, setModalUser] = useState<User | null>(null);
+  const [confirmationModal, setComfirmationModal] = useState(false)
+  const [deleteUser, setDeleteUser] = useState<User | null>(null);
   const { selectedUser, setSelectedUser } = useSelectedUser();
-  // const navigate = useNavigate();
+  const modalRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+  const handleClickOutside = (event: MouseEvent) => {
+    if (modalRef.current && !modalRef.current.contains(event.target as Node)) {
+      setComfirmationModal(false);
+      setDeleteUser(null);
+    }
+  };
+
+  if (confirmationModal) {
+    document.addEventListener("mousedown", handleClickOutside);
+  } else {
+    document.removeEventListener("mousedown", handleClickOutside);
+  }
+
+  return () => document.removeEventListener("mousedown", handleClickOutside);
+}, [confirmationModal]);
+
 
   const handleToggle = (user?: User) => {
     setModalUser(user || null);
@@ -112,7 +132,7 @@ export default function ViewUsersPage() {
   };
 
   return (
-    <section className="w-full min-h-[100vh] mx-auto rounded-3xl border shadow bg-white opacity-0 animate-fadeIn">
+    <section className="w-full min-h-[100vh] rounded-3xl border shadow bg-white opacity-0 animate-fadeIn">
       {selectedUser ? (
         <UserDetailsPage />
       ) : (
@@ -220,7 +240,10 @@ export default function ViewUsersPage() {
                                   disabled={loading}
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    handleDelete(u);
+                                    setDeleteUser(u);
+                                    // setSelectedUser(u)
+                                    // handleDelete(u);
+                                    setComfirmationModal(true);
                                     setOpenDropdownUserId(null);
                                   }}
                                 >
@@ -235,14 +258,50 @@ export default function ViewUsersPage() {
                   ))}
                 </tbody>
               </table>
+              {confirmationModal && deleteUser && (
+                <div className="fixed inset-0  flex items-center justify-center  bg-opacity-50 z-50">
+                  <div 
+                  ref={modalRef}
+                  className="bg-white w-[90%] sm:w-[400px] rounded-2xl shadow-lg p-6 text-center animate-fadeIn border">
+                    <h3 className="text-lg font-semibold mb-4 text-gray-800">
+                      Are you sure you want to delete this user?
+                    </h3>
+
+                    <p className="text-gray-500 mb-6">
+                      {"name" in deleteUser
+                        ? `${(deleteUser as User).name} `
+                        : ""}
+                    </p>
+
+                    <div className="flex justify-center gap-4">
+                      <button
+                        onClick={async () => {
+                          await handleDelete(deleteUser);   // ✅ call your delete logic
+                          setComfirmationModal(false);        // ✅ close modal
+                        }}
+                        className="bg-green-500 hover:bg-green-600 text-white font-semibold px-5 py-2 rounded-lg"
+                      >
+                        Yes
+                      </button>
+                      <button
+                        onClick={() => setComfirmationModal(false)}
+                        className="bg-red-500 hover:bg-red-600 text-white font-semibold px-5 py-2 rounded-lg"
+                      >
+                        No
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
             </div>
           )}
-
           {openModal && modalUser && (
             <AdminWalletTransferCard onClose={() => handleToggle()} targetUser={modalUser} />
           )}
         </div>
-      )}
+    )}
+
     </section>
   );
 }

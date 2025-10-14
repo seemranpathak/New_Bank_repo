@@ -70,8 +70,8 @@ export default function ViewLeadDetails() {
     <section className="h-[100vh] w-[100%] bg-white shadow border rounded-3xl p-8">
       {/* Back button */}
       <div className="w-full h-[5%] flex items-center">
-        <button onClick={handleBack} className="border py-1 px-3 text-red-600">
-          ←
+        <button onClick={handleBack} className="border py-2 px-3 text-black bg-gray-300 rounded hover:bg-gray-400 ">
+          ← Back
         </button>
       </div>
 

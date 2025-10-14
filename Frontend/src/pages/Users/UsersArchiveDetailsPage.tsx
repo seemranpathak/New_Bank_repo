@@ -40,14 +40,14 @@ export default function UsersArchiveDetailsPage() {
 
   return (
     <section className="p-8 bg-white border shadow rounded-3xl opacity-0 animate-fadeIn">
-      <div className="flex justify-between">
-        <h3 className="text-4xl font-bold text-indigo-600">User Details</h3>
+      <div className="space-y-3">
         <button
           onClick={() => navigate(-1)}
-          className="text-white bg-indigo-600 px-2 rounded" 
+          className="border py-2 px-3 text-black bg-gray-300 rounded hover:bg-gray-400 " 
           >
-          Go Back
+          ← Back
         </button>
+        <h3 className="text-4xl font-bold text-indigo-600">User Details</h3>
       </div>
 
       <div className="border-b w-full mt-6 mb-8 border-solid border-gray-300" />

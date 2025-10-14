@@ -5,6 +5,7 @@ import Label from "../form/Label";
 import Input from "../form/input/InputField";
 import Checkbox from "../form/input/Checkbox";
 import { EyeCloseIcon, EyeIcon } from "../../icons";
+import toast from "react-hot-toast";
 
 export default function SignInForm() {
   const [email, setEmail] = useState("");
@@ -45,14 +46,14 @@ export default function SignInForm() {
     });
 
     if (loginError || !user || !session) {
-      alert("⚠️ Please enter correct credentials");
+      toast.error("⚠️ Please enter correct credentials");
       setLoading(false);
       return;
     }
 
     const status = (user.user_metadata as any)?.status; // cast to any if TypeScript complains
     if (status === "archived") {
-      alert("⚠️ This account is deleted by admin. You cannot login.");
+      toast.error("Account Deleted! Contact Admin.");
       await supabase.auth.signOut(); // optional: immediately sign out if session exists
       return;
     }
@@ -65,7 +66,7 @@ export default function SignInForm() {
       .maybeSingle();
 
     if (userError || !userData) {
-      alert("User not found in Users table");
+      toast.error("User not found in Users table");
       setLoading(false);
       return;
     }
@@ -108,7 +109,7 @@ export default function SignInForm() {
     }
   } catch (err) {
     console.error("Login failed:", err);
-    alert("Something went wrong during login. Please try again.");
+    toast.error("Something went wrong during login. Please try again.");
   } finally {
     setLoading(false);
   }
