@@ -27,6 +27,7 @@ import AdminRoute from "./routes/AdminRoute";
 import { Toaster } from 'react-hot-toast';
 import UsersArchiveDetailsPage from "./pages/Users/UsersArchiveDetailsPage";
 import ViewUsersArchivePage from "./pages/Users/ViewUsersArchivePage";
+import Calendar from "./pages/Attendance/SalaryCalculator";
 
 
 
@@ -75,6 +76,7 @@ export default function App() {
           {/* Attendance */}
           <Route path="attendance" element={<UserRoute><UserAttendance/></UserRoute>}/>
           <Route path="calendar" element={<UserRoute><AttendanceCalendar/></UserRoute>}/>
+          <Route path="salary" element={<UserRoute><Calendar/></UserRoute>}/>
 
           {/* Policy */}
           <Route path="terms-conditions" element={<TermsAndConditionsPage/>}/>
