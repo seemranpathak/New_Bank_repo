@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useLocation } from "react-router-dom";
 import { supabase } from "../../supabase";
 import Calendar from "../../components/salary/Calendar";
@@ -44,7 +44,7 @@ export default function SalaryCalculator() {
     fetchUsers();
   }, []);
 
-  // Restore from localStorage only on browser refresh
+  // Restore from localStorage on refresh
   useEffect(() => {
     const savedUser = localStorage.getItem("selectedUser");
     const savedMonthYear = localStorage.getItem("selectedMonthYear");
@@ -57,72 +57,76 @@ export default function SalaryCalculator() {
     }
   }, []);
 
-  // Reset filters on route change (except initial mount)
+  // Reset filters on route change
   useEffect(() => {
     setSelectedUser("");
     setSelectedMonthYear(`${monthNames[new Date().getMonth()]} ${new Date().getFullYear()}`);
     setShowCalendar(false);
     setShowCalculator(false);
 
-    // Clear localStorage so route change does not persist old selection
     localStorage.removeItem("selectedUser");
     localStorage.removeItem("selectedMonthYear");
   }, [location.pathname]);
 
-  // Manual Show button click
-  const handleShow = async () => {
+  // Memoized fetch function
+  const fetchAttendanceAndSalary = useCallback(
+    async (user: number, monthYear: string) => {
+      const [monthName, year] = monthYear.split(" ");
+      const month = monthNames.indexOf(monthName) + 1;
+
+      const startDate = `${year}-${String(month).padStart(2, "0")}-01`;
+      const endDate = new Date(Number(year), month, 0).toISOString().split("T")[0];
+
+      const { data: attendanceData, error: attendanceError } = await supabase
+        .from("Attendance")
+        .select("atdn_type")
+        .eq("user_id", user)
+        .gte("signin_dt", startDate)
+        .lte("signin_dt", endDate);
+
+      if (attendanceError) {
+        console.error(attendanceError);
+        return;
+      }
+
+      setFullDays(attendanceData?.filter((a: any) => a.atdn_type === "Full Day").length || 0);
+      setHalfDays(attendanceData?.filter((a: any) => a.atdn_type === "Half Day").length || 0);
+
+      const { data: userData, error: userError } = await supabase
+        .from("Users")
+        .select("base_salary")
+        .eq("userid", user)
+        .single();
+
+      if (userError) console.error(userError);
+      else setBaseSalary(userData?.base_salary || 0);
+
+      setShowCalendar(true);
+      setShowCalculator(true);
+    },
+    []
+  );
+
+  // Memoized Show button click
+  const handleShow = useCallback(async () => {
     if (!selectedUser) {
       alert("Please select a user first!");
       return;
     }
 
-    // Persist selection
     localStorage.setItem("selectedUser", selectedUser.toString());
     localStorage.setItem("selectedMonthYear", selectedMonthYear);
 
     await fetchAttendanceAndSalary(selectedUser, selectedMonthYear);
-  };
+  }, [selectedUser, selectedMonthYear, fetchAttendanceAndSalary]);
 
-  // Auto-show on refresh (does NOT write to localStorage)
-  const handleShowOnRefresh = async (user: number, monthYear: string) => {
-    await fetchAttendanceAndSalary(user, monthYear);
-  };
-
-  // Common fetch function
-  const fetchAttendanceAndSalary = async (user: number, monthYear: string) => {
-    const [monthName, year] = monthYear.split(" ");
-    const month = monthNames.indexOf(monthName) + 1;
-
-    const startDate = `${year}-${String(month).padStart(2, "0")}-01`;
-    const endDate = new Date(Number(year), month, 0).toISOString().split("T")[0];
-
-    const { data: attendanceData, error: attendanceError } = await supabase
-      .from("Attendance")
-      .select("atdn_type")
-      .eq("user_id", user)
-      .gte("signin_dt", startDate)
-      .lte("signin_dt", endDate);
-
-    if (attendanceError) {
-      console.error(attendanceError);
-      return;
-    }
-
-    setFullDays(attendanceData?.filter((a: any) => a.atdn_type === "Full Day").length || 0);
-    setHalfDays(attendanceData?.filter((a: any) => a.atdn_type === "Half Day").length || 0);
-
-    const { data: userData, error: userError } = await supabase
-      .from("Users")
-      .select("base_salary")
-      .eq("userid", user)
-      .single();
-
-    if (userError) console.error(userError);
-    else setBaseSalary(userData?.base_salary || 0);
-
-    setShowCalendar(true);
-    setShowCalculator(true);
-  };
+  // Auto-show on refresh
+  const handleShowOnRefresh = useCallback(
+    async (user: number, monthYear: string) => {
+      await fetchAttendanceAndSalary(user, monthYear);
+    },
+    [fetchAttendanceAndSalary]
+  );
 
   const handleUserChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const value = e.target.value;

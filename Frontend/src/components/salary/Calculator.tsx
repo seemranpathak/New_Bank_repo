@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { supabase } from "../../supabase";
 
 interface CalculatorProps {
@@ -6,7 +6,7 @@ interface CalculatorProps {
   baseSalary: number;
   fullDays: number;
   halfDays: number;
-  selectedMonthYear: string; // Pass from parent
+  selectedMonthYear: string;
   conveyance?: number;
   bonus?: number;
   advance?: number;
@@ -19,7 +19,7 @@ const monthNames = [
   "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
 ];
 
-export default function Calculator({
+function Calculator({
   userId,
   baseSalary,
   fullDays,
@@ -48,9 +48,9 @@ export default function Calculator({
     setAdv(advance);
     setFn(fine);
     setCash(paidInCash);
-  }, [baseSalary, fullDays, halfDays, conveyance, bonus, advance, fine, paidInCash]);
+  }, [conveyance, bonus, advance, fine, paidInCash, baseSalary, fullDays, halfDays]);
 
-  const handleSavePayslip = async () => {
+  const handleSavePayslip = useCallback(async () => {
     try {
       const [monthName, year] = selectedMonthYear.split(" ");
       const monthIndex = monthNames.indexOf(monthName);
@@ -83,12 +83,11 @@ export default function Calculator({
       console.error(err);
       alert("Failed to save payslip: " + err.message);
     }
-  };
+  }, [userId, selectedMonthYear, baseSalary, daysAttended, calculatedSalary, conv, bon, adv, fn, totalSalary, cash, paymentMode]);
 
   return (
     <div className="p-6 border rounded-xl bg-gray-50 mt-6 shadow-sm">
       <h4 className="text-xl font-semibold text-indigo-600 mb-4">Salary Breakdown</h4>
-
       <div className="grid grid-cols-2 gap-4 text-gray-700">
         <p><strong>Base Salary:</strong> ₹{baseSalary}</p>
         <p><strong>Days Attended:</strong> {daysAttended}</p>
@@ -107,7 +106,6 @@ export default function Calculator({
             className="border rounded px-2 py-1 w-28 text-right"
           />
         </label>
-
         <label className="flex justify-between items-center">
           <span>Bonus:</span>
           <input
@@ -117,7 +115,6 @@ export default function Calculator({
             className="border rounded px-2 py-1 w-28 text-right"
           />
         </label>
-
         <label className="flex justify-between items-center">
           <span>Advance:</span>
           <input
@@ -127,7 +124,6 @@ export default function Calculator({
             className="border rounded px-2 py-1 w-28 text-right"
           />
         </label>
-
         <label className="flex justify-between items-center">
           <span>Fine:</span>
           <input
@@ -137,7 +133,6 @@ export default function Calculator({
             className="border rounded px-2 py-1 w-28 text-right"
           />
         </label>
-
         <label className="flex justify-between items-center">
           <span>Paid in Cash:</span>
           <input
@@ -147,7 +142,6 @@ export default function Calculator({
             className="border rounded px-2 py-1 w-28 text-right"
           />
         </label>
-
         <label className="flex justify-between items-center">
           <span>Payment Mode:</span>
           <select
@@ -165,7 +159,6 @@ export default function Calculator({
         <p className="text-lg font-semibold text-gray-800">
           Total Salary: <span className="text-indigo-600">₹{totalSalary}</span>
         </p>
-
         <button
           className="mt-3 bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700"
           onClick={handleSavePayslip}
@@ -176,3 +169,6 @@ export default function Calculator({
     </div>
   );
 }
+
+// Correct memoized export
+export default React.memo(Calculator);
