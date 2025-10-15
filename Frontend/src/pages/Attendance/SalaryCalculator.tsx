@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { supabase } from "../../supabase";
 import Calendar from "../../components/salary/Calendar";
 import Calculator from "../../components/salary/Calculator";
@@ -15,15 +16,13 @@ const monthNames = [
 ];
 
 export default function SalaryCalculator() {
+  const location = useLocation();
+
   const [users, setUsers] = useState<User[]>([]);
-  const [selectedUser, setSelectedUser] = useState<number | null>(() => {
-    const saved = localStorage.getItem("selectedUser");
-    return saved ? Number(saved) : null;
-  });
-  const [showCalendar, setShowCalendar] = useState<boolean>(() => !!localStorage.getItem("selectedUser"));
+  const [selectedUser, setSelectedUser] = useState<number | "">("");
+  const [showCalendar, setShowCalendar] = useState(false);
+  const [showCalculator, setShowCalculator] = useState(false);
   const [selectedMonthYear, setSelectedMonthYear] = useState<string>(() => {
-    const saved = localStorage.getItem("selectedMonthYear");
-    if (saved) return saved;
     const now = new Date();
     return `${monthNames[now.getMonth()]} ${now.getFullYear()}`;
   });
@@ -32,87 +31,116 @@ export default function SalaryCalculator() {
   const [halfDays, setHalfDays] = useState<number>(0);
   const [baseSalary, setBaseSalary] = useState<number>(0);
 
+  // Fetch users once
   useEffect(() => {
     const fetchUsers = async () => {
       const { data, error } = await supabase
         .from("Users")
         .select("userid, name, base_salary")
         .eq("usertype", "Relationship-Manager");
-
-      if (error) console.error("Error fetching users:", error);
+      if (error) console.error(error);
       else setUsers(data || []);
     };
-
     fetchUsers();
   }, []);
 
+  // Restore from localStorage only on browser refresh
+  useEffect(() => {
+    const savedUser = localStorage.getItem("selectedUser");
+    const savedMonthYear = localStorage.getItem("selectedMonthYear");
+
+    if (savedUser) setSelectedUser(Number(savedUser));
+    if (savedMonthYear) setSelectedMonthYear(savedMonthYear);
+
+    if (savedUser && savedMonthYear) {
+      handleShowOnRefresh(Number(savedUser), savedMonthYear);
+    }
+  }, []);
+
+  // Reset filters on route change (except initial mount)
+  useEffect(() => {
+    setSelectedUser("");
+    setSelectedMonthYear(`${monthNames[new Date().getMonth()]} ${new Date().getFullYear()}`);
+    setShowCalendar(false);
+    setShowCalculator(false);
+
+    // Clear localStorage so route change does not persist old selection
+    localStorage.removeItem("selectedUser");
+    localStorage.removeItem("selectedMonthYear");
+  }, [location.pathname]);
+
+  // Manual Show button click
   const handleShow = async () => {
     if (!selectedUser) {
       alert("Please select a user first!");
       return;
     }
 
+    // Persist selection
     localStorage.setItem("selectedUser", selectedUser.toString());
     localStorage.setItem("selectedMonthYear", selectedMonthYear);
 
-    // Extract month & year
-    const [monthName, year] = selectedMonthYear.split(" ");
+    await fetchAttendanceAndSalary(selectedUser, selectedMonthYear);
+  };
+
+  // Auto-show on refresh (does NOT write to localStorage)
+  const handleShowOnRefresh = async (user: number, monthYear: string) => {
+    await fetchAttendanceAndSalary(user, monthYear);
+  };
+
+  // Common fetch function
+  const fetchAttendanceAndSalary = async (user: number, monthYear: string) => {
+    const [monthName, year] = monthYear.split(" ");
     const month = monthNames.indexOf(monthName) + 1;
 
-    // Get start & end date of month
     const startDate = `${year}-${String(month).padStart(2, "0")}-01`;
     const endDate = new Date(Number(year), month, 0).toISOString().split("T")[0];
 
-    // Fetch attendance for this user & month
     const { data: attendanceData, error: attendanceError } = await supabase
       .from("Attendance")
       .select("atdn_type")
-      .eq("user_id", selectedUser)
+      .eq("user_id", user)
       .gte("signin_dt", startDate)
       .lte("signin_dt", endDate);
 
     if (attendanceError) {
-      console.error("Error fetching attendance:", attendanceError);
+      console.error(attendanceError);
       return;
     }
 
-    const fullCount = attendanceData?.filter((a: any) => a.atdn_type === "Full Day").length || 0;
-    const halfCount = attendanceData?.filter((a: any) => a.atdn_type === "Half Day").length || 0;
+    setFullDays(attendanceData?.filter((a: any) => a.atdn_type === "Full Day").length || 0);
+    setHalfDays(attendanceData?.filter((a: any) => a.atdn_type === "Half Day").length || 0);
 
-    setFullDays(fullCount);
-    setHalfDays(halfCount);
-
-    // ✅ Fetch base salary from Users table
     const { data: userData, error: userError } = await supabase
       .from("Users")
       .select("base_salary")
-      .eq("userid", selectedUser)
+      .eq("userid", user)
       .single();
 
-    if (userError) console.error("Error fetching base salary:", userError);
+    if (userError) console.error(userError);
     else setBaseSalary(userData?.base_salary || 0);
 
     setShowCalendar(true);
+    setShowCalculator(true);
   };
 
   const handleUserChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const userId = Number(e.target.value);
-    setSelectedUser(userId);
+    const value = e.target.value;
+    setSelectedUser(value === "" ? "" : Number(value));
     setShowCalendar(false);
-    localStorage.setItem("selectedUser", userId.toString());
+    setShowCalculator(false);
   };
 
   const handleMonthYearChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     setSelectedMonthYear(e.target.value);
     setShowCalendar(false);
-    localStorage.setItem("selectedMonthYear", e.target.value);
+    setShowCalculator(false);
   };
 
   const [monthName, year] = selectedMonthYear.split(" ");
   const monthIndex = monthNames.indexOf(monthName);
   const initialDate = `${year}-${String(monthIndex + 1).padStart(2, "0")}-01`;
 
-  // Generate last 5 years month-year options
   const monthYearOptions: string[] = [];
   const now = new Date();
   for (let y = now.getFullYear(); y >= now.getFullYear() - 4; y--) {
@@ -125,10 +153,9 @@ export default function SalaryCalculator() {
     <section className="w-full min-h-[100vh] rounded-3xl shadow border pb-8 bg-white">
       <div className="pt-8 px-8 flex items-center justify-between">
         <h3 className="text-4xl text-indigo-600 font-bold">Salary Calculator</h3>
-
         <div className="flex items-center gap-4">
           <select
-            value={selectedUser || ""}
+            value={selectedUser}
             onChange={handleUserChange}
             className="border rounded px-4 py-2"
           >
@@ -153,7 +180,7 @@ export default function SalaryCalculator() {
           </select>
 
           <button
-            onClick={handleShow}
+            onClick={() => handleShow()}
             className="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700"
           >
             Show
@@ -163,21 +190,26 @@ export default function SalaryCalculator() {
 
       <div className="border-b mx-8 mt-6 mb-6" />
 
-      {showCalendar && selectedUser && (
+      {showCalendar && selectedUser !== "" && (
         <div className="px-2">
-          <Calendar selectedUser={selectedUser} initialDate={initialDate} baseSalary={baseSalary} />
-
-          <Calculator
-            userId={selectedUser}
+          <Calendar
+            selectedUser={selectedUser as number}
+            initialDate={initialDate}
             baseSalary={baseSalary}
-            fullDays={fullDays}
-            halfDays={halfDays}
-            selectedMonthYear={selectedMonthYear}
-            conveyance={0}
-            bonus={0}
-            advance={0}
-            fine={0}
           />
+          {showCalculator && (
+            <Calculator
+              userId={selectedUser as number}
+              baseSalary={baseSalary}
+              fullDays={fullDays}
+              halfDays={halfDays}
+              selectedMonthYear={selectedMonthYear}
+              conveyance={0}
+              bonus={0}
+              advance={0}
+              fine={0}
+            />
+          )}
         </div>
       )}
     </section>
