@@ -1,47 +1,89 @@
 import { useState, useEffect } from "react";
+import { supabase } from "../../supabase";
 
 interface CalculatorProps {
   userId: number;
   baseSalary: number;
   fullDays: number;
   halfDays: number;
+  selectedMonthYear: string; // Pass from parent
   conveyance?: number;
   bonus?: number;
   advance?: number;
   fine?: number;
+  paidInCash?: number;
 }
 
+const monthNames = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+];
 
 export default function Calculator({
   userId,
   baseSalary,
   fullDays,
   halfDays,
+  selectedMonthYear,
   conveyance = 0,
   bonus = 0,
   advance = 0,
   fine = 0,
+  paidInCash = 0,
 }: CalculatorProps) {
-  // Local states for editable fields
   const [conv, setConv] = useState(conveyance);
   const [bon, setBon] = useState(bonus);
   const [adv, setAdv] = useState(advance);
   const [fn, setFn] = useState(fine);
+  const [cash, setCash] = useState(paidInCash);
+  const [paymentMode, setPaymentMode] = useState<"NEFT" | "UPI">("NEFT");
 
-  // Days attended and calculated salary
   const daysAttended = fullDays + halfDays / 2;
   const calculatedSalary = (baseSalary / 26) * daysAttended;
-
-  // Total salary calculation
   const totalSalary = Math.round(calculatedSalary + conv + bon - adv - fn);
 
-  // Reset allowances when base props change
   useEffect(() => {
     setConv(conveyance);
     setBon(bonus);
     setAdv(advance);
     setFn(fine);
-  }, [baseSalary, fullDays, halfDays]);
+    setCash(paidInCash);
+  }, [baseSalary, fullDays, halfDays, conveyance, bonus, advance, fine, paidInCash]);
+
+  const handleSavePayslip = async () => {
+    try {
+      const [monthName, year] = selectedMonthYear.split(" ");
+      const monthIndex = monthNames.indexOf(monthName);
+      const monthYearDate = new Date(Number(year), monthIndex, 1);
+
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) throw new Error("Not authenticated");
+
+      const { error } = await supabase.from("Payslip").insert([
+        {
+          payslip_userid: userId,
+          payslip_month_year: monthYearDate,
+          payslip_base_salary: baseSalary,
+          payslip_days_attended: daysAttended,
+          payslip_calculated_salary: Math.round(calculatedSalary),
+          payslip_conveyance: conv,
+          payslip_bonus: bon,
+          payslip_advance: adv,
+          payslip_fine: fn,
+          payslip_total_salary: totalSalary,
+          payslip_incash: cash,
+          payslip_bymode: totalSalary - cash,
+          payslip_payment_mode: paymentMode,
+        },
+      ]);
+
+      if (error) throw error;
+      alert("Payslip saved successfully!");
+    } catch (err: any) {
+      console.error(err);
+      alert("Failed to save payslip: " + err.message);
+    }
+  };
 
   return (
     <div className="p-6 border rounded-xl bg-gray-50 mt-6 shadow-sm">
@@ -95,6 +137,28 @@ export default function Calculator({
             className="border rounded px-2 py-1 w-28 text-right"
           />
         </label>
+
+        <label className="flex justify-between items-center">
+          <span>Paid in Cash:</span>
+          <input
+            type="number"
+            value={cash}
+            onChange={(e) => setCash(Number(e.target.value))}
+            className="border rounded px-2 py-1 w-28 text-right"
+          />
+        </label>
+
+        <label className="flex justify-between items-center">
+          <span>Payment Mode:</span>
+          <select
+            value={paymentMode}
+            onChange={(e) => setPaymentMode(e.target.value as "NEFT" | "UPI")}
+            className="border rounded px-2 py-1 w-28 text-right"
+          >
+            <option value="NEFT">NEFT</option>
+            <option value="UPI">UPI</option>
+          </select>
+        </label>
       </div>
 
       <div className="mt-6 text-right">
@@ -104,7 +168,7 @@ export default function Calculator({
 
         <button
           className="mt-3 bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700"
-          onClick={() => alert(`Total Salary: ₹${totalSalary}`)}
+          onClick={handleSavePayslip}
         >
           Save Payslip
         </button>

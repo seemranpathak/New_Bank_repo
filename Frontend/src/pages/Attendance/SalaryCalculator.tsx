@@ -172,6 +172,7 @@ export default function SalaryCalculator() {
             baseSalary={baseSalary}
             fullDays={fullDays}
             halfDays={halfDays}
+            selectedMonthYear={selectedMonthYear}
             conveyance={0}
             bonus={0}
             advance={0}
