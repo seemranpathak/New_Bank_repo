@@ -127,7 +127,7 @@ function Calculator({
 
   return (
     <div className="p-3 border rounded-xl bg-gray-50 mt-6 shadow-sm w-[100%] flex justify-around">
-      <div className="w-[45%] border bg-white rounded-xl shadow">
+      <div className="w-[45%] border bg-white rounded-xl shadow pb-2">
         <div className="w-full bg-indigo-600 rounded-t-xl p-3 h-[10%]">
             <h6 className="text-xl text-white font-semibold text-center">Calculate Salary</h6>
         </div>
@@ -190,7 +190,7 @@ function Calculator({
         </div>
       </div>
         {showBreakdow &&
-              <div className="w-[45%]  rounded-xl border bg-white shadow">
+        <div className="w-[45%]  rounded-xl border bg-white shadow pb-2">
         <div className="w-full bg-indigo-600 rounded-t-xl p-3 h-[10%]">
             <h6 className="text-xl text-white font-semibold text-center">Salary Breakdown</h6>
         </div>
@@ -200,7 +200,7 @@ function Calculator({
                 <div className="w-[100%] h-[10%] border-b pl-4 pt-1 font-semibold text-gray-600">Days Attended</div>
                 <div className="w-[100%] h-[10%] border-b pl-4 pt-1 flex  flex-1 text-gray-600">
                     <h6 className="font-semibold ">Calculated Salary: </h6>
-                    <span className="pl-1 text-md">₹ {baseSalary} ÷ 26 x {daysAttended} </span>
+                    <span className="pl-1 text-md">{baseSalary} ÷ 26 x {daysAttended} </span>
                 </div>
                 <div className="w-[100%] h-[10%] border-b pl-4 pt-1 font-semibold text-gray-600">+ Conveyance</div>
                 <div className="w-[100%] h-[10%] border-b pl-4 pt-1 font-semibold text-gray-600">+ Bonus</div>
