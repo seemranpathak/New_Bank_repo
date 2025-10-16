@@ -3,7 +3,6 @@ import { supabase } from "../../supabase";
 import UserDetailsPage from "../../pages/Users/UserDetailsPage";
 import { useSelectedUser } from "../../context/SelectedUserContext";
 import AdminWalletTransferCard from "../../components/payments/AdminWalletTransferCard";
-// import { useAuth } from "../../context/AuthContext";
 import toast from "react-hot-toast";
 
 export interface User {

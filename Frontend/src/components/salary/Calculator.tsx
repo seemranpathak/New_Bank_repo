@@ -38,23 +38,40 @@ function Calculator({
   const [cash, setCash] = useState(paidInCash);
   const [paymentMode, setPaymentMode] = useState<"NEFT" | "UPI">("NEFT");
 
-  const daysAttended = fullDays + halfDays / 2;
-  const calculatedSalary = (baseSalary / 26) * daysAttended;
-  const totalSalary = Math.round(calculatedSalary + conv + bon - adv - fn);
+  const [calculatedTotalSalary, setCalculatedTotalSalary] = useState<number | null>(null);
 
+  // Update inputs if props change (initial load or external change)
   useEffect(() => {
     setConv(conveyance);
     setBon(bonus);
     setAdv(advance);
     setFn(fine);
     setCash(paidInCash);
-  }, [conveyance, bonus, advance, fine, paidInCash, baseSalary, fullDays, halfDays]);
+  }, [conveyance, bonus, advance, fine, paidInCash]);
+
+  const handleCalculateSalary = () => {
+    const daysAttended = fullDays + halfDays / 2;
+    const calculatedSalary = (baseSalary / 26) * daysAttended;
+    const total = Math.round(calculatedSalary + conv + bon - adv - fn);
+    setCalculatedTotalSalary(total);
+  };
 
   const handleSavePayslip = useCallback(async () => {
+    if (calculatedTotalSalary === null) {
+      alert("Please calculate the salary before saving.");
+      return;
+    }
+
     try {
       const [monthName, year] = selectedMonthYear.split(" ");
       const monthIndex = monthNames.indexOf(monthName);
+      if (monthIndex === -1 || isNaN(Number(year))) {
+        throw new Error("Invalid month/year format");
+      }
+
       const monthYearDate = new Date(Number(year), monthIndex, 1);
+      const daysAttended = fullDays + halfDays / 2;
+      const calculatedSalary = (baseSalary / 26) * daysAttended;
 
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) throw new Error("Not authenticated");
@@ -70,9 +87,9 @@ function Calculator({
           payslip_bonus: bon,
           payslip_advance: adv,
           payslip_fine: fn,
-          payslip_total_salary: totalSalary,
+          payslip_total_salary: calculatedTotalSalary,
           payslip_incash: cash,
-          payslip_bymode: totalSalary - cash,
+          payslip_bymode: calculatedTotalSalary - cash,
           payslip_payment_mode: paymentMode,
         },
       ]);
@@ -83,7 +100,23 @@ function Calculator({
       console.error(err);
       alert("Failed to save payslip: " + err.message);
     }
-  }, [userId, selectedMonthYear, baseSalary, daysAttended, calculatedSalary, conv, bon, adv, fn, totalSalary, cash, paymentMode]);
+  }, [
+    userId,
+    selectedMonthYear,
+    baseSalary,
+    fullDays,
+    halfDays,
+    conv,
+    bon,
+    adv,
+    fn,
+    cash,
+    paymentMode,
+    calculatedTotalSalary,
+  ]);
+
+  const daysAttended = fullDays + halfDays / 2;
+  const calculatedSalary = (baseSalary / 26) * daysAttended;
 
   return (
     <div className="p-6 border rounded-xl bg-gray-50 mt-6 shadow-sm">
@@ -156,19 +189,29 @@ function Calculator({
       </div>
 
       <div className="mt-6 text-right">
-        <p className="text-lg font-semibold text-gray-800">
-          Total Salary: <span className="text-indigo-600">₹{totalSalary}</span>
-        </p>
-        <button
-          className="mt-3 bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700"
-          onClick={handleSavePayslip}
-        >
-          Save Payslip
-        </button>
+        {calculatedTotalSalary !== null && (
+          <p className="text-lg font-semibold text-gray-800">
+            Total Salary: <span className="text-indigo-600">₹{calculatedTotalSalary}</span>
+          </p>
+        )}
+        <div className="flex justify-end gap-3 mt-4">
+          <button
+            className="bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700"
+            onClick={handleCalculateSalary}
+          >
+            Calculate Salary
+          </button>
+          <button
+            className="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 disabled:opacity-50"
+            onClick={handleSavePayslip}
+            disabled={calculatedTotalSalary === null}
+          >
+            Save Payslip
+          </button>
+        </div>
       </div>
     </div>
   );
 }
 
-// Correct memoized export
 export default React.memo(Calculator);
