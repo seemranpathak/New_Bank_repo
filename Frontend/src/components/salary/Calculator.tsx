@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { supabase } from "../../supabase";
+import SalaryBreakdown from "./SalaryBreakdown";
 
 interface CalculatorProps {
   userId: number;
@@ -39,6 +40,7 @@ function Calculator({
   const [paymentMode, setPaymentMode] = useState<"NEFT" | "UPI">("NEFT");
 
   const [calculatedTotalSalary, setCalculatedTotalSalary] = useState<number | null>(null);
+  const [showBreakdow, setShowBreakdown] = useState(false);
 
   // Update inputs if props change (initial load or external change)
   useEffect(() => {
@@ -119,97 +121,128 @@ function Calculator({
   const calculatedSalary = (baseSalary / 26) * daysAttended;
 
   return (
-    <div className="p-6 border rounded-xl bg-gray-50 mt-6 shadow-sm">
-      <h4 className="text-xl font-semibold text-indigo-600 mb-4">Salary Breakdown</h4>
-      <div className="grid grid-cols-2 gap-4 text-gray-700">
-        <p><strong>Base Salary:</strong> ₹{baseSalary}</p>
-        <p><strong>Days Attended:</strong> {daysAttended}</p>
-        <p><strong>Full Days:</strong> {fullDays}</p>
-        <p><strong>Half Days:</strong> {halfDays}</p>
-        <p><strong>Calculated Salary:</strong> ₹{Math.round(calculatedSalary)}</p>
-      </div>
+    <div className="p-3 border rounded-xl bg-gray-50 mt-6 shadow-sm w-[100%] flex justify-around">
+      <div className="w-[45%] border bg-white rounded-xl shadow">
+        <div className="w-full bg-indigo-600 rounded-t-xl p-3 h-[10%]">
+            <h6 className="text-xl text-white font-semibold text-center">Calculate Salary</h6>
+        </div>
+        <div className=" text-gray-700 border w-[95%] mx-auto flex h-[70%] my-5">
+          <div className="w-[50%] h-[100%] border-r">
+            <div className="border-b h-[20%] pl-4 py-4 text-gray-600 font-bold">Base Salary</div>
+            <div className="border-b h-[20%] pl-4 py-4 text-gray-600 font-semibold">Conveyance</div>
+            <div className="border-b h-[20%] pl-4 py-4 text-gray-600 font-semibold">Bonus</div>
+            <div className="border-b h-[20%] pl-4 py-4 text-gray-600 font-semibold">Advance</div>
+            <div className="h-[20%] pl-4 py-4 text-gray-600 font-semibold">Fine</div>
+          </div>
+          <div className="w-[50%] h-full">
+            <div className="border-b h-[20%] pl-4 py-4">{baseSalary} /-</div>
+            <div className="border-b h-[20%] ">
+            <input
+              type="number"
+              value={conv}
+              onChange={(e) => setConv(Number(e.target.value))}
+              className="w-full h-full pl-4"
+            />
+            </div>
+            <div className="border-b h-[20%]  py-4">
+            <input
+              type="number"
+              value={bon}
+              onChange={(e) => setConv(Number(e.target.value))}
+              className="w-full h-full pl-4"
+            />
+            </div>
+            <div className="border-b h-[20%] py-4">
+            <input
+              type="number"
+              value={adv}
+              onChange={(e) => setConv(Number(e.target.value))}
+              className="w-full h-full pl-4"
+            />
+            </div>
+            <div className=" h-[20%]  py-4">
+            <input
+              type="number"
+              value={fn}
+              onChange={(e) => setConv(Number(e.target.value))}
+              className="w-full h-full pl-4"
+            />
+            </div>
+          </div>
+        </div>
 
-      <div className="border-t mt-4 pt-4 grid grid-cols-2 gap-4">
-        <label className="flex justify-between items-center">
-          <span>Conveyance:</span>
-          <input
-            type="number"
-            value={conv}
-            onChange={(e) => setConv(Number(e.target.value))}
-            className="border rounded px-2 py-1 w-28 text-right"
-          />
-        </label>
-        <label className="flex justify-between items-center">
-          <span>Bonus:</span>
-          <input
-            type="number"
-            value={bon}
-            onChange={(e) => setBon(Number(e.target.value))}
-            className="border rounded px-2 py-1 w-28 text-right"
-          />
-        </label>
-        <label className="flex justify-between items-center">
-          <span>Advance:</span>
-          <input
-            type="number"
-            value={adv}
-            onChange={(e) => setAdv(Number(e.target.value))}
-            className="border rounded px-2 py-1 w-28 text-right"
-          />
-        </label>
-        <label className="flex justify-between items-center">
-          <span>Fine:</span>
-          <input
-            type="number"
-            value={fn}
-            onChange={(e) => setFn(Number(e.target.value))}
-            className="border rounded px-2 py-1 w-28 text-right"
-          />
-        </label>
-        <label className="flex justify-between items-center">
-          <span>Paid in Cash:</span>
-          <input
-            type="number"
-            value={cash}
-            onChange={(e) => setCash(Number(e.target.value))}
-            className="border rounded px-2 py-1 w-28 text-right"
-          />
-        </label>
-        <label className="flex justify-between items-center">
-          <span>Payment Mode:</span>
-          <select
-            value={paymentMode}
-            onChange={(e) => setPaymentMode(e.target.value as "NEFT" | "UPI")}
-            className="border rounded px-2 py-1 w-28 text-right"
-          >
-            <option value="NEFT">NEFT</option>
-            <option value="UPI">UPI</option>
-          </select>
-        </label>
-      </div>
-
-      <div className="mt-6 text-right">
-        {calculatedTotalSalary !== null && (
-          <p className="text-lg font-semibold text-gray-800">
-            Total Salary: <span className="text-indigo-600">₹{calculatedTotalSalary}</span>
-          </p>
-        )}
-        <div className="flex justify-end gap-3 mt-4">
+        <div className="flex justify-end  pr-3">
           <button
-            className="bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700"
-            onClick={handleCalculateSalary}
+            className="bg-gray-600 text-white p-2 rounded hover:bg-gray-700"
+            // onClick={handleCalculateSalary}
+            onClick = {()=>{
+              handleCalculateSalary(),
+              setShowBreakdown(true);
+            }}
           >
             Calculate Salary
           </button>
-          <button
-            className="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 disabled:opacity-50"
-            onClick={handleSavePayslip}
-            disabled={calculatedTotalSalary === null}
-          >
-            Save Payslip
-          </button>
         </div>
       </div>
+        {showBreakdow &&
+              <div className="w-[45%]  rounded-xl border bg-white shadow">
+        <div className="w-full bg-indigo-600 rounded-t-xl p-3 h-[10%]">
+            <h6 className="text-xl text-white font-semibold text-center">Salary Breakdown</h6>
+        </div>
+        <div className="h-[70%] bg-gray-50 w-[95%] mx-auto my-5 border flex">
+            <div className="w-[70%]">
+                <div className="w-[100%] h-[10%] border-b pl-4 pt-1 font-semibold text-gray-600">Base Salary</div>
+                <div className="w-[100%] h-[10%] border-b pl-4 pt-1 font-semibold text-gray-600">Days Attended</div>
+                <div className="w-[100%] h-[10%] border-b pl-4 pt-1 flex  flex-1 text-gray-600">
+                    <h6 className="font-semibold ">Calculated Salary: </h6>
+                    <span className="pl-1 text-md">₹ {baseSalary} ÷ 26 x {daysAttended} </span>
+                </div>
+                <div className="w-[100%] h-[10%] border-b pl-4 pt-1 font-semibold text-gray-600">+ Conveyance</div>
+                <div className="w-[100%] h-[10%] border-b pl-4 pt-1 font-semibold text-gray-600">+ Bonus</div>
+                <div className="w-[100%] h-[10%] border-b pl-4 pt-1 font-semibold text-gray-600">- Advance</div>
+                <div className="w-[100%] h-[10%] border-b pl-4 pt-1 font-semibold text-gray-600">- Fine</div>
+                <div className="w-[100%] h-[10%] border-b pl-4 pt-1 font-bold text-gray-800">Total</div>
+                <div className="w-[100%] h-[10%] border-b pl-4 pt-1 font-semibold text-gray-600">Payment Mode</div>
+                <div className="w-[100%] h-[10%] pl-4 pt-1 font-semibold text-gray-600">Paid in Cash</div>
+            </div>
+            <div className="w-[30%] border-l">
+                <div className="w-[100%] h-[10%] border-b pl-4 pt-1 text-gray-600">{baseSalary} /-</div>
+                <div className="w-[100%] h-[10%] border-b pl-4 pt-1 text-gray-600">{daysAttended}</div>
+                <div className="w-[100%] h-[10%] border-b pl-4 pt-1 text-gray-600">{Math.round(calculatedSalary)}/-</div>
+                <div className="w-[100%] h-[10%] border-b pl-4 pt-1 text-gray-600">{conv} /-</div>
+                <div className="w-[100%] h-[10%] border-b pl-4 pt-1 text-gray-600">{bon} /-</div>
+                <div className="w-[100%] h-[10%] border-b pl-4 pt-1 text-gray-600">{adv} /-</div>
+                <div className="w-[100%] h-[10%] border-b pl-4 pt-1 text-gray-600">{fn} /-</div>
+                <div className="w-[100%] h-[10%] border-b pl-4 pt-1 text-gray-600">{calculatedTotalSalary} /-</div>
+                <div className="w-[100%] h-[10%] border-b text-gray-600">
+                  <select
+                    value={paymentMode}
+                    onChange={(e) => setPaymentMode(e.target.value as "NEFT" | "UPI")}
+                    className="w-full h-full pl-3"
+                  >
+                    <option value="NEFT">NEFT</option>
+                    <option value="UPI">UPI</option>
+                  </select>
+                </div>
+                <div className="w-[100%] h-[10%] pl-4 pt-1 text-gray-600">{cash}</div>
+            </div>
+        </div>
+        <div className="w-full h-[10%] flex justify-end items-center space-x-2 px-3">
+            <button
+             onClick={handleSavePayslip}
+             disabled={calculatedTotalSalary === null}
+             className="p-2 bg-green-500 text-white hover:bg-green-600 border border-green-500 rounded"
+            >
+            Generate Payslip
+            </button>
+            <button
+             className="p-2 bg-indigo-500 text-white hover:bg-blue-600 border border-blue-500 rounded px-6"
+            >
+            View Payslip
+            </button>
+        </div>
+    </div>
+        }
     </div>
   );
 }

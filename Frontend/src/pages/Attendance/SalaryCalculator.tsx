@@ -155,7 +155,7 @@ export default function SalaryCalculator() {
 
   return (
     <section className="w-full min-h-[100vh] rounded-3xl shadow border pb-8 bg-white">
-      <div className="pt-8 px-8 flex items-center justify-between">
+      <div className="pt-8 px-8 flex items-center justify-between w-[100%]">
         <h3 className="text-4xl text-indigo-600 font-bold">Salary Calculator</h3>
         <div className="flex items-center gap-4">
           <select
@@ -192,7 +192,7 @@ export default function SalaryCalculator() {
         </div>
       </div>
 
-      <div className="border-b mx-8 mt-6 mb-6" />
+      <div className="border-b mx-8 mt-6 mb-6 " />
 
       {showCalendar && selectedUser !== "" && (
         <div className="px-2">
@@ -202,17 +202,19 @@ export default function SalaryCalculator() {
             baseSalary={baseSalary}
           />
           {showCalculator && (
-            <Calculator
-              userId={selectedUser as number}
-              baseSalary={baseSalary}
-              fullDays={fullDays}
-              halfDays={halfDays}
-              selectedMonthYear={selectedMonthYear}
-              conveyance={0}
-              bonus={0}
-              advance={0}
-              fine={0}
-            />
+            <div className="">
+              <Calculator
+                userId={selectedUser as number}
+                baseSalary={baseSalary}
+                fullDays={fullDays}
+                halfDays={halfDays}
+                selectedMonthYear={selectedMonthYear}
+                conveyance={0}
+                bonus={0}
+                advance={0}
+                fine={0}
+                />
+            </div>
           )}
         </div>
       )}

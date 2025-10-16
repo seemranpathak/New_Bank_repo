@@ -133,7 +133,7 @@ export default function Calendar({ selectedUser, initialDate, baseSalary }: Cale
   if (!selectedUser || !initialDate || baseSalary === null) return null;
 
   return (
-    <div className="p-1">
+    <div className="border">
       <FullCalendar
         plugins={[dayGridPlugin, interactionPlugin]}
         initialView="dayGridMonth"
