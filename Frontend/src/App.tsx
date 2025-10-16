@@ -28,6 +28,7 @@ import { Toaster } from 'react-hot-toast';
 import UsersArchiveDetailsPage from "./pages/Users/UsersArchiveDetailsPage";
 import ViewUsersArchivePage from "./pages/Users/ViewUsersArchivePage";
 import SalaryCalculator from "./pages/Attendance/SalaryCalculator";
+import UserPayslips from "./pages/Attendance/UserPayslips";
 
 
 
@@ -77,6 +78,7 @@ export default function App() {
           <Route path="attendance" element={<UserRoute><UserAttendance/></UserRoute>}/>
           <Route path="calendar" element={<UserRoute><AttendanceCalendar/></UserRoute>}/>
           <Route path="salary" element={<UserRoute><SalaryCalculator/></UserRoute>}/>
+          <Route path="payslip" element={<UserPayslips/>}/>
 
           {/* Policy */}
           <Route path="terms-conditions" element={<TermsAndConditionsPage/>}/>

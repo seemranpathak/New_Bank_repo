@@ -5,6 +5,9 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from '../../supabase';
 import user from '../../icons/user.png'
 import { PiWalletLight } from "react-icons/pi";
+import { TfiReceipt } from "react-icons/tfi";
+
+
 
 // import UserProfiles from "../../pages/UserProfiles";
 
@@ -30,7 +33,7 @@ export default function UserDropdown() {
       const name = user?.user_metadata?.name || user?.user_metadata?.display_name || 'User';
       setDisplayName(name);
 
-      const email = user?.user_metadata?.email || 'Email';
+      const email = user?.user_metadata?.email;
       setEmail(email);
 
       const type = (user?.app_metadata as any)?.usertype || '';
@@ -134,6 +137,20 @@ export default function UserDropdown() {
               >
                 <div className="text-[23px]"><PiWalletLight /></div>
                 User Wallet
+              </DropdownItem>
+            </li>
+          )}
+          {/* Only show User Wallet for Admin, Customer, Lawyer */}
+          {["relationship-manager"].includes(usertype.toLowerCase()) && (
+            <li>
+              <DropdownItem
+                onItemClick={closeDropdown}
+                tag="a"
+                to='/payslip'
+                className="flex items-center gap-3 px-3 py-2 font-medium text-gray-700 rounded-lg group text-theme-sm hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+              >
+                <div className="text-2xl text-gray-500 "><TfiReceipt /></div>
+                Payslips
               </DropdownItem>
             </li>
           )}
