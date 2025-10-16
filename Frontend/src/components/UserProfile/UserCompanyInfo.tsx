@@ -61,7 +61,7 @@ function UserCompanyInfo() {
           companyname: formData.companyname,
           companybranch: formData.companybranch,
           companyzone: formData.companyzone,
-          base_salary: formData.base_salary,
+          // base_salary: formData.base_salary,
         })
         .eq("userid", user.userid)
         .select()
@@ -142,10 +142,6 @@ function UserCompanyInfo() {
               <div>
                 <Label>Company Zone</Label>
                 <Input name="companyzone" value={formData.companyzone} onChange={handleChange} />
-              </div>
-              <div>
-                <Label>Salary</Label>
-                <Input name="companyzone" value={formData.base_salary} onChange={handleChange} />
               </div>
             </div>
 
