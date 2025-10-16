@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { supabase } from "../../supabase";
-import SalaryBreakdown from "./SalaryBreakdown";
 
 interface CalculatorProps {
   userId: number;
@@ -42,7 +41,6 @@ function Calculator({
   const [calculatedTotalSalary, setCalculatedTotalSalary] = useState<number | null>(null);
   const [showBreakdow, setShowBreakdown] = useState(false);
 
-  // Update inputs if props change (initial load or external change)
   useEffect(() => {
     setConv(conveyance);
     setBon(bonus);
@@ -71,7 +69,14 @@ function Calculator({
         throw new Error("Invalid month/year format");
       }
 
-      const monthYearDate = new Date(Number(year), monthIndex, 1);
+      // ✅ Convert to IST before saving
+      const utcDate = new Date(Number(year), monthIndex, 1);
+      const istDate = new Date(
+        utcDate.toLocaleString("en-US", { timeZone: "Asia/Kolkata" })
+      );
+
+      const monthYearDate = istDate.toISOString().slice(0, 19).replace("T", " ");
+
       const daysAttended = fullDays + halfDays / 2;
       const calculatedSalary = (baseSalary / 26) * daysAttended;
 
@@ -81,7 +86,7 @@ function Calculator({
       const { error } = await supabase.from("Payslip").insert([
         {
           payslip_userid: userId,
-          payslip_month_year: monthYearDate,
+          payslip_month_year: monthYearDate, // ✅ stored as IST timestamp
           payslip_base_salary: baseSalary,
           payslip_days_attended: daysAttended,
           payslip_calculated_salary: Math.round(calculatedSalary),
