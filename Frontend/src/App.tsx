@@ -29,6 +29,7 @@ import UsersArchiveDetailsPage from "./pages/Users/UsersArchiveDetailsPage";
 import ViewUsersArchivePage from "./pages/Users/ViewUsersArchivePage";
 import SalaryCalculator from "./pages/Attendance/SalaryCalculator";
 import UserPayslips from "./pages/Attendance/UserPayslips";
+import PayslipPage from "./pages/Attendance/Payslip";
 
 
 
@@ -92,6 +93,7 @@ export default function App() {
           <Route path="wallet-transactions" element={<AdminRoute><WalletTransactionsPage/></AdminRoute>}/>
 
         </Route>
+        <Route path ="payslip/:payslip_id" element={<PayslipPage/>}/>
 
         {/* Fallback */}
         <Route path="*" element={<NotFound />} />

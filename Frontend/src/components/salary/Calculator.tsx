@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { supabase } from "../../supabase";
+import { useNavigate } from "react-router";
 
 interface CalculatorProps {
   userId: number;
@@ -37,9 +38,11 @@ function Calculator({
   const [fn, setFn] = useState(fine);
   const [cash, setCash] = useState(paidInCash);
   const [paymentMode, setPaymentMode] = useState<"NEFT" | "UPI">("NEFT");
+  const [latestPayslipId, setLatestPayslipId] = useState<number | null>(null);
 
   const [calculatedTotalSalary, setCalculatedTotalSalary] = useState<number | null>(null);
   const [showBreakdow, setShowBreakdown] = useState(false);
+  const navigate = useNavigate()
 
   useEffect(() => {
     setConv(conveyance);
@@ -56,37 +59,43 @@ function Calculator({
     setCalculatedTotalSalary(total);
   };
 
-  const handleSavePayslip = useCallback(async () => {
-    if (calculatedTotalSalary === null) {
-      alert("Please calculate the salary before saving.");
-      return;
+
+const handleSavePayslip = useCallback(async () => {
+  if (calculatedTotalSalary === null) {
+    alert("Please calculate the salary before saving.");
+    return;
+  }
+
+  try {
+    // ✅ Parse month and year
+    const [monthName, year] = selectedMonthYear.split(" ");
+    const monthIndex = monthNames.indexOf(monthName);
+    if (monthIndex === -1 || isNaN(Number(year))) {
+      throw new Error("Invalid month/year format");
     }
 
-    try {
-      const [monthName, year] = selectedMonthYear.split(" ");
-      const monthIndex = monthNames.indexOf(monthName);
-      if (monthIndex === -1 || isNaN(Number(year))) {
-        throw new Error("Invalid month/year format");
-      }
+    // ✅ Convert to IST
+    const utcDate = new Date(Number(year), monthIndex, 1);
+    const istDate = new Date(
+      utcDate.toLocaleString("en-US", { timeZone: "Asia/Kolkata" })
+    );
+    const monthYearDate = istDate.toISOString().slice(0, 19).replace("T", " ");
 
-      // ✅ Convert to IST before saving
-      const utcDate = new Date(Number(year), monthIndex, 1);
-      const istDate = new Date(
-        utcDate.toLocaleString("en-US", { timeZone: "Asia/Kolkata" })
-      );
+    // ✅ Calculate salary
+    const daysAttended = fullDays + halfDays / 2;
+    const calculatedSalary = (baseSalary / 26) * daysAttended;
 
-      const monthYearDate = istDate.toISOString().slice(0, 19).replace("T", " ");
+    // ✅ Check authentication
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) throw new Error("Not authenticated");
 
-      const daysAttended = fullDays + halfDays / 2;
-      const calculatedSalary = (baseSalary / 26) * daysAttended;
-
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) throw new Error("Not authenticated");
-
-      const { error } = await supabase.from("Payslip").insert([
+    // ✅ Insert payslip and get the inserted payslip_id
+    const { data, error } = await supabase
+      .from("Payslip")
+      .insert([
         {
           payslip_userid: userId,
-          payslip_month_year: monthYearDate, // ✅ stored as IST timestamp
+          payslip_month_year: monthYearDate,
           payslip_base_salary: baseSalary,
           payslip_days_attended: daysAttended,
           payslip_calculated_salary: Math.round(calculatedSalary),
@@ -99,28 +108,38 @@ function Calculator({
           payslip_bymode: calculatedTotalSalary - cash,
           payslip_payment_mode: paymentMode,
         },
-      ]);
+      ])
+      .select("payslip_id") // 👈 Important: get the new ID
+      .single();
 
-      if (error) throw error;
-      alert("Payslip saved successfully!");
-    } catch (err: any) {
-      console.error(err);
-      alert("Failed to save payslip: " + err.message);
-    }
-  }, [
-    userId,
-    selectedMonthYear,
-    baseSalary,
-    fullDays,
-    halfDays,
-    conv,
-    bon,
-    adv,
-    fn,
-    cash,
-    paymentMode,
-    calculatedTotalSalary,
-  ]);
+    if (error) throw error;
+
+    const newPayslipId = data.payslip_id;
+    setLatestPayslipId(newPayslipId); // ✅ store for "View Payslip" button
+    alert("Payslip saved successfully!");
+
+    // Optional: automatically navigate to the new payslip
+    // navigate(`/payslip/${newPayslipId}`);
+
+  } catch (err: any) {
+    console.error(err);
+    alert("Failed to save payslip: " + err.message);
+  }
+}, [
+  userId,
+  selectedMonthYear,
+  baseSalary,
+  fullDays,
+  halfDays,
+  conv,
+  bon,
+  adv,
+  fn,
+  cash,
+  paymentMode,
+  calculatedTotalSalary,
+]);
+
 
   const daysAttended = fullDays + halfDays / 2;
   const calculatedSalary = (baseSalary / 26) * daysAttended;
@@ -241,10 +260,17 @@ function Calculator({
             Generate Payslip
             </button>
             <button
-             className="p-2 bg-indigo-500 text-white hover:bg-blue-600 border border-blue-500 rounded px-6"
+              onClick={() => latestPayslipId && navigate(`/payslip/${latestPayslipId}`)}
+              disabled={!latestPayslipId} // disabled if no payslip generated yet
+              className={`p-2 border rounded px-6 text-white ${
+                latestPayslipId
+                  ? "bg-indigo-500 hover:bg-blue-600 border-blue-500"
+                  : "bg-gray-300 border-gray-400 cursor-not-allowed"
+              }`}
             >
-            View Payslip
+              View Payslip
             </button>
+
         </div>
     </div>
         }
