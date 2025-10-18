@@ -168,28 +168,28 @@ const handleSavePayslip = useCallback(async () => {
               className="w-full h-full pl-4"
             />
             </div>
-            <div className="border-b h-[20%]  py-4">
+            <div className="border-b h-[20%]">
             <input
               type="number"
               value={bon}
-              onChange={(e) => setConv(Number(e.target.value))}
+              onChange={(e) => setBon(Number(e.target.value))}
               className="w-full h-full pl-4"
             />
             </div>
-            <div className="border-b h-[20%] py-4">
+            <div className="border-b h-[20%]">
             <input
               type="number"
               value={adv}
-              onChange={(e) => setConv(Number(e.target.value))}
+              onChange={(e) => setAdv(Number(e.target.value))}
               className="w-full h-full pl-4"
             />
             </div>
-            <div className=" h-[20%]  py-4">
+            <div className=" h-[20%]">
             <input
               type="number"
               value={fn}
-              onChange={(e) => setConv(Number(e.target.value))}
-              className="w-full h-full pl-4"
+              onChange={(e) => setFn(Number(e.target.value))}
+              className="w-full h-full pl-4 "
             />
             </div>
           </div>
@@ -248,7 +248,15 @@ const handleSavePayslip = useCallback(async () => {
                     <option value="UPI">UPI</option>
                   </select>
                 </div>
-                <div className="w-[100%] h-[10%] pl-4 pt-1 text-gray-600">{cash}</div>
+                <div className="w-[100%] h-[10%]  text-gray-600">
+                  <input
+                    type="number"
+                    value={cash}
+                    onChange={(e) => setCash(Number(e.target.value))}
+                    className="w-full h-full pl-4"
+                    placeholder="Enter cash amount"
+                  />
+                </div>
             </div>
         </div>
         <div className="w-full h-[10%] flex justify-end items-center space-x-2 px-3">
