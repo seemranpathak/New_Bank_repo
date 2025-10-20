@@ -75,10 +75,7 @@ const handleSavePayslip = useCallback(async () => {
     }
 
     // ✅ Convert to IST
-    const utcDate = new Date(Number(year), monthIndex, 1);
-    const istDate = new Date(
-      utcDate.toLocaleString("en-US", { timeZone: "Asia/Kolkata" })
-    );
+    const istDate = new Date(Date.UTC(Number(year), monthIndex, 1, 5, 30));
     const monthYearDate = istDate.toISOString().slice(0, 19).replace("T", " ");
 
     // ✅ Calculate salary
@@ -89,13 +86,22 @@ const handleSavePayslip = useCallback(async () => {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) throw new Error("Not authenticated");
 
-    // ✅ Insert payslip and get the inserted payslip_id
-    const { data, error } = await supabase
+    // ✅ Check if payslip already exists for user + month
+    const { data: existingPayslip, error: fetchError } = await supabase
       .from("Payslip")
-      .insert([
-        {
-          payslip_userid: userId,
-          payslip_month_year: monthYearDate,
+      .select("payslip_id")
+      .eq("payslip_userid", userId)
+      .eq("payslip_month_year", monthYearDate)
+      .maybeSingle();
+
+    if (fetchError) throw fetchError;
+
+    let result;
+    if (existingPayslip) {
+      // 🔄 Update existing payslip
+      const { data, error } = await supabase
+        .from("Payslip")
+        .update({
           payslip_base_salary: baseSalary,
           payslip_days_attended: daysAttended,
           payslip_calculated_salary: Math.round(calculatedSalary),
@@ -107,23 +113,48 @@ const handleSavePayslip = useCallback(async () => {
           payslip_incash: cash,
           payslip_bymode: calculatedTotalSalary - cash,
           payslip_payment_mode: paymentMode,
-        },
-      ])
-      .select("payslip_id") // 👈 Important: get the new ID
-      .single();
+        })
+        .eq("payslip_id", existingPayslip.payslip_id)
+        .select("payslip_id")
+        .single();
 
-    if (error) throw error;
+      if (error) throw error;
+      result = data;
+      alert("Payslip updated successfully!");
+    } else {
+      // 🆕 Insert new payslip
+      const { data, error } = await supabase
+        .from("Payslip")
+        .insert([
+          {
+            payslip_userid: userId,
+            payslip_month_year: monthYearDate,
+            payslip_base_salary: baseSalary,
+            payslip_days_attended: daysAttended,
+            payslip_calculated_salary: Math.round(calculatedSalary),
+            payslip_conveyance: conv,
+            payslip_bonus: bon,
+            payslip_advance: adv,
+            payslip_fine: fn,
+            payslip_total_salary: calculatedTotalSalary,
+            payslip_incash: cash,
+            payslip_bymode: calculatedTotalSalary - cash,
+            payslip_payment_mode: paymentMode,
+          },
+        ])
+        .select("payslip_id")
+        .single();
 
-    const newPayslipId = data.payslip_id;
-    setLatestPayslipId(newPayslipId); // ✅ store for "View Payslip" button
-    alert("Payslip saved successfully!");
+      if (error) throw error;
+      result = data;
+      alert("Payslip saved successfully!");
+    }
 
-    // Optional: automatically navigate to the new payslip
-    // navigate(`/payslip/${newPayslipId}`);
+    setLatestPayslipId(result.payslip_id);
 
   } catch (err: any) {
     console.error(err);
-    alert("Failed to save payslip: " + err.message);
+    alert("Failed to save/update payslip: " + err.message);
   }
 }, [
   userId,
@@ -139,6 +170,7 @@ const handleSavePayslip = useCallback(async () => {
   paymentMode,
   calculatedTotalSalary,
 ]);
+
 
 
   const daysAttended = fullDays + halfDays / 2;
@@ -165,7 +197,7 @@ const handleSavePayslip = useCallback(async () => {
               type="number"
               value={conv}
               onChange={(e) => setConv(Number(e.target.value))}
-              className="w-full h-full pl-4"
+              className="w-[85%] rounded-bl ml-2 pt-4 pl-2  border-b border-gray-400"
             />
             </div>
             <div className="border-b h-[20%]">
@@ -173,7 +205,7 @@ const handleSavePayslip = useCallback(async () => {
               type="number"
               value={bon}
               onChange={(e) => setBon(Number(e.target.value))}
-              className="w-full h-full pl-4"
+              className="w-[85%] rounded-bl ml-2 pt-4 pl-2  border-b border-gray-400"
             />
             </div>
             <div className="border-b h-[20%]">
@@ -181,7 +213,7 @@ const handleSavePayslip = useCallback(async () => {
               type="number"
               value={adv}
               onChange={(e) => setAdv(Number(e.target.value))}
-              className="w-full h-full pl-4"
+              className="w-[85%] rounded-bl ml-2 pt-4 pl-2  border-b border-gray-400"
             />
             </div>
             <div className=" h-[20%]">
@@ -189,7 +221,7 @@ const handleSavePayslip = useCallback(async () => {
               type="number"
               value={fn}
               onChange={(e) => setFn(Number(e.target.value))}
-              className="w-full h-full pl-4 "
+              className="w-[85%] rounded-bl ml-2 pt-4 pl-2  border-b border-gray-400"
             />
             </div>
           </div>
@@ -237,7 +269,7 @@ const handleSavePayslip = useCallback(async () => {
                 <div className="w-[100%] h-[10%] border-b pl-4 pt-1 text-gray-600">{bon} /-</div>
                 <div className="w-[100%] h-[10%] border-b pl-4 pt-1 text-gray-600">{adv} /-</div>
                 <div className="w-[100%] h-[10%] border-b pl-4 pt-1 text-gray-600">{fn} /-</div>
-                <div className="w-[100%] h-[10%] border-b pl-4 pt-1 text-gray-600">{calculatedTotalSalary} /-</div>
+                <div className="w-[100%] h-[10%] border-b pl-4 pt-1 text-gray-600 ">{calculatedTotalSalary} /-</div>
                 <div className="w-[100%] h-[10%] border-b text-gray-600">
                   <select
                     value={paymentMode}
@@ -253,8 +285,7 @@ const handleSavePayslip = useCallback(async () => {
                     type="number"
                     value={cash}
                     onChange={(e) => setCash(Number(e.target.value))}
-                    className="w-full h-full pl-4"
-                    placeholder="Enter cash amount"
+                    className="w-[85%] ml-2  pl-2 border-b rounded-bl border-gray-400"
                   />
                 </div>
             </div>

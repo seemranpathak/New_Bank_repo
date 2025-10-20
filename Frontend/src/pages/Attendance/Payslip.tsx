@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { supabase } from "../../supabase";
 import PLJLogo from "../../assets/lawjunction-logo.png";
+import { SlPrinter } from "react-icons/sl";
+import { motion } from "framer-motion";
+
 
 interface PayslipPageProps {
   employeeId: number;
@@ -31,7 +34,6 @@ const PayslipPage: React.FC = () => {
 
   const safe = (num: number | undefined) => num ?? 0;
 
-  // Fetch user details separately
   const fetchUser = async (userId: number) => {
     const { data: user, error } = await supabase
       .from("Users")
@@ -46,7 +48,6 @@ const PayslipPage: React.FC = () => {
     return user;
   };
 
-  // Fetch payslip and merge user details
   const fetchPayslip = async () => {
     if (!payslip_id) return;
 
@@ -92,41 +93,52 @@ const PayslipPage: React.FC = () => {
     fetchPayslip();
   }, [payslip_id]);
 
+  const handlePrint = () => {
+    window.print();
+  };
+
   if (loading) return <div className="p-5 text-gray-500">Loading payslip...</div>;
   if (!data) return <div className="p-5 text-red-500">Payslip not found.</div>;
 
   const paidByCheque = safe(data.totalSalary) - safe(data.paidInCash);
 
   const numberToWords = (num: number) => {
-  const a = [
-    "", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine",
-    "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen",
-    "Sixteen", "Seventeen", "Eighteen", "Nineteen"
-  ];
-  const b = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+    const a = [
+      "", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine",
+      "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen",
+      "Sixteen", "Seventeen", "Eighteen", "Nineteen"
+    ];
+    const b = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
 
-  const numToWords = (n: number): string => {
-    if (n < 20) return a[n];
-    if (n < 100) return b[Math.floor(n / 10)] + (n % 10 ? " " + a[n % 10] : "");
-    if (n < 1000) return a[Math.floor(n / 100)] + " Hundred" + (n % 100 ? " and " + numToWords(n % 100) : "");
-    if (n < 100000) return numToWords(Math.floor(n / 1000)) + " Thousand" + (n % 1000 ? " " + numToWords(n % 1000) : "");
-    if (n < 10000000) return numToWords(Math.floor(n / 100000)) + " Lakh" + (n % 100000 ? " " + numToWords(n % 100000) : "");
-    return numToWords(Math.floor(n / 10000000)) + " Crore" + (n % 10000000 ? " " + numToWords(n % 10000000) : "");
+    const numToWords = (n: number): string => {
+      if (n < 20) return a[n];
+      if (n < 100) return b[Math.floor(n / 10)] + (n % 10 ? " " + a[n % 10] : "");
+      if (n < 1000) return a[Math.floor(n / 100)] + " Hundred" + (n % 100 ? " and " + numToWords(n % 100) : "");
+      if (n < 100000) return numToWords(Math.floor(n / 1000)) + " Thousand" + (n % 1000 ? " " + numToWords(n % 1000) : "");
+      if (n < 10000000) return numToWords(Math.floor(n / 100000)) + " Lakh" + (n % 100000 ? " " + numToWords(n % 100000) : "");
+      return numToWords(Math.floor(n / 10000000)) + " Crore" + (n % 10000000 ? " " + numToWords(n % 10000000) : "");
+    };
+
+    return numToWords(num) + " Only";
   };
 
-  return numToWords(num) + " Only";
-};
-
   return (
-    <div className="bg-gray-50 min-h-screen">
-      <div className="w-full mx-auto bg-white p-8 border border-gray-300 shadow-lg">
+    <div className="bg-gray-50 min-h-screen relative">
+      {/* 📄 Payslip content */}
+      <div
+        id="payslip-content"
+        className="w-full mx-auto bg-white p-8 border border-gray-300 shadow-lg print:shadow-none print:border-none"
+      >
         {/* Header */}
         <div className="flex justify-between items-center border-b pb-4 mb-6">
           <img src={PLJLogo} alt="Company Logo" className="h-20" />
           <div className="text-center flex-1">
-            <h1 className="text-2xl font-bold">Proficient Law Junction (India) Pvt Ltd</h1>
+            <h1 className="text-2xl font-bold">
+              Proficient Law Junction (India) Pvt Ltd
+            </h1>
             <p className="text-sm text-gray-700 mt-1">
-              Office No 4, Bhatt Building, Old Nagar Das Road, Andheri East, Mumbai, Maharashtra
+              Office No 4, Bhatt Building, Old Nagar Das Road, Andheri East,
+              Mumbai, Maharashtra
               <br />
               Phone: 022-28347177
             </p>
@@ -183,36 +195,56 @@ const PayslipPage: React.FC = () => {
           </thead>
           <tbody>
             <tr>
-              <td className="border px-4 py-2">Salary ({safe(data.daysAttended)} days)</td>
-              <td className="border px-4 py-2 text-right">{safe(data.calculatedSalary).toFixed(2)}</td>
+              <td className="border px-4 py-2">
+                Salary ({safe(data.daysAttended)} days)
+              </td>
+              <td className="border px-4 py-2 text-right">
+                {safe(data.calculatedSalary).toFixed(2)}
+              </td>
             </tr>
             <tr>
               <td className="border px-4 py-2">Conveyance</td>
-              <td className="border px-4 py-2 text-right">{safe(data.conveyance).toFixed(2)}</td>
+              <td className="border px-4 py-2 text-right">
+                {safe(data.conveyance).toFixed(2)}
+              </td>
             </tr>
             <tr>
               <td className="border px-4 py-2">Incentive / Bonus</td>
-              <td className="border px-4 py-2 text-right">{safe(data.bonus).toFixed(2)}</td>
+              <td className="border px-4 py-2 text-right">
+                {safe(data.bonus).toFixed(2)}
+              </td>
             </tr>
             <tr>
               <td className="border px-4 py-2">Advance</td>
-              <td className="border px-4 py-2 text-right">{safe(data.advance).toFixed(2)}</td>
+              <td className="border px-4 py-2 text-right">
+                {safe(data.advance).toFixed(2)}
+              </td>
             </tr>
             <tr>
               <td className="border px-4 py-2">Fine</td>
-              <td className="border px-4 py-2 text-right">{safe(data.fine).toFixed(2)}</td>
+              <td className="border px-4 py-2 text-right">
+                {safe(data.fine).toFixed(2)}
+              </td>
             </tr>
             <tr className="font-bold">
               <td className="border px-4 py-2 text-right">Total</td>
-              <td className="border px-4 py-2 text-right">{safe(data.totalSalary).toFixed(2)}</td>
+              <td className="border px-4 py-2 text-right">
+                {safe(data.totalSalary).toFixed(2)}
+              </td>
             </tr>
             <tr>
               <td className="border px-4 py-2 text-right">Paid By Cash</td>
-              <td className="border px-4 py-2 text-right">{safe(data.paidInCash).toFixed(2)}</td>
+              <td className="border px-4 py-2 text-right">
+                {safe(data.paidInCash).toFixed(2)}
+              </td>
             </tr>
             <tr>
-              <td className="border px-4 py-2 text-right">Paid By {data.paymentMode}</td>
-              <td className="border px-4 py-2 text-right">{paidByCheque.toFixed(2)}</td>
+              <td className="border px-4 py-2 text-right">
+                Paid By {data.paymentMode}
+              </td>
+              <td className="border px-4 py-2 text-right">
+                {paidByCheque.toFixed(2)}
+              </td>
             </tr>
             <tr>
               <td className="border px-4 py-2" colSpan={2}>
@@ -226,6 +258,21 @@ const PayslipPage: React.FC = () => {
           This is a computer generated payslip. No signature required.
         </p>
       </div>
+
+      {/* 🖨️ Fixed Print Button */}
+    <motion.button
+      onClick={handlePrint}
+      initial={{ scale: 0 }}
+      animate={{ scale: 1 }}
+      whileHover={{ scale: 1.2 }}
+      whileTap={{ scale: 0.9 }}
+      transition={{ type: "spring", stiffness: 800, damping: 10 }}
+      className="fixed bottom-6 right-6 bg-green-500 hover:bg-green-600 text-white font-semibold p-4 text-2xl rounded-full shadow-lg print:hidden shadow-gray-200"
+    >
+      <span className="hover:animate-pulse">
+        <SlPrinter />
+      </span>
+    </motion.button>
     </div>
   );
 };
