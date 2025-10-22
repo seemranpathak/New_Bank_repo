@@ -57,15 +57,14 @@ export default function SalaryCalculator() {
     }
   }, []);
 
-  // Reset filters on route change
+  // ✅ Clear only when leaving this page (not on refresh)
   useEffect(() => {
-    setSelectedUser("");
-    setSelectedMonthYear(`${monthNames[new Date().getMonth()]} ${new Date().getFullYear()}`);
-    setShowCalendar(false);
-    setShowCalculator(false);
-
-    localStorage.removeItem("selectedUser");
-    localStorage.removeItem("selectedMonthYear");
+    return () => {
+      if (!location.pathname.includes("/salary-calculator")) {
+        localStorage.removeItem("selectedUser");
+        localStorage.removeItem("selectedMonthYear");
+      }
+    };
   }, [location.pathname]);
 
   // Memoized fetch function
@@ -200,6 +199,9 @@ export default function SalaryCalculator() {
             selectedUser={selectedUser as number}
             initialDate={initialDate}
             baseSalary={baseSalary}
+            onAttendanceChange={() =>
+              fetchAttendanceAndSalary(selectedUser as number, selectedMonthYear)
+            }
           />
           {showCalculator && (
             <div className="">
@@ -213,7 +215,7 @@ export default function SalaryCalculator() {
                 bonus={0}
                 advance={0}
                 fine={0}
-                />
+              />
             </div>
           )}
         </div>

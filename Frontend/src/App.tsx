@@ -79,7 +79,7 @@ export default function App() {
           <Route path="attendance" element={<UserRoute><UserAttendance/></UserRoute>}/>
           <Route path="calendar" element={<UserRoute><AttendanceCalendar/></UserRoute>}/>
           <Route path="salary" element={<UserRoute><SalaryCalculator/></UserRoute>}/>
-          <Route path="payslip" element={<UserPayslips/>}/>
+          <Route path="user-payslip" element={<UserPayslips/>}/>
 
           {/* Policy */}
           <Route path="terms-conditions" element={<TermsAndConditionsPage/>}/>

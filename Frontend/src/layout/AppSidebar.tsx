@@ -66,7 +66,7 @@ const navItems: NavItem[] = [
       { name: "Attendance Muster", path: "/attendance", pro: false },
       { name: "Attendance Calendar", path: "/calendar", pro: false },
       { name: "Salary Calculator", path: "/salary", pro: false },
-      { name: "Payslips", path: "/payslip", pro: false },
+      { name: "Payslips", path: "/user-payslip", pro: false },
     ],
   },
   {

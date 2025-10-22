@@ -8,6 +8,7 @@ interface CalendarProps {
   selectedUser: number | null;
   initialDate?: string; // optional initial date
   baseSalary: number | null;
+  onAttendanceChange?:()=>void;
 }
 
 interface Event {
@@ -16,7 +17,7 @@ interface Event {
   color: string;
 }
 
-export default function Calendar({ selectedUser, initialDate, baseSalary }: CalendarProps) {
+export default function Calendar({ selectedUser, initialDate, baseSalary, onAttendanceChange}: CalendarProps) {
   const [showModal, setShowModal] = useState(false);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [attendanceType, setAttendanceType] = useState<string>("pending");
@@ -126,9 +127,14 @@ export default function Calendar({ selectedUser, initialDate, baseSalary }: Cale
           : e
       )
     );
+     // ✅ Refresh events for updated date
+  await fetchAttendance();
+
+  // ✅ Trigger parent refresh (this was missing)
+  if (onAttendanceChange) onAttendanceChange();
 
     setShowModal(false);
-  }, [attendanceType, selectedDate, selectedUser]);
+  }, [attendanceType, selectedDate, selectedUser, onAttendanceChange, fetchAttendance]);
 
   if (!selectedUser || !initialDate || baseSalary === null) return null;
 

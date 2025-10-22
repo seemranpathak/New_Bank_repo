@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { supabase } from "../../supabase";
-import { useNavigate } from "react-router";
 
 interface CalculatorProps {
   userId: number;
@@ -42,7 +41,6 @@ function Calculator({
 
   const [calculatedTotalSalary, setCalculatedTotalSalary] = useState<number | null>(null);
   const [showBreakdow, setShowBreakdown] = useState(false);
-  const navigate = useNavigate()
 
   useEffect(() => {
     setConv(conveyance);
@@ -298,17 +296,18 @@ const handleSavePayslip = useCallback(async () => {
             >
             Generate Payslip
             </button>
-            <button
-              onClick={() => latestPayslipId && navigate(`/payslip/${latestPayslipId}`)}
-              disabled={!latestPayslipId} // disabled if no payslip generated yet
-              className={`p-2 border rounded px-6 text-white ${
-                latestPayslipId
-                  ? "bg-indigo-500 hover:bg-blue-600 border-blue-500"
-                  : "bg-gray-300 border-gray-400 cursor-not-allowed"
-              }`}
-            >
-              View Payslip
-            </button>
+<button
+  onClick={() => latestPayslipId && window.open(`/payslip/${latestPayslipId}`, "_blank")}
+  disabled={!latestPayslipId}
+  className={`p-2 border rounded px-6 text-white ${
+    latestPayslipId
+      ? "bg-indigo-500 hover:bg-blue-600 border-blue-500"
+      : "bg-gray-300 border-gray-400 cursor-not-allowed"
+  }`}
+>
+  View Payslip
+</button>
+
 
         </div>
     </div>
