@@ -296,19 +296,17 @@ const handleSavePayslip = useCallback(async () => {
             >
             Generate Payslip
             </button>
-<button
-  onClick={() => latestPayslipId && window.open(`/payslip/${latestPayslipId}`, "_blank")}
-  disabled={!latestPayslipId}
-  className={`p-2 border rounded px-6 text-white ${
-    latestPayslipId
-      ? "bg-indigo-500 hover:bg-blue-600 border-blue-500"
-      : "bg-gray-300 border-gray-400 cursor-not-allowed"
-  }`}
->
-  View Payslip
-</button>
-
-
+            <button
+              onClick={() => latestPayslipId && window.open(`/payslip/${latestPayslipId}`, "_blank")}
+              disabled={!latestPayslipId}
+              className={`p-2 border rounded px-6 text-white ${
+                latestPayslipId
+                  ? "bg-indigo-500 hover:bg-blue-600 border-blue-500"
+                  : "bg-gray-300 border-gray-400 cursor-not-allowed"
+              }`}
+            >
+              View Payslip
+            </button>
         </div>
     </div>
         }

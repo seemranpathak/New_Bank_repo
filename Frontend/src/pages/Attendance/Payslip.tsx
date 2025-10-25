@@ -5,8 +5,11 @@ import PLJLogo from "../../assets/lawjunction-logo.png";
 import { SlPrinter } from "react-icons/sl";
 import { motion } from "framer-motion";
 
-
 interface PayslipPageProps {
+  payslipData?: any; // optional for PDF download
+}
+
+interface PayslipData {
   employeeId: number;
   employeeName: string;
   doj: string;
@@ -27,9 +30,9 @@ interface PayslipPageProps {
   paidInCash: number;
 }
 
-const PayslipPage: React.FC = () => {
+const PayslipPage: React.FC<PayslipPageProps> = ({ payslipData }) => {
   const { payslip_id } = useParams<{ payslip_id: string }>();
-  const [data, setData] = useState<PayslipPageProps | null>(null);
+  const [data, setData] = useState<PayslipData | null>(null);
   const [loading, setLoading] = useState(true);
 
   const safe = (num: number | undefined) => num ?? 0;
@@ -57,7 +60,7 @@ const PayslipPage: React.FC = () => {
       .eq("payslip_id", payslip_id)
       .single();
 
-    if (error) {
+    if (error || !payslip) {
       console.error("Error fetching payslip:", error);
       setLoading(false);
       return;
@@ -90,8 +93,13 @@ const PayslipPage: React.FC = () => {
   };
 
   useEffect(() => {
-    fetchPayslip();
-  }, [payslip_id]);
+    if (payslipData) {
+      setData(payslipData); // ✅ Use prop for PDF
+      setLoading(false);
+    } else {
+      fetchPayslip(); // fetch from Supabase for normal view
+    }
+  }, [payslip_id, payslipData]);
 
   const handlePrint = () => {
     window.print();
@@ -103,11 +111,8 @@ const PayslipPage: React.FC = () => {
   const paidByCheque = safe(data.totalSalary) - safe(data.paidInCash);
 
   const numberToWords = (num: number) => {
-    const a = [
-      "", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine",
-      "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen",
-      "Sixteen", "Seventeen", "Eighteen", "Nineteen"
-    ];
+    const a = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten",
+      "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
     const b = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
 
     const numToWords = (n: number): string => {
@@ -124,155 +129,69 @@ const PayslipPage: React.FC = () => {
 
   return (
     <div className="bg-gray-50 min-h-screen relative">
-      {/* 📄 Payslip content */}
-      <div
-        id="payslip-content"
-        className="w-full mx-auto bg-white p-8 border border-gray-300 shadow-lg print:shadow-none print:border-none"
-      >
+      <div id="payslip-content" className="w-full mx-auto bg-white p-8 border border-gray-300 shadow-lg print:shadow-none print:border-none">
         {/* Header */}
         <div className="flex justify-between items-center border-b pb-4 mb-6">
           <img src={PLJLogo} alt="Company Logo" className="h-20" />
           <div className="text-center flex-1">
-            <h1 className="text-2xl font-bold">
-              Proficient Law Junction (India) Pvt Ltd
-            </h1>
+            <h1 className="text-2xl font-bold">Proficient Law Junction (India) Pvt Ltd</h1>
             <p className="text-sm text-gray-700 mt-1">
-              Office No 4, Bhatt Building, Old Nagar Das Road, Andheri East,
-              Mumbai, Maharashtra
-              <br />
-              Phone: 022-28347177
+              Office No 4, Bhatt Building, Old Nagar Das Road, Andheri East, Mumbai, Maharashtra
+              <br />Phone: 022-28347177
             </p>
           </div>
         </div>
 
-        <h2 className="text-xl font-semibold text-center mb-6">
-          Payslip for Month {data.monthYear}
-        </h2>
+        <h2 className="text-xl font-semibold text-center mb-6">Payslip for Month {data.monthYear}</h2>
 
         {/* Employee Info */}
         <div className="grid grid-cols-2 gap-4 mb-6 text-gray-700 text-sm">
-          <div className="flex justify-between border-b py-2">
-            <span>Employee ID:</span>
-            <span className="font-semibold">{data.employeeId}</span>
-          </div>
-          <div className="flex justify-between border-b py-2">
-            <span>Employee Name:</span>
-            <span className="font-semibold">{data.employeeName}</span>
-          </div>
-          <div className="flex justify-between border-b py-2">
-            <span>Date of Joining:</span>
-            <span className="font-semibold">{data.doj}</span>
-          </div>
-          <div className="flex justify-between border-b py-2">
-            <span>Designation:</span>
-            <span className="font-semibold">{data.usertype}</span>
-          </div>
-          <div className="flex justify-between border-b py-2">
-            <span>PAN Card No.:</span>
-            <span className="font-semibold">{data.pan}</span>
-          </div>
-          <div className="flex justify-between border-b py-2">
-            <span>Mode of Payment:</span>
-            <span className="font-semibold">{data.paymentMode}</span>
-          </div>
-          <div className="flex justify-between border-b py-2">
-            <span>Bank Name:</span>
-            <span className="font-semibold">{data.bankName}</span>
-          </div>
-          <div className="flex justify-between border-b py-2">
-            <span>Account No.:</span>
-            <span className="font-semibold">{data.accountNo}</span>
-          </div>
+          <div className="flex justify-between border-b py-2"><span>Employee ID:</span><span className="font-semibold">{data.employeeId}</span></div>
+          <div className="flex justify-between border-b py-2"><span>Employee Name:</span><span className="font-semibold">{data.employeeName}</span></div>
+          <div className="flex justify-between border-b py-2"><span>Date of Joining:</span><span className="font-semibold">{data.doj}</span></div>
+          <div className="flex justify-between border-b py-2"><span>Designation:</span><span className="font-semibold">{data.usertype}</span></div>
+          <div className="flex justify-between border-b py-2"><span>PAN Card No.:</span><span className="font-semibold">{data.pan}</span></div>
+          <div className="flex justify-between border-b py-2"><span>Mode of Payment:</span><span className="font-semibold">{data.paymentMode}</span></div>
+          <div className="flex justify-between border-b py-2"><span>Bank Name:</span><span className="font-semibold">{data.bankName}</span></div>
+          <div className="flex justify-between border-b py-2"><span>Account No.:</span><span className="font-semibold">{data.accountNo}</span></div>
         </div>
 
         {/* Salary Table */}
         <table className="w-full border border-gray-300 border-collapse text-sm text-gray-700 mb-6">
-          <thead>
-            <tr className="bg-gray-100">
-              <th className="border px-4 py-2 text-left">Particulars</th>
-              <th className="border px-4 py-2 text-right">Amount (₹)</th>
-            </tr>
-          </thead>
+          <thead><tr className="bg-gray-100"><th className="border px-4 py-2 text-left">Particulars</th><th className="border px-4 py-2 text-right">Amount (₹)</th></tr></thead>
           <tbody>
-            <tr>
-              <td className="border px-4 py-2">
-                Salary ({safe(data.daysAttended)} days)
-              </td>
-              <td className="border px-4 py-2 text-right">
-                {safe(data.calculatedSalary).toFixed(2)}
-              </td>
-            </tr>
-            <tr>
-              <td className="border px-4 py-2">Conveyance</td>
-              <td className="border px-4 py-2 text-right">
-                {safe(data.conveyance).toFixed(2)}
-              </td>
-            </tr>
-            <tr>
-              <td className="border px-4 py-2">Incentive / Bonus</td>
-              <td className="border px-4 py-2 text-right">
-                {safe(data.bonus).toFixed(2)}
-              </td>
-            </tr>
-            <tr>
-              <td className="border px-4 py-2">Advance</td>
-              <td className="border px-4 py-2 text-right">
-                {safe(data.advance).toFixed(2)}
-              </td>
-            </tr>
-            <tr>
-              <td className="border px-4 py-2">Fine</td>
-              <td className="border px-4 py-2 text-right">
-                {safe(data.fine).toFixed(2)}
-              </td>
-            </tr>
-            <tr className="font-bold">
-              <td className="border px-4 py-2 text-right">Total</td>
-              <td className="border px-4 py-2 text-right">
-                {safe(data.totalSalary).toFixed(2)}
-              </td>
-            </tr>
-            <tr>
-              <td className="border px-4 py-2 text-right">Paid By Cash</td>
-              <td className="border px-4 py-2 text-right">
-                {safe(data.paidInCash).toFixed(2)}
-              </td>
-            </tr>
-            <tr>
-              <td className="border px-4 py-2 text-right">
-                Paid By {data.paymentMode}
-              </td>
-              <td className="border px-4 py-2 text-right">
-                {paidByCheque.toFixed(2)}
-              </td>
-            </tr>
-            <tr>
-              <td className="border px-4 py-2" colSpan={2}>
-                In Words: <b>{numberToWords(safe(data.totalSalary))}</b>
-              </td>
-            </tr>
+            <tr><td className="border px-4 py-2">Salary ({safe(data.daysAttended)} days)</td><td className="border px-4 py-2 text-right">{safe(data.calculatedSalary).toFixed(2)}</td></tr>
+            <tr><td className="border px-4 py-2">Conveyance</td><td className="border px-4 py-2 text-right">{safe(data.conveyance).toFixed(2)}</td></tr>
+            <tr><td className="border px-4 py-2">Incentive / Bonus</td><td className="border px-4 py-2 text-right">{safe(data.bonus).toFixed(2)}</td></tr>
+            <tr><td className="border px-4 py-2">Advance</td><td className="border px-4 py-2 text-right">{safe(data.advance).toFixed(2)}</td></tr>
+            <tr><td className="border px-4 py-2">Fine</td><td className="border px-4 py-2 text-right">{safe(data.fine).toFixed(2)}</td></tr>
+            <tr className="font-bold"><td className="border px-4 py-2 text-right">Total</td><td className="border px-4 py-2 text-right">{safe(data.totalSalary).toFixed(2)}</td></tr>
+            <tr><td className="border px-4 py-2 text-right">Paid By Cash</td><td className="border px-4 py-2 text-right">{safe(data.paidInCash).toFixed(2)}</td></tr>
+            <tr><td className="border px-4 py-2 text-right">Paid By {data.paymentMode}</td><td className="border px-4 py-2 text-right">{paidByCheque.toFixed(2)}</td></tr>
+            <tr><td className="border px-4 py-2" colSpan={2}>In Words: <b>{numberToWords(safe(data.totalSalary))}</b></td></tr>
           </tbody>
         </table>
 
-        <p className="text-center text-gray-500 font-mono text-sm">
-          This is a computer generated payslip. No signature required.
-        </p>
+        <p className="text-center text-gray-500 font-mono text-sm">This is a computer generated payslip. No signature required.</p>
       </div>
 
       {/* 🖨️ Fixed Print Button */}
-    <motion.button
-      onClick={handlePrint}
-      initial={{ scale: 0 }}
-      animate={{ scale: 1 }}
-      whileHover={{ scale: 1.2 }}
-      whileTap={{ scale: 0.9 }}
-      transition={{ type: "spring", stiffness: 800, damping: 10 }}
-      className="fixed bottom-6 right-6 bg-green-500 hover:bg-green-600 text-white font-semibold p-4 text-2xl rounded-full shadow-lg print:hidden shadow-gray-200"
-    >
-      <span className="hover:animate-pulse">
-        <SlPrinter />
-      </span>
-    </motion.button>
+      {!payslipData && (
+        <motion.button
+          id="print-button"
+          onClick={handlePrint}
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          whileHover={{ scale: 1.2 }}
+          whileTap={{ scale: 0.9 }}
+          transition={{ type: "spring", stiffness: 800, damping: 10 }}
+          className="fixed bottom-6 right-6 bg-green-500 hover:bg-green-600 text-white font-semibold p-4 text-2xl rounded-full shadow-lg print:hidden shadow-gray-200"
+        >
+          <span className="hover:animate-pulse">
+            <SlPrinter />
+          </span>
+        </motion.button>
+      )}
     </div>
   );
 };
