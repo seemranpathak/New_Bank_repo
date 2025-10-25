@@ -8,6 +8,7 @@ import LeadsNav from "../../components/leads/LeadsNav";
 import Tasks from "../../components/leads/Tasks";
 import Communications from "../../components/leads/Communications";
 import LegalInfo from "../../components/leads/LegalInfo";
+import Reports from "../../components/leads/Reports";
 
 export default function ViewLeadDetails() {
   const { leadid } = useParams<{ leadid: string }>();
@@ -90,6 +91,7 @@ export default function ViewLeadDetails() {
             {!loading && lead && activeTab === "tasks" && <Tasks  />}
             {!loading && lead && activeTab === "legal" && <LegalInfo  />}
             {!loading && lead && activeTab === "communications" && <Communications  />}
+            {!loading && lead && activeTab === "report" && <Reports  />}
           </>
         )}
       </div>

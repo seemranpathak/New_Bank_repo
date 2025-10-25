@@ -40,12 +40,12 @@ export default function LeadsNav({ active, setActive }: LeadNavProps) {
              Legal Info
             </button>
             <button
-             onClick={()=>setActive('communications')}
+             onClick={()=>setActive('report')}
              className={`border w-[20%] hover:bg-indigo-600 hover:text-white hover:underline text-[17px] ${
-                active === 'communication' ? "bg-indigo-600 text-white underline": "bg-white text-black"
+                active === 'report' ? "bg-indigo-600 text-white underline": "bg-white text-black"
             }`}
             >
-             Communications
+             Reports
             </button> 
         </nav>
   )

@@ -193,9 +193,9 @@ const fetchCurrentUser = async () => {
         ) : filteredPayslips.length === 0 ? (
           <p className="text-gray-500">No payslips found.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full border text-center border-gray-200 rounded-lg">
-              <thead className="bg-indigo-600 text-white">
+          <div className="rounded-xl overflow-x-auto">
+            <table className="min-w-full border text-center border-gray-200">
+              <thead className="bg-indigo-600 text-white rounded-xl">
                 <tr>
                   <th className="px-4 py-2">Sr.No.</th>
                   {currentUserType === "Admin" && <th className="px-4 py-2">Employee</th>}
