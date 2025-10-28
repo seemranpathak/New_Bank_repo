@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react"
 import { supabase } from "../../supabase"
 import { FaDownload } from "react-icons/fa6";
-
-
 import { FaRegEye } from "react-icons/fa";
+import GenerateButton from "./GenerateButton"
 
 
 
@@ -36,6 +35,10 @@ export default function Reports() {
 
 return (
   <div className="w-full h-full ">
+    <div className="pb-2 mb-5 border-b flex justify-between">
+      <h6 className="text-3xl font-bold text-indigo-600">Generate Report</h6>
+      <GenerateButton/>
+    </div>
     <div className=" mx-auto rounded-lg overflow-hidden ">
       <table className="w-full border-collapse">
         <thead className="bg-indigo-600 text-white  w-full">

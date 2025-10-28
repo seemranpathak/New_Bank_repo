@@ -52,8 +52,6 @@ export default function Reports() {
   };
 
   return (
-    <div className="w-full h-full flex justify-center items-center">
-      <Toaster position="top-center" />
       <button
         onClick={handleGenerate}
         disabled={loading}
@@ -69,6 +67,5 @@ export default function Reports() {
           "Generate"
         )}
       </button>
-    </div>
   );
 }
