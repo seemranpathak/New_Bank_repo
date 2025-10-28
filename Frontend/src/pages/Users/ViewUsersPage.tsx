@@ -164,7 +164,7 @@ export default function ViewUsersPage() {
             <div className="overflow-x-auto min-h-[70vh] rounded-xl">
               <table className="min-w-full border w-full border-gray-200 rounded-lg">
                 <thead className="bg-indigo-600 text-white ">
-                  <tr>
+                  <tr className="">
                     <th className="text-center py-2">Sr No.</th>
                     <th className="text-center py-2">Name</th>
                     <th className="text-center py-2">User Type</th>
@@ -178,7 +178,7 @@ export default function ViewUsersPage() {
                   {filteredUsers.map((u, index) => (
                     <tr
                       key={u.userid}
-                      className="border-b hover:bg-gray-50 cursor-pointer"
+                      className="border-b hover:bg-gray-50 cursor-pointer even:bg-indigo-50"
                       onClick={() => setSelectedUser(u)}
                     >
                       <td className="text-center py-2">{index + 1}</td>

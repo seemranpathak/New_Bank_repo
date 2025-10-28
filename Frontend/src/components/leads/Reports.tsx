@@ -1,73 +1,75 @@
-import { useEffect, useState } from "react";
-import { toast, Toaster } from "react-hot-toast"; // npm install react-hot-toast
+import { useEffect, useState } from "react"
+import { supabase } from "../../supabase"
+import { FaDownload } from "react-icons/fa6";
 
-export default function Reports() {
-  const [disabled, setDisabled] = useState(false);
-  const [dots, setDots] = useState("");
 
-  useEffect(() => {
-    if (!disabled) return;
-    const interval = setInterval(() => {
-      setDots((prev) => (prev.length === 3 ? "" : prev + "."));
-    }, 500); // animation speed
-    return () => clearInterval(interval);
-  }, [disabled]);
+import { FaRegEye } from "react-icons/fa";
 
-  const handleGenerate = async () => {
-    setDisabled(true);
 
-    const url = "https://n8n.srv801906.hstgr.cloud/webhook/36a97f43-379b-4ef2-a59d-a35282c6fa2e";
-    const username = "plj-n8n-agent";
-    const password = "k5euYrS42s$cRqS";
 
-    const payload = {
-      leadid: 12,
-      customer: "Jignesh Sanglani",
-      bank: "Bank of India",
-    };
-
-    let success = false;
-    try {
-      const response = await fetch(url, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Basic " + btoa(`${username}:${password}`),
-        },
-        body: JSON.stringify(payload),
-      });
-      success = response.ok;
-    } catch {
-      success = false;
-    }
-
-    setTimeout(() => {
-      if (success) toast.success("Report generated successfully ✅");
-      else toast.error("❌ Error generating report");
-      setDisabled(false);
-      setDots("");
-    }, 5 * 60 * 1000);
-  };
-
-  return (
-    <div className="w-full h-full flex justify-center items-center">
-      <Toaster position="top-center" />
-      <button
-        onClick={handleGenerate}
-        disabled={disabled}
-        className={`text-white px-4 py-2 rounded text-lg transition-all flex items-center justify-center gap-1 ${
-          disabled ? "bg-gray-400 cursor-not-allowed" : "bg-green-500 hover:bg-green-600"
-        }`}
-      >
-        {disabled ? (
-          <>
-            <span>Generating</span>
-            <span className="inline-block w-4 text-center">{dots}</span>
-          </>
-        ) : (
-          "Generate"
-        )}
-      </button>
-    </div>
-  );
+interface Reports{
+  report_id : number,
+  lead_id : number,
+  createdby_id : number,
+  report_status: string,
+  report_type: string,
+  start_dt: string,
+  end_dt: string,
 }
+export default function Reports() {
+  const [reports, setReports] = useState<Reports[]>([])
+
+  useEffect(()=>{
+    fetchReports();
+  },[])
+
+  const fetchReports = async ()=>{
+    const { data, error } = await supabase
+    .from("Reports")
+    .select(
+      "report_id, lead_id, createdby_id, report_status, report_type, start_dt, end_dt"
+    );
+    if (data && !error) {
+      setReports(data);
+    }
+  }
+
+return (
+  <div className="w-full h-full ">
+    <div className=" mx-auto rounded-lg overflow-hidden ">
+      <table className="w-full border-collapse">
+        <thead className="bg-indigo-600 text-white  w-full">
+          <tr className="w-full ">
+            <th className="p-2 ">Lead Id</th>
+            <th className="p-2 ">Created By</th>
+            <th className="p-2 ">Type</th>
+            <th className="p-2 ">Status</th>
+            <th className="p-2 ">Start</th>
+            <th className="p-2 ">End</th>
+            <th className="p-2 ">Actions</th>
+          </tr>
+        </thead>
+        <tbody className="border ">
+          {reports.map((report) => (
+            <tr key={report.report_id} className="text-center even:bg-indigo-50">
+              <td className="p-2">{report.lead_id}</td>
+              <td className="p-2">{report.createdby_id}</td>
+              <td className="p-2">{report.report_type}</td>
+              <td className="p-2">{report.report_status}</td>
+              <td className="p-2">{report.start_dt}</td>
+              <td className="p-2">{report.end_dt}</td>
+              <td className="p-2 flex space-x-2 items-center justify-center">
+                <button className="text-blue-600 hover:underline text-xl"><FaRegEye /></button>
+                <p>/</p>
+                <button className="text-green-600 hover:underline text-lg"><FaDownload /></button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+);
+
+}
+
