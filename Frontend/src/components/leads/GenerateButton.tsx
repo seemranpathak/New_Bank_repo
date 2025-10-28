@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { toast, Toaster } from "react-hot-toast";
+import { toast } from "react-hot-toast";
 import { supabase } from "../../supabase";
 
 export default function Reports() {
