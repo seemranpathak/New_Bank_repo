@@ -22,6 +22,8 @@ interface Report {
 export default function Reports() {
   const [reports, setReports] = useState<Report[]>([]);
   const [currentUserId, setCurrentUserId] = useState<number | null>(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [selectedReportId, setSelectedReportId] = useState<number | null>(null);
   const { lead } = useLeadContext();
 
   useEffect(() => {
@@ -160,11 +162,13 @@ useEffect(() => {
 
 
 
-const handleDelete = async (reportId: number) => {
-  const confirmDelete = confirm("Are you sure you want to delete this report?");
-  if (!confirmDelete) return;
+const handleDelete = async () => {
+  if (!selectedReportId) return;
 
-  const { error } = await supabase.from("Reports").delete().eq("report_id", reportId);
+  const { error } = await supabase
+    .from("Reports")
+    .delete()
+    .eq("report_id", selectedReportId);
 
   if (error) {
     toast.error("Failed to delete report");
@@ -172,9 +176,11 @@ const handleDelete = async (reportId: number) => {
     return;
   }
 
-  setReports((prev) => prev.filter((r) => r.report_id !== reportId));
+  setReports((prev) => prev.filter((r) => r.report_id !== selectedReportId));
+  setShowDeleteModal(false);
   toast.success("Report deleted successfully");
 };
+
 
 
 
@@ -247,7 +253,10 @@ const handleDelete = async (reportId: number) => {
                       <>
                         <p>/</p>
                         <button
-                          onClick={() => handleDelete(report.report_id)}
+                          onClick={() => {
+                            setSelectedReportId(report.report_id);
+                            setShowDeleteModal(true);
+                          }}
                           className="text-red-500 hover:underline text-lg"
                           title="Delete Report"
                         >
@@ -259,6 +268,32 @@ const handleDelete = async (reportId: number) => {
                 </tr>
               ))}
             </tbody>
+            {showDeleteModal && (
+              <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-9999999">
+                <div className="bg-white rounded-2xl p-6 shadow-lg w-[90%] max-w-sm text-center">
+                  <h2 className="text-xl font-semibold text-gray-800 mb-4">
+                    Confirm Deletion
+                  </h2>
+                  <p className="text-gray-600 mb-6">
+                    Are you sure you want to delete this report? This action cannot be undone.
+                  </p>
+                  <div className="flex justify-center space-x-4">
+                    <button
+                      onClick={handleDelete}
+                      className="bg-red-600 text-white px-5 py-2 rounded-lg hover:bg-red-700"
+                    >
+                      Delete
+                    </button>
+                    <button
+                      onClick={() => setShowDeleteModal(false)}
+                      className="bg-gray-200 text-gray-700 px-5 py-2 rounded-lg hover:bg-gray-300"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
           </table>
         </div>
       )}
