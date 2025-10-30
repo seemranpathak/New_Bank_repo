@@ -139,7 +139,7 @@ const filteredNavItems = useMemo(() => {
     case "hod":
       return baseItems.filter(
         (item) =>
-          item.name !== "Billing"
+          item.name !== "Reports"
       )
     case "relationship-manager":
       return baseItems.filter(
