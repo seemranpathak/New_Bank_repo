@@ -1,7 +1,7 @@
 // File: src/components/leads/Reports.tsx
 import { useEffect, useState } from "react";
 import { supabase } from "../../supabase";
-import { FaDownload } from "react-icons/fa6";
+import { FaDownload, FaTrashCan } from "react-icons/fa6";
 import { FaRegEye } from "react-icons/fa";
 import { toast } from "react-hot-toast";
 import GenerateButton from "./GenerateButton";
@@ -21,12 +21,30 @@ interface Report {
 
 export default function Reports() {
   const [reports, setReports] = useState<Report[]>([]);
+  const [currentUserId, setCurrentUserId] = useState<number | null>(null);
   const { lead } = useLeadContext();
 
   useEffect(() => {
     if (!lead?.leadid) return;
     fetchReports(lead.leadid);
   }, [lead]);
+
+useEffect(() => {
+  const fetchUserId = async () => {
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError || !authData?.user) return;
+
+    const { data: userData, error: userError } = await supabase
+      .from("Users")
+      .select("userid")
+      .eq("auth_id", authData.user.id)
+      .maybeSingle();
+
+    if (!userError && userData) setCurrentUserId(userData.userid);
+  };
+
+  fetchUserId();
+}, []);
 
   const fetchReports = async (leadId: number) => {
     const { data: reportsData, error: reportsError } = await supabase
@@ -140,11 +158,31 @@ export default function Reports() {
     URL.revokeObjectURL(link.href);
   };
 
+
+
+const handleDelete = async (reportId: number) => {
+  const confirmDelete = confirm("Are you sure you want to delete this report?");
+  if (!confirmDelete) return;
+
+  const { error } = await supabase.from("Reports").delete().eq("report_id", reportId);
+
+  if (error) {
+    toast.error("Failed to delete report");
+    console.error(error);
+    return;
+  }
+
+  setReports((prev) => prev.filter((r) => r.report_id !== reportId));
+  toast.success("Report deleted successfully");
+};
+
+
+
   return (
     <div className="w-full h-full border p-5 rounded-3xl shadow">
       <div className="pb-2 mb-5 border-b flex justify-between items-center">
         <h6 className="text-3xl font-bold text-indigo-600">
-          Reports for Lead #{lead?.leadid || "N/A"}
+          Reports
         </h6>
         <GenerateButton />
       </div>
@@ -155,7 +193,7 @@ export default function Reports() {
         </p>
       ) : (
         <div className="mx-auto rounded-lg overflow-hidden">
-          <table className="w-full border-collapse">
+          <table className="w-full border-collapse text-[15px]">
             <thead className="bg-indigo-600 text-white">
               <tr>
                 <th className="p-2">Sr No.</th>
@@ -188,7 +226,7 @@ export default function Reports() {
                           ? handleView(report.lead_id, report.file_name)
                           : toast.error("File not found")
                       }
-                      className="text-blue-600 hover:underline text-xl"
+                      className="text-blue-500 hover:bg-blue-500 hover:text-white p-1 rounded-full text-lg"
                       title="View Report"
                     >
                       <FaRegEye />
@@ -200,11 +238,23 @@ export default function Reports() {
                           ? handleDownload(report.lead_id, report.file_name)
                           : toast.error("File not found")
                       }
-                      className="text-green-600 hover:underline text-lg"
+                      className="text-green-600 hover:bg-green-600 hover:text-white p-1 rounded-full text-lg"
                       title="Download Report"
                     >
                       <FaDownload />
                     </button>
+                    {report.createdby_id === currentUserId && (
+                      <>
+                        <p>/</p>
+                        <button
+                          onClick={() => handleDelete(report.report_id)}
+                          className="text-red-500 hover:underline text-lg"
+                          title="Delete Report"
+                        >
+                          <FaTrashCan />
+                        </button>
+                      </>
+                    )}
                   </td>
                 </tr>
               ))}

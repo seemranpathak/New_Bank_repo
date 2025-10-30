@@ -103,10 +103,11 @@ export default function ViewLeads() {
         ) : filteredLeads.length === 0 ? (
           <p className="text-gray-500">No leads found.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full border text-center border-gray-200 rounded-lg overflow-hidden">
+          <div className="overflow-x-auto rounded-xl">
+            <table className="w-full border border-gray-300 border-seperate text-center rounded-xl ">
               <thead className="bg-indigo-600 text-white">
                 <tr>
+                  <th className="px-4 py-2">Sr No.</th>
                   <th className="px-4 py-2">Created At</th>
                   <th className="px-4 py-2 text-center">Lead ID</th>
                   <th className="px-4 py-2">Title</th>
@@ -114,12 +115,13 @@ export default function ViewLeads() {
                   <th className="px-4 py-2">Actions</th>
                 </tr>
               </thead>
-              <tbody>
-                {filteredLeads.map((lead) => (
+              <tbody >
+                {filteredLeads.map((lead ,index) => (
                   <tr
                     key={lead.leadid}
                     className="border-b hover:bg-gray-50 cursor-pointer"
                   >
+                    <td className="px-4 py-2">{++index}</td>
                     <td className="px-4 py-2">{new Date(lead.createdt).toLocaleDateString()}</td>
                     <td className="px-4 py-2">{lead.leadid}</td>
                     <td className="px-4 py-2">{lead.custname}</td>

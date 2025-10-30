@@ -143,7 +143,7 @@ export default function AddNewLead() {
               </select>
             </div>
 
-            {/* Lead Status Dropdown */}
+            {/* Lead Status Dropdown
             <div>
               <label htmlFor="leadStatus"  className="block text-sm font-medium text-gray-600 mb-1">
                 Lead Status
@@ -163,7 +163,7 @@ export default function AddNewLead() {
                 <option value="On Hold">On Hold</option>
                 <option value="Cancelled">Cancelled</option>
               </select>
-            </div>
+            </div> */}
           </div>
         </div>
 
