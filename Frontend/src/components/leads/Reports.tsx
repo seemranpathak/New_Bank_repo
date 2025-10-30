@@ -164,24 +164,37 @@ useEffect(() => {
 
 const handleDelete = async () => {
   if (!selectedReportId) return;
+  const { data: {session} } = await supabase.auth.getSession();
 
-  const { error } = await supabase
-    .from("Reports")
-    .delete()
-    .eq("report_id", selectedReportId);
+  try {
+    const response = await fetch(
+      `https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/Report-deletion?reportid=${selectedReportId}`,
+      {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session?.access_token}`,
+        },
+      }
+    );
 
-  if (error) {
-    toast.error("Failed to delete report");
-    console.error(error);
-    return;
+    const result = await response.json();
+
+    if (!response.ok) {
+      toast.error(result.error || "Failed to delete report");
+      console.error(result);
+      return;
+    }
+
+    // ✅ Update UI
+    setReports((prev) => prev.filter((r) => r.report_id !== selectedReportId));
+    setShowDeleteModal(false);
+    toast.success("Report deleted successfully");
+  } catch (err) {
+    toast.error("Unexpected error occurred");
+    console.error("Delete error:", err);
   }
-
-  setReports((prev) => prev.filter((r) => r.report_id !== selectedReportId));
-  setShowDeleteModal(false);
-  toast.success("Report deleted successfully");
 };
-
-
 
 
   return (
