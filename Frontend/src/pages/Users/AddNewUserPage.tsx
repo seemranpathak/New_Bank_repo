@@ -179,6 +179,8 @@ const AddNewUserPage = () => {
                   <option value="Relationship-Manager">Relationship-Manager</option>
                   <option value="Lawyer">Lawyer</option>
                   <option value="Customer">Customer</option>
+                  <option value="HOD">HOD</option>
+                  <option value="Field-Officer">Field-Officer</option>
                 </select>
               </div>
             </div>

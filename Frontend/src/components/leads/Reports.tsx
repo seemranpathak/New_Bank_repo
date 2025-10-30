@@ -1,12 +1,13 @@
-// File: Reports.tsx
+// File: src/components/leads/Reports.tsx
 import { useEffect, useState } from "react";
 import { supabase } from "../../supabase";
 import { FaDownload } from "react-icons/fa6";
 import { FaRegEye } from "react-icons/fa";
 import { toast } from "react-hot-toast";
 import GenerateButton from "./GenerateButton";
+import { useLeadContext } from "../../context/LeadContext";
 
-interface Reports {
+interface Report {
   report_id: number;
   lead_id: number;
   createdby_id: number;
@@ -19,19 +20,23 @@ interface Reports {
 }
 
 export default function Reports() {
-  const [reports, setReports] = useState<Reports[]>([]);
+  const [reports, setReports] = useState<Report[]>([]);
+  const { lead } = useLeadContext();
 
   useEffect(() => {
-    fetchReports();
-  }, []);
+    if (!lead?.leadid) return;
+    fetchReports(lead.leadid);
+  }, [lead]);
 
-  const fetchReports = async () => {
+  const fetchReports = async (leadId: number) => {
     const { data: reportsData, error: reportsError } = await supabase
       .from("Reports")
       .select(
         "report_id, lead_id, createdby_id, report_status, report_type, start_dt, end_dt, file_name"
       )
-      .eq("report_status", "Completed");
+      .eq("lead_id", leadId) // ✅ Only reports for this lead
+      .eq("report_status", "Completed")
+      .order("report_id", { ascending: false });
 
     if (reportsError) return console.error(reportsError);
 
@@ -66,7 +71,6 @@ export default function Reports() {
     setReports(merged);
   };
 
-  // 🧭 Fetch lead info to reconstruct the correct folder path
   const getLeadYearMonth = async (leadId: number) => {
     const { data, error } = await supabase
       .from("Leads")
@@ -82,18 +86,8 @@ export default function Reports() {
 
     const createdDate = new Date(data.createdt);
     const monthNames = [
-      "jan",
-      "feb",
-      "mar",
-      "apr",
-      "may",
-      "jun",
-      "jul",
-      "aug",
-      "sep",
-      "oct",
-      "nov",
-      "dec",
+      "jan", "feb", "mar", "apr", "may", "jun",
+      "jul", "aug", "sep", "oct", "nov", "dec",
     ];
 
     return {
@@ -108,7 +102,6 @@ export default function Reports() {
     return `${leadInfo.year}/${leadInfo.month}/${leadId}/reports/${fileName}`;
   };
 
-  // 🔗 Get signed URL
   const getSignedUrl = async (filePath: string) => {
     const { data, error } = await supabase.storage
       .from("documents")
@@ -122,7 +115,6 @@ export default function Reports() {
     return data?.signedUrl;
   };
 
-  // 👁️ View file in new tab
   const handleView = async (leadId: number, fileName: string) => {
     const filePath = await getFilePath(leadId, fileName);
     if (!filePath) return;
@@ -132,7 +124,6 @@ export default function Reports() {
     else toast.error("File not found in storage");
   };
 
-  // 💾 Download file
   const handleDownload = async (leadId: number, fileName: string) => {
     const filePath = await getFilePath(leadId, fileName);
     if (!filePath) return;
@@ -151,68 +142,76 @@ export default function Reports() {
 
   return (
     <div className="w-full h-full border p-5 rounded-3xl shadow">
-      <div className="pb-2 mb-5 border-b flex justify-between">
-        <h6 className="text-3xl font-bold text-indigo-600">Generate Report</h6>
+      <div className="pb-2 mb-5 border-b flex justify-between items-center">
+        <h6 className="text-3xl font-bold text-indigo-600">
+          Reports for Lead #{lead?.leadid || "N/A"}
+        </h6>
         <GenerateButton />
       </div>
 
-      <div className="mx-auto rounded-lg overflow-hidden">
-        <table className="w-full border-collapse">
-          <thead className="bg-indigo-600 text-white">
-            <tr>
-              <th className="p-2">Sr No.</th>
-              <th className="p-2">Created By</th>
-              <th className="p-2">Type</th>
-              <th className="p-2">Status</th>
-              <th className="p-2">Start</th>
-              <th className="p-2">End</th>
-              <th className="p-2">File Name</th>
-              <th className="p-2">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="border">
-            {reports.map((report, index) => (
-              <tr
-                key={report.report_id}
-                className="text-center even:bg-indigo-50"
-              >
-                <td className="p-2">{++index}</td>
-                <td className="p-2">{report.createdby_name}</td>
-                <td className="p-2">{report.report_type}</td>
-                <td className="p-2">{report.report_status}</td>
-                <td className="p-2">{report.start_dt}</td>
-                <td className="p-2">{report.end_dt}</td>
-                <td className="p-2">{report.file_name}</td>
-                <td className="p-2 flex space-x-2 items-center justify-center">
-                  <button
-                    onClick={() =>
-                      report.file_name
-                        ? handleView(report.lead_id, report.file_name)
-                        : toast.error("File not found")
-                    }
-                    className="text-blue-600 hover:underline text-xl"
-                    title="View Report"
-                  >
-                    <FaRegEye />
-                  </button>
-                  <p>/</p>
-                  <button
-                    onClick={() =>
-                      report.file_name
-                        ? handleDownload(report.lead_id, report.file_name)
-                        : toast.error("File not found")
-                    }
-                    className="text-green-600 hover:underline text-lg"
-                    title="Download Report"
-                  >
-                    <FaDownload />
-                  </button>
-                </td>
+      {reports.length === 0 ? (
+        <p className="text-center text-gray-600 mt-5">
+          No reports found for this lead.
+        </p>
+      ) : (
+        <div className="mx-auto rounded-lg overflow-hidden">
+          <table className="w-full border-collapse">
+            <thead className="bg-indigo-600 text-white">
+              <tr>
+                <th className="p-2">Sr No.</th>
+                <th className="p-2">Created By</th>
+                <th className="p-2">Type</th>
+                <th className="p-2">Status</th>
+                <th className="p-2">Start</th>
+                <th className="p-2">End</th>
+                <th className="p-2">File Name</th>
+                <th className="p-2">Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody className="border">
+              {reports.map((report, index) => (
+                <tr
+                  key={report.report_id}
+                  className="text-center even:bg-indigo-50"
+                >
+                  <td className="p-2">{index + 1}</td>
+                  <td className="p-2">{report.createdby_name}</td>
+                  <td className="p-2">{report.report_type}</td>
+                  <td className="p-2">{report.report_status}</td>
+                  <td className="p-2">{report.start_dt}</td>
+                  <td className="p-2">{report.end_dt}</td>
+                  <td className="p-2">{report.file_name}</td>
+                  <td className="p-2 flex space-x-2 items-center justify-center">
+                    <button
+                      onClick={() =>
+                        report.file_name
+                          ? handleView(report.lead_id, report.file_name)
+                          : toast.error("File not found")
+                      }
+                      className="text-blue-600 hover:underline text-xl"
+                      title="View Report"
+                    >
+                      <FaRegEye />
+                    </button>
+                    <p>/</p>
+                    <button
+                      onClick={() =>
+                        report.file_name
+                          ? handleDownload(report.lead_id, report.file_name)
+                          : toast.error("File not found")
+                      }
+                      className="text-green-600 hover:underline text-lg"
+                      title="Download Report"
+                    >
+                      <FaDownload />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }

@@ -136,9 +136,23 @@ const filteredNavItems = useMemo(() => {
   switch (userType.toLowerCase()) {
     case "admin":
       return baseItems; // full access
+    case "hod":
+      return baseItems.filter(
+        (item) =>
+          item.name !== "Billing"
+      )
     case "relationship-manager":
       return baseItems.filter(
         (item) =>
+          item.name !== "Billing" &&
+          item.name !== "Attendance" &&
+          item.name !== "Reports"
+      );
+    case "field-officer":
+      return baseItems.filter(
+        (item) =>
+          item.name !== "Users" &&
+          item.name !== "Leads" &&
           item.name !== "Billing" &&
           item.name !== "Attendance" &&
           item.name !== "Reports"
@@ -151,7 +165,7 @@ const filteredNavItems = useMemo(() => {
           item.name !== "Attendance" &&
           item.name !== "Reports"
       );
-  }
+}
 }, [userType]);
 
 
