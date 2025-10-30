@@ -55,7 +55,7 @@ export default function Reports() {
       <button
         onClick={handleGenerate}
         disabled={loading}
-        className={`text-white px-4 py-2 rounded text-lg flex items-center justify-center gap-1 rounded-xl ${
+        className={`text-white px-4 py-2  text-lg flex items-center justify-center gap-1 rounded-xl ${
           loading ? "bg-gray-400 cursor-not-allowed" : "bg-green-500 hover:bg-green-600"
         }`}
       >
