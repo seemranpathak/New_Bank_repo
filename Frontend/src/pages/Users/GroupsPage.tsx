@@ -201,31 +201,37 @@ export default function GroupsPage() {
 
       {/* Add Group Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 bg-black/50 flex justify-center items-center z-50 animate-fadeIn">
-          <div className="bg-white p-6 rounded-2xl shadow-lg w-[350px]">
-            <h2 className="text-2xl font-semibold text-indigo-600 mb-4 text-center">
-              Add New Group
-            </h2>
-            <input
-              type="text"
-              placeholder="Enter group name"
-              value={newGroupName}
-              onChange={(e) => setNewGroupName(e.target.value)}
-              className="border w-full p-2 rounded-lg mb-4 focus:ring-2 focus:ring-indigo-500"
-            />
-            <div className="flex justify-between">
-              <button
-                onClick={() => setShowAddModal(false)}
-                className="bg-gray-400 text-white px-4 py-2 rounded-lg"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleAddGroup}
-                className="bg-green-600 text-white px-4 py-2 rounded-lg"
-              >
-                Add
-              </button>
+        <div className="fixed inset-0 bg-gray-50/50 flex justify-center items-center z-50 animate-fadeIn ">
+          <div className="bg-white rounded-2xl shadow-lg w-[350px] border">
+            <div className="bg-indigo-600 rounded-t-2xl p-2">
+              <h2 className="text-2xl font-semibold text-white text-center">
+                Add Group
+              </h2>
+            </div>
+            <div className="px-6 pt-6 pb-2">
+              <input
+                type="text"
+                placeholder="Enter group name"
+                value={newGroupName}
+                onChange={(e) => setNewGroupName(e.target.value)}
+                className="border w-full p-2 rounded-lg mb-4 focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+            <div className="px-6 pb-4">
+              <div className="flex justify-center space-x-3">
+                <button
+                  onClick={() => setShowAddModal(false)}
+                  className="bg-gray-400 text-white px-4 py-2 rounded-lg"
+                  >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleAddGroup}
+                  className="bg-green-600 text-white px-7 py-2 rounded-lg"
+                  >
+                  Add
+                </button>
+              </div>
             </div>
           </div>
         </div>

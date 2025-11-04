@@ -364,17 +364,23 @@ export default function GroupDetailPage() {
       {/* === Modal === */}
       {showModal && (
         <div className="fixed bg-gray-50/60  inset-0 flex justify-center items-center ">
-          <div className="bg-white w-[30%] max-w-2xl rounded-2xl shadow-lg p-6 border ">
+          <div className="bg-white w-[30%] max-w-2xl rounded-2xl shadow-lg  border ">
+            <div className="bg-indigo-600 p-2 mb-6 rounded-t-2xl">
+              <h3 className="text-xl text-center font-bold text-white">
+                Add Member
+              </h3>
+            </div>
+            <div className="px-4">
+              <input
+                type="text"
+                placeholder="Search by name..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="border border-gray-300 rounded-lg w-full px-3 py-1 mb-4 "
+              />
+            </div>
 
-            <input
-              type="text"
-              placeholder="Search by name..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="border border-gray-300 rounded-lg w-full px-3 py-1 mb-4"
-            />
-
-            <div className="max-h-80 overflow-y-auto border rounded-lg">
+            <div className="max-h-80 overflow-y-auto border rounded-lg mx-4">
               {filteredRMs.length > 0 ? (
                 filteredRMs.map((rm) => (
                   <label
@@ -402,7 +408,7 @@ export default function GroupDetailPage() {
               )}
             </div>
 
-            <div className="flex justify-center space-x-3 mt-3">
+            <div className="flex justify-center space-x-3 mt-3 mb-4 mx-4">
               <button
                 onClick={() => setShowModal(false)}
                 className=" w-[50%] px-4 py-2 rounded-lg bg-gray-300 hover:bg-gray-400"
