@@ -1,6 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../../supabase";
+import { FaRegEye } from "react-icons/fa";
+import { FaTrashCan } from "react-icons/fa6";
+
 
 interface Groups {
   group_id: number;
@@ -163,35 +166,22 @@ export default function GroupsPage() {
                   })}
                 </td>
                 <td className="">
-                  <button
-                    onClick={() => handleToggle(group.group_id)}
-                    className="bg-indigo-600 text-white px-4 py-1 rounded font-semibold my-2"
-                  >
-                    Actions
-                  </button>
-
-                  {showDropdown === group.group_id && (
-                    <div
-                      ref={dropdownRef}
-                      className="absolute bg-gray-50 w-[120px] border rounded-lg border-gray-400 animate-fadeIn shadow-md "
+                  <div className="space-x-1">
+                    <button
+                     onClick={()=>navigate(`/group-details/${group.group_id}`)}
+                     className="text-blue-500 text-lg p-2 hover:bg-blue-500 hover:text-white rounded-full"
                     >
-                      <button
-                        onClick={() =>
-                          navigate(`/group-details/${group.group_id}`)
-                        }
-                        className="text-blue-500 hover:bg-blue-500 hover:text-white w-full rounded-t-lg p-2"
-                      >
-                        View
-                      </button>
-                      <div className="border-b mx-auto w-[60%]" />
-                      <button
-                        onClick={() => handleDelete(group.group_id)}
-                        className="text-red-500 hover:bg-red-500 hover:text-white w-full rounded-b-lg p-2"
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  )}
+                      <FaRegEye />
+                    </button>
+                    <span>/</span>
+                    <button
+                     onClick={()=>handleDelete(group.group_id)}
+                     className="text-red-500 text-lg p-2 hover:bg-red-500 hover:text-white rounded-full"
+                    >
+                      <FaTrashCan />
+                    </button>
+                  </div>
+
                 </td>
               </tr>
             ))}
