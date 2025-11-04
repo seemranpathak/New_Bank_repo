@@ -165,7 +165,7 @@ export default function GroupsPage() {
                 <td className="">
                   <button
                     onClick={() => handleToggle(group.group_id)}
-                    className="bg-indigo-600 text-white px-4 py-1 rounded font-semibold"
+                    className="bg-indigo-600 text-white px-4 py-1 rounded font-semibold my-2"
                   >
                     Actions
                   </button>
@@ -173,7 +173,7 @@ export default function GroupsPage() {
                   {showDropdown === group.group_id && (
                     <div
                       ref={dropdownRef}
-                      className="absolute bg-gray-50 w-[120px] border mt-2 rounded-lg border-gray-400 animate-fadeIn shadow-md "
+                      className="absolute bg-gray-50 w-[120px] border rounded-lg border-gray-400 animate-fadeIn shadow-md "
                     >
                       <button
                         onClick={() =>

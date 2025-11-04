@@ -315,13 +315,17 @@ export default function GroupDetailPage() {
         </div>
       </div>
 
+      <div className="mb-4 pb-2 border-b width-full">
+        <h6 className="text-2xl text-indigo-600 font-semibold">
+          Group Members
+        </h6>
+      </div>
+
       <div className="border rounded-2xl shadow-sm overflow-hidden">
-        <h4 className="text-xl bg-indigo-600 text-white font-semibold p-3">
-          Members
-        </h4>
+
         {members.length > 0 ? (
           <table className="w-full text-center">
-            <thead className="bg-indigo-50 border-b">
+            <thead className="text-lg bg-indigo-600 text-white font-semibold p-3">
               <tr>
                 <th className="p-2">Sr No.</th>
                 <th className="p-2">Name</th>
@@ -331,26 +335,14 @@ export default function GroupDetailPage() {
             </thead>
             <tbody>
               {members.map((m, i) => (
-                <tr key={m.userid} className="even:bg-gray-50">
+                <tr key={m.userid} className="even:bg-indigo-50">
                   <td className="p-2">{i + 1}</td>
                   <td className="p-2">{m.name}</td>
                   <td className="p-2">{m.usertype}</td>
                   <td className="p-2">
-                    <div className="space-x-1 flex justify-center items-center text-lg">
-                      <div className="relative group inline-block">
-                        <button className="text-blue-500 p-2 rounded-full hover:bg-blue-500 hover:text-white"><FaRegEye /></button>
-                        <span className="absolute bottom-full mb-1 hidden group-hover:block bg-gray-800 text-white text-xs rounded py-1 px-2 whitespace-nowrap">
-                          View
-                        </span>
-                      </div>
-                      <span> / </span>
-                      <div className="relative group inline-block">
-                        <button className="text-red-500 p-2 rounded-full hover:bg-red-500 hover:text-white"><GiWingfoot /></button>
-                        <span className="absolute bottom-full mb-1 hidden group-hover:block bg-gray-800 text-white text-xs rounded py-1 px-2 whitespace-nowrap">
-                          Kick
-                        </span>
-                      </div>
-                    </div>
+                    <button className="bg-red-500 px-3 py-1 rounded-lg text-white hover:bg-red-600">
+                      Remove
+                    </button>
                   </td>
                 </tr>
               ))}
