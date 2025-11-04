@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { FaRegEdit } from "react-icons/fa";
-import { FaRegEye } from "react-icons/fa";
-import { GiWingfoot } from "react-icons/gi";
 import { supabase } from "../../supabase";
 
 interface GroupDetail {
