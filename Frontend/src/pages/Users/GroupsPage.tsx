@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../../supabase";
 import { FaRegEye } from "react-icons/fa";
@@ -18,7 +18,7 @@ export default function GroupsPage() {
   const [newGroupName, setNewGroupName] = useState("");
   const [showAddModal, setShowAddModal] = useState(false);
   const navigate = useNavigate();
-  const dropdownRef = useRef<HTMLDivElement>(null);
+
 
   const EDGE_URL =
     "https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/Groups-handler";
