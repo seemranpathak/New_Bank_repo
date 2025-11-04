@@ -1,87 +1,112 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../../supabase";
 
-interface User {
-  userid: number;
-  name: string;
-}
-
 interface AttendanceRecord {
   user_id: number;
+  name: string;
   signin_dt: string;
   atdn_type: string;
 }
 
 export default function AttendanceCalendar() {
   const year = new Date().getFullYear();
-  const currentMonth = new Date().getMonth() + 1; // 1-based
+  const currentMonth = new Date().getMonth() + 1;
   const [selectedMonth, setSelectedMonth] = useState<number>(currentMonth);
-  const [users, setUsers] = useState<User[]>([]);
   const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecord[]>([]);
+  const [loading, setLoading] = useState(false);
 
   const daysInMonth = new Date(year, selectedMonth, 0).getDate();
   const daysArray = Array.from({ length: daysInMonth }, (_, i) => i + 1);
 
-  const fetchAttendanceAndUsers = async (month: number) => {
-    const daysInMonth = new Date(year, month, 0).getDate();
-    const startDate = `${year}-${month.toString().padStart(2, "0")}-01`;
-    const endDate = `${year}-${month.toString().padStart(2, "0")}-${daysInMonth} 23:59:59`;
+  const fetchAttendance = async (month: number) => {
+    setLoading(true);
 
+    try {
+      // Logged-in user
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("User not logged in");
 
-    // Fetch attendance
-    const { data: attendanceData, error: attendanceError } = await supabase
-      .from("Attendance")
-      .select("user_id, signin_dt, atdn_type")
-      .gte("signin_dt", startDate)
-      .lte("signin_dt", endDate);
+      // Fetch user info
+      const { data: userData, error: userErr } = await supabase
+        .from("Users")
+        .select("userid, usertype")
+        .eq("auth_id", user.id)
+        .maybeSingle();
 
-    if (attendanceError) {
-      console.error("Error fetching attendance:", attendanceError);
+      if (userErr || !userData) throw new Error("User info not found");
+
+      const { userid, usertype } = userData;
+
+      // Get access token
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) throw new Error("Session expired");
+
+      // Determine EF action
+      const action =
+        usertype === "Admin" || usertype === "HOD" ? "fetchAll" : "fetch";
+
+      // Call Edge Function
+      const res = await fetch(
+        "https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/Attendance-calendar",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${session.access_token}`,
+          },
+          body: JSON.stringify({
+            action,
+            user_id: userid,
+            usertype,
+          }),
+        }
+      );
+
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.error || "Failed to fetch attendance");
+
+      // Filter records by month
+      const attendanceData = result.attendance || [];
+      const monthRecords = attendanceData.filter((rec: AttendanceRecord) => {
+        const date = new Date(rec.signin_dt);
+        return date.getMonth() + 1 === month && date.getFullYear() === year;
+      });
+
+      setAttendanceRecords(monthRecords);
+    } catch (e) {
+      console.error("Attendance fetch error:", e);
       setAttendanceRecords([]);
-      setUsers([]);
-      return;
+    } finally {
+      setLoading(false);
     }
-
-    setAttendanceRecords(attendanceData || []);
-
-    // Fetch users who have attendance
-    const userIds = [...new Set((attendanceData || []).map((rec) => rec.user_id))];
-    if (userIds.length === 0) {
-      setUsers([]);
-      return;
-    }
-
-    const { data: userData, error: userError } = await supabase
-      .from("Users")
-      .select("userid, name")
-      .in("userid", userIds);
-
-    if (userError) {
-      console.error("Error fetching users:", userError);
-      setUsers([]);
-      return;
-    }
-
-    setUsers(userData || []);
   };
 
   useEffect(() => {
-    fetchAttendanceAndUsers(selectedMonth);
+    fetchAttendance(selectedMonth);
   }, [selectedMonth]);
 
-// Map attendance for quick access in IST (DB already stores in IST)
-const attendanceMap: Record<number, Record<number, string>> = {};
-attendanceRecords.forEach((rec) => {
-  const date = new Date(rec.signin_dt); // Already in IST
-  const day = date.getDate();           // Day in current month
-  if (!attendanceMap[rec.user_id]) attendanceMap[rec.user_id] = {};
-  attendanceMap[rec.user_id][day] = rec.atdn_type;
-});
+  // Build maps
+  const attendanceMap: Record<number, Record<number, string>> = {};
+  const userMap: Record<number, string> = {};
+
+  attendanceRecords.forEach((rec) => {
+    const date = new Date(rec.signin_dt);
+    const day = date.getDate();
+    if (!attendanceMap[rec.user_id]) attendanceMap[rec.user_id] = {};
+    attendanceMap[rec.user_id][day] = rec.atdn_type;
+    userMap[rec.user_id] = rec.name || "Unnamed";
+  });
+
+  const users = Object.keys(userMap).map((id) => ({
+    userid: Number(id),
+    name: userMap[Number(id)],
+  }));
 
   const isSunday = (day: number) => {
-    const date = new Date(year, selectedMonth - 1, day); // month is 0-based
+    const date = new Date(year, selectedMonth - 1, day);
     return date.getDay() === 0;
-    };
+  };
+
   const renderCell = (userId: number, day: number) => {
     const type = attendanceMap[userId]?.[day] || "";
     let content = "\u00A0";
@@ -105,9 +130,7 @@ attendanceRecords.forEach((rec) => {
         colorClass = "text-yellow-500 bg-yellow-100";
         break;
     }
-    if (isSunday(day)){
-        colorClass += " bg-gray-200"
-    }
+    if (isSunday(day)) colorClass += " bg-gray-200";
 
     return (
       <td key={day} className={`border border-gray-400 text-center ${colorClass}`}>
@@ -117,13 +140,16 @@ attendanceRecords.forEach((rec) => {
   };
 
   return (
-    <section className="w-full min-h-[100vh] flex justify-center  bg-white rounded-3xl shadow border p-8 ">
+    <section className="w-full min-h-[100vh] flex justify-center bg-white rounded-3xl shadow border p-8">
       <div className="w-full h-full">
-        {/* Header */}
         <div className="border-b pb-6 h-[10%] flex justify-between items-center">
-          <h3 className="text-4xl text-indigo-600 font-bold w-[75%]">Attendance Calendar</h3>
+          <h3 className="text-4xl text-indigo-600 font-bold w-[75%]">
+            Attendance Calendar
+          </h3>
           <div className="w-[25%]">
-            <label htmlFor="datefilter" className="w-[45%]">Select Month :</label>
+            <label htmlFor="datefilter" className="w-[45%]">
+              Select Month :
+            </label>
             <select
               id="datefilter"
               className="w-[55%] border"
@@ -132,63 +158,66 @@ attendanceRecords.forEach((rec) => {
             >
               {Array.from({ length: 12 }, (_, i) => (
                 <option key={i + 1} value={i + 1}>
-                  {new Date(year, i).toLocaleString("default", { month: "long", year: "numeric" })}
+                  {new Date(year, i).toLocaleString("default", {
+                    month: "long",
+                    year: "numeric",
+                  })}
                 </option>
               ))}
             </select>
           </div>
         </div>
 
-        {/* Table */}
         <div className="h-[87%] mt-6 overflow-auto">
-          <div className="w-full h-[5%] flex items-center justify-center border-t border-x font-bold border-solid border-gray-400">
-            <h4>
-              {new Date(year, selectedMonth - 1).toLocaleString("default", { month: "long", year: "numeric" })}
-            </h4>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-[14px] border border-solid border-gray-400 border-collapse">
-              <thead>
-                <tr>
-                  <th className="border-r border-gray-400 border-solid w-[200px] text-center bg-gray-100">
-                    Employee Name
-                  </th>
-                  {daysArray.map((day) => (
-                    <th
+          {loading ? (
+            <div className="text-center text-gray-500 italic">Loading...</div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-[14px] border border-solid border-gray-400 border-collapse">
+                <thead>
+                  <tr>
+                    <th className="border-r border-gray-400 w-[200px] text-center bg-gray-100">
+                      Employee Name
+                    </th>
+                    {daysArray.map((day) => (
+                      <th
                         key={day}
                         className={`border-r border-gray-400 text-center min-w-[25px] ${
-                        isSunday(day) ? "bg-gray-200" : "bg-gray-100"
+                          isSunday(day) ? "bg-gray-200" : "bg-gray-100"
                         }`}
-                    >
+                      >
                         {day}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {users.length === 0 ? (
-                  <tr>
-                    <td colSpan={daysArray.length + 1} className="text-center py-4 text-gray-500 italic">
-                      No attendance records for this month
-                    </td>
+                      </th>
+                    ))}
                   </tr>
-                ) : (
-                  users.map((user) => (
-                    <tr key={user.userid}
+                </thead>
+                <tbody>
+                  {users.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={daysArray.length + 1}
+                        className="text-center py-4 text-gray-500 italic"
+                      >
+                        No attendance records for this month
+                      </td>
+                    </tr>
+                  ) : (
+                    users.map((user) => (
+                      <tr
+                        key={user.userid}
                         className="hover:bg-orange-200 transition-colors duration-200"
-                    >
-                        <td className="border-solid border-t border-r border-gray-400 text-center font-medium">
-                        {user.name}
+                      >
+                        <td className="border-t border-r border-gray-400 text-center font-medium">
+                          {user.name}
                         </td>
                         {daysArray.map((day) => renderCell(user.userid, day))}
-                    </tr>
+                      </tr>
                     ))
-
-                )}
-              </tbody>
-            </table>
-          </div>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       </div>
     </section>

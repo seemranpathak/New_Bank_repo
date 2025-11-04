@@ -30,6 +30,8 @@ import ViewUsersArchivePage from "./pages/Users/ViewUsersArchivePage";
 import SalaryCalculator from "./pages/Attendance/SalaryCalculator";
 import UserPayslips from "./pages/Attendance/UserPayslips";
 import PayslipPage from "./pages/Attendance/Payslip";
+import GroupsPage from "./pages/Users/GroupsPage";
+import GroupDetailPage from "./pages/Users/GroupDetailPage";
 
 
 
@@ -62,6 +64,8 @@ export default function App() {
           <Route path="view-user-details" element={<UserRoute><UserDetailsPage /></UserRoute>} />
           <Route path="view-archive" element={<AdminRoute><ViewUsersArchivePage /></AdminRoute>} />
           <Route path="view-archive-details/:id" element={<AdminRoute><UsersArchiveDetailsPage /></AdminRoute>} />
+          <Route path="groups" element={<GroupsPage />} />
+          <Route path="group-details/:groupId" element={<GroupDetailPage />} />
 
           {/* Leads */}
           <Route path="add-new-lead" element={<AddNewLead />} />
@@ -76,9 +80,9 @@ export default function App() {
           <Route path="receipts" element={<ReceiptsPage/>} />
 
           {/* Attendance */}
-          <Route path="attendance" element={<UserRoute><UserAttendance/></UserRoute>}/>
-          <Route path="calendar" element={<UserRoute><AttendanceCalendar/></UserRoute>}/>
-          <Route path="salary" element={<UserRoute><SalaryCalculator/></UserRoute>}/>
+          <Route path="attendance" element={<UserAttendance/>}/>
+          <Route path="calendar" element={<AttendanceCalendar/>}/>
+          <Route path="salary" element={<SalaryCalculator/>}/>
           <Route path="user-payslip" element={<UserPayslips/>}/>
 
           {/* Policy */}

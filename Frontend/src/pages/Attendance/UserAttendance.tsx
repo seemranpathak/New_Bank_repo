@@ -124,9 +124,10 @@ const handleSave = async () => {
 
       const numericUserId = userData.userid;
       const isAdmin = userData.usertype === "Admin";
+      const isHOD = userData.usertype === "HOD"
 
       const body: any = { userid: numericUserId };
-      if (isAdmin) body.action = "fetch";
+      if (isAdmin || isHOD) body.action = "fetch";
 
       const res = await fetch(
         "https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/User-Attendance",

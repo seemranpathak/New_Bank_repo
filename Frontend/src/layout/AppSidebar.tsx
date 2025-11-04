@@ -40,7 +40,8 @@ const navItems: NavItem[] = [
     subItems: [
       { name: "Add New", path: "/add-new-user", pro: false },
       { name: "View Users", path: "/view-user", pro: false },
-      { name: "Archived Users", path: "/view-archive", pro: false }
+      { name: "Archived Users", path: "/view-archive", pro: false },
+      { name: "Groups", path: "/groups", pro: false }
     ],
   },
   {
