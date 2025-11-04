@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { FaRegEdit } from "react-icons/fa";
+import { FaRegEye } from "react-icons/fa";
+import { GiWingfoot } from "react-icons/gi";
 import { supabase } from "../../supabase";
 
 interface GroupDetail {
@@ -333,7 +335,23 @@ export default function GroupDetailPage() {
                   <td className="p-2">{i + 1}</td>
                   <td className="p-2">{m.name}</td>
                   <td className="p-2">{m.usertype}</td>
-                  <td className="p-2">{m.usertype}</td>
+                  <td className="p-2">
+                    <div className="space-x-1 flex justify-center items-center text-lg">
+                      <div className="relative group inline-block">
+                        <button className="text-blue-500 p-2 rounded-full hover:bg-blue-500 hover:text-white"><FaRegEye /></button>
+                        <span class="absolute bottom-full mb-1 hidden group-hover:block bg-gray-800 text-white text-xs rounded py-1 px-2 whitespace-nowrap">
+                          View
+                        </span>
+                      </div>
+                      <span> / </span>
+                      <div className="relative group inline-block">
+                        <button className="text-red-500 p-2 rounded-full hover:bg-red-500 hover:text-white"><GiWingfoot /></button>
+                        <span class="absolute bottom-full mb-1 hidden group-hover:block bg-gray-800 text-white text-xs rounded py-1 px-2 whitespace-nowrap">
+                          Kick
+                        </span>
+                      </div>
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>
