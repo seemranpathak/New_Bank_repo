@@ -15,7 +15,6 @@ interface Groups {
 
 export default function GroupsPage() {
   const [groups, setGroups] = useState<Groups[]>([]);
-  const [showDropdown, setShowDropdown] = useState<number | null>(null);
   const [newGroupName, setNewGroupName] = useState("");
   const [showAddModal, setShowAddModal] = useState(false);
   const navigate = useNavigate();
@@ -24,9 +23,6 @@ export default function GroupsPage() {
   const EDGE_URL =
     "https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/Groups-handler";
 
-  const handleToggle = (group_id: number) => {
-    setShowDropdown(showDropdown === group_id ? null : group_id);
-  };
 
   useEffect(() => {
     fetchGroups();
