@@ -20,6 +20,8 @@ export default function GroupsPage() {
   const navigate = useNavigate();
 
 
+
+
   const EDGE_URL =
     "https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/Groups-handler";
 
@@ -109,6 +111,34 @@ export default function GroupsPage() {
     }
   };
 
+
+
+
+  const handleDeleteAllGroupMembers = async (group_id: number) =>{
+    const { data : {session} } = await supabase.auth.getSession();
+
+    try {
+      const res = await fetch(
+        "https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/Members-manager",
+        {
+          method:"POST",
+          headers:{
+            'Content-Type':"application/json",
+            Authorization : `Bearer ${session?.access_token}`
+          },
+          body: JSON.stringify({
+            action: "deleteAllByGroup",
+            group_id
+          })
+        });
+        const json = await res.json();
+        if (json.error) throw new Error(json.error);
+        await fetchGroups();
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
   return (
     <section className="w-full min-h-[100vh] p-8 bg-white border shadow rounded-3xl animate-fadeIn">
       <div className="border-b w-full pb-6 mb-6 flex justify-between items-center">
@@ -158,7 +188,10 @@ export default function GroupsPage() {
                     </button>
                     <span>/</span>
                     <button
-                     onClick={()=>handleDelete(group.group_id)}
+                     onClick={async () => {
+                      await handleDeleteAllGroupMembers(group.group_id)
+                      await handleDelete(group.group_id)
+                    }}
                      className="text-red-500 text-lg p-2 hover:bg-red-500 hover:text-white rounded-full"
                     >
                       <FaTrashCan />
