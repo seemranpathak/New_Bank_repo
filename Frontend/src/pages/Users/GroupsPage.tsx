@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "../../supabase";
 import { FaRegEye } from "react-icons/fa";
 import { FaTrashCan } from "react-icons/fa6";
+import { Group } from "three/src/Three.Core.js";
 
 
 interface Groups {
@@ -17,6 +18,8 @@ export default function GroupsPage() {
   const [groups, setGroups] = useState<Groups[]>([]);
   const [newGroupName, setNewGroupName] = useState("");
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showConfirmation, setShowConfirmation] = useState(false);
+  const [useGroupId, setUseGroupId] = useState<number | null>(null);
   const navigate = useNavigate();
 
 
@@ -54,8 +57,8 @@ export default function GroupsPage() {
   };
 
   const handleDelete = async (group_id: number) => {
-    const confirmDelete = window.confirm("Delete this group?");
-    if (!confirmDelete) return;
+    // const confirmDelete = window.confirm("Delete this group?");
+    // if (!confirmDelete) return;
 
     const session = (await supabase.auth.getSession()).data.session;
     if (!session) return console.error("User not logged in");
@@ -188,10 +191,14 @@ export default function GroupsPage() {
                     </button>
                     <span>/</span>
                     <button
-                     onClick={async () => {
-                      await handleDeleteAllGroupMembers(group.group_id)
-                      await handleDelete(group.group_id)
-                    }}
+                     onClick={()=>{
+                      setUseGroupId(group.group_id)
+                      setShowConfirmation(true);
+                     }}
+                    //  {async () => {
+                    //   await handleDeleteAllGroupMembers(group.group_id)
+                    //   await handleDelete(group.group_id)
+                    // }}
                      className="text-red-500 text-lg p-2 hover:bg-red-500 hover:text-white rounded-full"
                     >
                       <FaTrashCan />
@@ -242,6 +249,37 @@ export default function GroupsPage() {
           </div>
         </div>
       )}
+
+      {showConfirmation && useGroupId !== null && (
+          <div className="fixed inset-0 bg-gray-50/50 flex justify-center items-center z-50 animate-fadeIn ">
+            <div className="w-[30%] bg-white border rounded-xl shadow">
+              <div className="p-6 text-center text-lg">
+                <h6 className="text-gray-500">
+                  Are you sure you want to delete
+                </h6>
+                <h6 className="text-gray-500">
+                   {groups.find((g) => g.group_id === useGroupId)?.group_name}?
+                </h6>
+              </div>
+              <div className="flex justify-center items-center space-x-7 pb-7">
+                <button
+                 onClick={async () => {
+                  await handleDeleteAllGroupMembers(useGroupId);
+                  await handleDelete(useGroupId);
+                  setShowConfirmation(false);
+                  setUseGroupId(null);
+                 }}
+                 className="bg-red-500 text-white px-7 py-2 rounded-lg hover:bg-red-600">Yes</button>
+                <button
+                 onClick={()=>
+                  setShowConfirmation(false)
+                 }
+                 className="bg-gray-400 text-white px-7 py-2 rounded-lg hover:bg-gray-600">No</button>
+              </div>
+            </div>
+          </div>
+        )
+      }
     </section>
   );
 }
