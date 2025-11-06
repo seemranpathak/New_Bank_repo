@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "../../supabase";
 import { FaRegEye } from "react-icons/fa";
 import { FaTrashCan } from "react-icons/fa6";
-import { Group } from "three/src/Three.Core.js";
+
 
 
 interface Groups {

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { FaRegEdit } from "react-icons/fa";
 import { supabase } from "../../supabase";
-import toast from "react-hot-toast";
+
 
 
 interface GroupDetail {
