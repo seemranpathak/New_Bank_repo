@@ -14,7 +14,6 @@ export default function AddNewLead() {
     custpan: "",
     leaddes: "",
     typeofwork: "",
-    leadstatus: "",
   });
 
   const handleChange = (
@@ -50,7 +49,6 @@ export default function AddNewLead() {
     custpan: formData.custpan,
     leaddes: formData.leaddes,
     typeofwork: formData.typeofwork,
-    leadstatus: formData.leadstatus,
     createdt: currentTime,
     lastupdate: currentTime,
   };
@@ -72,7 +70,6 @@ export default function AddNewLead() {
       custpan: "",
       leaddes: "",
       typeofwork: "",
-      leadstatus: "",
     });
   }
 };
