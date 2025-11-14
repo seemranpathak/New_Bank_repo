@@ -14,40 +14,66 @@ interface Tasks {
   task_desc: string;
   task_created: string;
   task_dt: string;
+  task_status: string;
+}
+
+interface Users {
+  userid: number;
+  usertype: string;
+  name: string;
+  auth_id: string;
 }
 
 export default function Tasks() {
   const [tasks, setTasks] = useState<Tasks[]>([]);
+  const [selectUser, setSelectUser] = useState<Users[]>([]);
+  const [newTaskName, setNewTaskName] = useState("");
+  const [selectDt, setSelectDt] = useState(false);
   const [openModal, setOpenModal] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
   const [showCalendar, setShowCalendar] = useState(false);
   const [selectedTaskId, setSelectedTaskId] = useState<number | null>(null);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [selectedAction, setSelectedAction] = useState<string | null>(null);
+  const [users, setUsers] = useState<Record<number, string>>({});
+  const [detailsForm, setDetailsForm] = useState(false);
+  const [assignUserId, setAssignUserId] = useState<number | null>(null);
+  const [instructions, setInstructions] = useState("");
   const { leadid } = useParams();
+
+  const toggleDt = () => setSelectDt(!selectDt);
 
   const fetchTask = async () => {
     const { data, error } = await supabase
       .from("Tasks")
       .select(
-        "task_id, task_lead_id, task_user_id, task_parent_id, task_name, task_desc, task_created, task_dt"
+        "task_id, task_lead_id, task_user_id, task_parent_id, task_name, task_desc, task_created, task_dt, task_status"
       )
       .eq("task_lead_id", leadid);
 
     if (!error && data) setTasks(data);
-    else console.error(error);
+  };
+
+  const fetchUsers = async () => {
+    const { data, error } = await supabase
+      .from("Users")
+      .select("userid, name, auth_id, usertype")
+      .in("usertype", ["HOD", "Relationship-Manager", "Field-Officer"]);
+
+    if (!error && data) {
+      const mapped: Record<number, string> = {};
+      data.forEach((u) => (mapped[u.userid] = u.name));
+      setUsers(mapped);
+      setSelectUser(data);
+    }
   };
 
   const updateTask = async (updateData: Record<string, any>) => {
     try {
       const {
         data: { session },
-        error: sessionError,
       } = await supabase.auth.getSession();
-      if (sessionError || !session) {
-        console.error("Session error:", sessionError);
-        return alert("Authentication failed. Please log in again.");
-      }
+      if (!session) return alert("Authentication failed");
 
       const res = await fetch(
         "https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/Tasks-manager",
@@ -62,41 +88,65 @@ export default function Tasks() {
       );
 
       const data = await res.json();
-      if (data.success) {
-        alert("Task updated successfully");
-        fetchTask();
-      } else {
-        console.error("Update failed:", data.error);
-        alert("Failed to update task");
-      }
+      if (data.success) fetchTask();
+      else alert("Failed to update task");
     } catch (err) {
       console.error("Update error:", err);
-      alert("Something went wrong");
     }
   };
 
   const handleSave = async () => {
     if (!selectedTaskId) return alert("No task selected");
 
+    // SUCCESSFUL FLOW
     if (selectedAction === "Successful") {
-      await updateTask({ task_id: selectedTaskId, task_status: "Successful" });
-    } else if (selectedAction === "Forward Next Date") {
-      if (!selectedDate) return alert("Please select a date");
-      const formattedDate = selectedDate.toISOString();
-      await updateTask({ task_id: selectedTaskId, task_dt: formattedDate });
+      if (!newTaskName || !assignUserId || !instructions || !selectedDate) {
+        return alert("All fields required");
+      }
+
+      await updateTask({
+        type: "SUCCESSFUL",
+        parent_task_id: selectedTaskId,
+        assign_user_id: assignUserId,
+        task_name: newTaskName,
+        instructions,
+        new_date: selectedDate.toISOString(),
+      });
     }
 
+    // FORWARD FLOW
+    if (selectedAction === "Forward Next Date") {
+      if (!selectedDate) return alert("Please select a date");
+
+      await updateTask({
+        type: "FORWARD",
+        task_id: selectedTaskId,
+        task_dt: selectedDate.toISOString(),
+      });
+    }
+
+    // RESET MODAL
     setOpenModal(false);
     setSelectedTaskId(null);
     setShowDropdown(false);
     setShowCalendar(false);
     setSelectedAction(null);
     setSelectedDate(null);
+    setDetailsForm(false);
+    setAssignUserId(null);
+    setInstructions("");
+    setNewTaskName("");
   };
 
   useEffect(() => {
-    if (leadid) fetchTask();
+    if (leadid) {
+      fetchTask();
+      fetchUsers();
+    }
   }, [leadid]);
+
+
+
 
   return (
     <div className="h-[100%] w-full border p-8 rounded-3xl shadow">
@@ -121,16 +171,25 @@ export default function Tasks() {
               <tr key={task.task_id} className="text-center even:bg-indigo-50">
                 <td className="p-1">{index + 1}</td>
                 <td>{new Date(task.task_dt).toLocaleString()}</td>
-                <td>{task.task_user_id}</td>
+                <td>{users[task.task_user_id] || "Unknown"}</td>
                 <td>{task.task_name}</td>
                 <td>{task.task_desc}</td>
                 <td className="py-2 px-3">
                   <button
+                    disabled={task.task_status === "Successful"}
                     onClick={() => {
+                      if (task.task_status === "Successful") {
+                        alert("This task is already marked Successful and cannot be edited.");
+                        return;
+                      }
                       setOpenModal(true);
                       setSelectedTaskId(task.task_id);
                     }}
-                    className="bg-indigo-600 text-white px-6 py-1 rounded-lg hover:bg-indigo-700"
+                    className={`px-6 py-1 rounded-lg text-white
+                      ${task.task_status === "Successful"
+                        ? "bg-gray-400 cursor-not-allowed"
+                        : "bg-indigo-600 hover:bg-indigo-700"
+                      }`}
                   >
                     Result
                   </button>
@@ -142,87 +201,174 @@ export default function Tasks() {
       </div>
 
       {openModal && selectedTaskId && (
-  <div className="absolute top-0 left-0 z-[9999] bg-gray-50/70 h-full w-full flex justify-center items-center">
-    <div className="w-[30%] bg-white border rounded-xl p-6 shadow-lg">
-
-      {/* ACTION SELECTION (Only shown when calendar is closed) */}
-      {!showCalendar && (
-        <div className="flex flex-col items-center">
-          <button
-            onClick={() => setShowDropdown((prev) => !prev)}
-            className="w-[40%] border p-2 rounded text-gray-600"
-          >
-            <div className="flex items-center justify-between">
-              <p>{selectedAction || "Select"}</p> <FaChevronDown />
+        <div className="absolute top-0 left-0 z-[9999] bg-gray-50/70 h-full w-full flex justify-center items-center">
+          
+          <div className="w-[30%] bg-white border rounded-xl p-6 shadow-lg min-h-[300px] flex flex-col justify-between">
+            <div className="flex justify-end">
+            <button
+            onClick={()=> setOpenModal(false)}
+             className="justify-end border  rounded-full w-6 text-gray-500 hover:bg-red-500 hover:text-white"
+            >x</button>
             </div>
-          </button>
+            {!showCalendar && (
+              <div className="flex flex-col">
+                <button
+                  onClick={() => setShowDropdown(!showDropdown)}
+                  className="w-[40%] border p-2 rounded text-gray-600"
+                >
+                  <div className="flex items-center justify-between">
+                    <p>{selectedAction || "Select"}</p>
+                    <FaChevronDown />
+                  </div>
+                </button>
 
-          {showDropdown && (
-            <div className="absolute bg-gray-100 w-[150px] rounded border shadow mt-[90px]">
+                {showDropdown && (
+                  <div className="absolute bg-gray-100 w-[150px] rounded border shadow mt-11">
+                    <button
+                      onClick={() => {
+                        setSelectedAction("Successful");
+                        setDetailsForm(true);
+                        setShowDropdown(false);
+                      }}
+                      className="h-[50%] w-full text-[15px] hover:bg-green-500 hover:text-white rounded-t"
+                    >
+                      Successful
+                    </button>
+
+                    <div className="border-b w-[80%] mx-auto border-gray-300" />
+
+                    <button
+                      onClick={() => {
+                        setSelectedAction("Forward Next Date");
+                        setShowDropdown(false);
+                        setDetailsForm(false);
+                        setShowCalendar(true);
+                      }}
+                      className="h-[50%] w-full text-[14.5px] hover:bg-blue-500 hover:text-white rounded-b"
+                    >
+                      Forward Next Date
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {detailsForm && (
+              <div className="space-y-3 mt-7">
+                <div className="flex space-x-2 items-center">
+                  <label className="w-[25%]">New Task</label>
+                  <p>:</p>
+                  <select
+                    className="p-2 ml-2 border w-[40%]"
+                    value={newTaskName}
+                    onChange={(e) => setNewTaskName(e.target.value)}
+                  >
+                    <option value="">Select Task</option>
+                    <option value="Task1">Task1</option>
+                    <option value="Task2">Task2</option>
+                    <option value="Task3">Task3</option>
+                  </select>
+                </div>
+
+                <div className="flex space-x-2 items-center">
+                  <label className="w-[25%]">Assign To</label>
+                  <p>:</p>
+                  <select
+                    className="p-2 ml-2 border w-[40%]"
+                    onChange={(e) => setAssignUserId(Number(e.target.value))}
+                  >
+                    <option value="">Assign User</option>
+                    {selectUser.map((u) => (
+                      <option key={u.userid} value={u.userid}>
+                        {u.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="flex space-x-2 items-center w-full cursor-pointer">
+                  <label className="w-[25%]">Date & Time</label>
+                  <p>:</p>
+                  <div
+                    onClick={toggleDt}
+                    className="border p-1 px-3 w-[40%] ml-2"
+                  >
+                    <p>
+                      {selectedDate
+                        ? selectedDate.toDateString()
+                        : "Select Date"}
+                    </p>
+                  </div>
+
+                  {selectDt && (
+                    <div className="flex flex-col items-center gap-4 absolute bg-white border p-2 rounded right-[25%]">
+                      <DatePicker
+                        selected={selectedDate}
+                        onChange={(d) => setSelectedDate(d)}
+                        minDate={new Date()}
+                        inline
+                        dateFormat="yyyy-MM-dd"
+                      />
+
+                      <button
+                        onClick={() => setSelectDt(false)}
+                        className="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex space-x-2 items-center w-full">
+                  <label className="w-[25%]">Instructions</label>
+                  <p>:</p>
+                  <input
+                    className="border p-1 w-[40%] ml-2"
+                    type="text"
+                    onChange={(e) => setInstructions(e.target.value)}
+                  />
+                </div>
+              </div>
+            )}
+
+            {showCalendar && (
+              <div className="flex flex-col items-center gap-4">
+                <DatePicker
+                  selected={selectedDate}
+                  onChange={(d) => setSelectedDate(d)}
+                  minDate={new Date()}
+                  inline
+                  dateFormat="yyyy-MM-dd"
+                />
+
+                <button
+                  onClick={() => {
+                    setShowCalendar(false);
+                    setSelectedDate(null);
+                    setSelectedAction(null);
+                  }}
+                  className="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400"
+                >
+                  Cancel
+                </button>
+              </div>
+            )}
+
+            <div className="w-full mt-6 flex items-end justify-center">
               <button
-                onClick={() => {
-                  setSelectedAction("Successful");
-                  setShowDropdown(false);
+                className="px-6 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600"
+                onClick={()=>{
+                  handleSave();
+                  setSelectDt(false);
                 }}
-                className="h-[50%] w-full text-[15px] hover:bg-green-500 hover:text-white rounded-t"
               >
-                Successful
-              </button>
-
-              <div className="border-b w-[80%] mx-auto border-gray-300" />
-
-              <button
-                onClick={() => {
-                  setSelectedAction("Forward Next Date");
-                  setShowDropdown(false);
-                  setShowCalendar(true);
-                }}
-                className="h-[50%] w-full text-[14.5px] hover:bg-blue-500 hover:text-white rounded-b"
-              >
-                Forward Next Date
+                Save
               </button>
             </div>
-          )}
+          </div>
         </div>
       )}
-
-      {/* CALENDAR UI */}
-      {showCalendar && (
-        <div className="flex flex-col items-center gap-4">
-          <DatePicker
-            selected={selectedDate}
-            onChange={(date) => setSelectedDate(date)}
-            minDate={new Date()}
-            inline
-            dateFormat="yyyy-MM-dd"
-          />
-
-          <button
-            onClick={() => {
-              setShowCalendar(false);
-              setSelectedAction(null);
-              setSelectedDate(null);
-            }}
-            className="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400"
-          >
-            Cancel
-          </button>
-        </div>
-      )}
-
-      {/* UNIVERSAL SAVE BUTTON */}
-      <div className="w-full mt-6 flex items-center justify-center">
-        <button
-          className="px-6 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600"
-          onClick={handleSave}
-        >
-          Save
-        </button>
-      </div>
-    </div>
-  </div>
-)}
-
     </div>
   );
 }
