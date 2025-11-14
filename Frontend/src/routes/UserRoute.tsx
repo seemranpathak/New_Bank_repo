@@ -24,7 +24,7 @@ const UserRoute: React.FC<{ children: ReactNode }> = ({ children }) => {
 
   if (loading) return <div>Loading...</div>;
 
-  return ["admin", "relationship-manager"].includes(userType?.toLowerCase() || "")
+  return ["admin", "relationship-manager", "HOD"].includes(userType?.toLowerCase() || "")
     ? children
     : <Navigate to="/" replace />;
 };

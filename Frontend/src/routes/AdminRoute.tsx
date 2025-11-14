@@ -27,7 +27,7 @@ const AdminRoute: React.FC<AdminRouteProps> = ({ children }) => {
   }, []);
 
   if (loading) return <div>Loading...</div>;
-  return userType?.toLowerCase() === "admin"
+  return userType?.toLowerCase() === "admin" && "HOD"
     ? children
     : <Navigate to="/" replace />;
 };
