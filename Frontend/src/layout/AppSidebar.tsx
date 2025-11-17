@@ -75,6 +75,7 @@ const navItems: NavItem[] = [
     name: "Reports",
     subItems: [
       { name: "Wallet Transactions", path: "/wallet-transactions", pro: false },
+      { name: "MIS Reports", path: "/mis-reports", pro: false },
     ],
   },
 ];

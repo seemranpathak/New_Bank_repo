@@ -788,3 +788,62 @@ span.flatpickr-weekday,
   animation: fadeIn 0.5s ease forwards;
 }
 
+/* Container for the popper that react-datepicker uses */
+.month-popper .react-datepicker {
+  width: 300px !important;       /* moderate width */
+  padding: 8px !important;
+  box-shadow: 0 6px 20px rgba(0,0,0,.12) !important;
+  border-radius: 10px !important;
+  box-sizing: border-box !important;
+}
+
+/* Header: keep it small and clean */
+.month-popper .react-datepicker__header {
+  background: #fff !important;
+  border-bottom: 1px solid #e6e6ef !important;
+  padding: 8px 10px !important;
+}
+
+/* Force the month picker area into a 4x3 grid */
+.month-popper .react-datepicker__monthPicker {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important; /* 4 columns */
+  gap: 10px !important;
+  /* padding: 12px !important; */
+  align-items: stretch !important;
+}
+
+/* Make each month cell centered and stable */
+.month-popper .react-datepicker__month-text {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 8px 6px !important;
+  height: 40px !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  border-radius: 8px !important;
+  font-size: 0.95rem !important;
+}
+
+/* Hover / selected styles */
+.month-popper .react-datepicker__month-text:hover {
+  background: #eef2ff !important;
+  cursor: pointer !important;
+}
+.month-popper .react-datepicker__month-text--selected {
+  background: #c7ddff !important;
+}
+
+/* prevent odd vertical squeezing from internal heights */
+.month-popper .react-datepicker__monthPicker,
+.month-popper .react-datepicker__month-text,
+.month-popper .react-datepicker__header {
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+/* Ensure z-index so it doesn't get hidden */
+.month-popper {
+  z-index: 9999 !important;
+}

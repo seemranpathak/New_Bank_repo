@@ -32,6 +32,7 @@ import UserPayslips from "./pages/Attendance/UserPayslips";
 import PayslipPage from "./pages/Attendance/Payslip";
 import GroupsPage from "./pages/Users/GroupsPage";
 import GroupDetailPage from "./pages/Users/GroupDetailPage";
+import MISReportsPage from "./pages/Reports/MISReportsPage";
 
 
 
@@ -95,6 +96,7 @@ export default function App() {
 
           {/* Reports */}
           <Route path="wallet-transactions" element={<AdminRoute><WalletTransactionsPage/></AdminRoute>}/>
+          <Route path="mis-reports" element={<MISReportsPage/>}/>
 
         </Route>
         <Route path ="payslip/:payslip_id" element={<PayslipPage/>}/>

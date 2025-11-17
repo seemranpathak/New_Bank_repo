@@ -207,12 +207,12 @@ const fetchUsers = async () => {
           <table className="border w-full rounded-3xl mx-auto">
             <thead className="bg-indigo-600 text-white">
               <tr>
-                <th className="p-2">Sr No.</th>
-                <th className="px-1">Date & Time</th>
-                <th className="px-1">Assigned To</th>
-                <th className="px-1">Task Name</th>
-                <th className="px-1">Description</th>
-                <th className="px-6">Result</th>
+                <th className="py-2  w-[10%]">Sr No.</th>
+                <th className="w-[20%]">Date & Time</th>
+                <th className="w-[20%]">Assigned To</th>
+                <th className="w-[10%]">Task Name</th>
+                <th className="w-[30%]">Description</th>
+                <th className="w-[10%]">Result</th>
               </tr>
             </thead>
             <tbody>
@@ -313,9 +313,28 @@ const fetchUsers = async () => {
                       onChange={(e) => setNewTaskName(e.target.value)}
                     >
                       <option value="">Select Task</option>
-                      <option value="Task1">Task1</option>
-                      <option value="Task2">Task2</option>
-                      <option value="Task3">Task3</option>
+                      <option value="Bill Collection">Bill Collection</option>
+                      <option value="Call Client / Call Banker">Call Client / Call Banker</option>
+                      <option value="Certified True Copy">Certified True Copy</option>
+                      <option value="Change Lead Details">Change Lead Details</option>
+                      <option value="Close Lead as Successful">Close Lead as Successful</option>
+                      <option value="Close Lead as Unsuccessful">Close Lead as Unsuccessful</option>
+                      <option value="Download/Collect Documents">Download/Collect Documents</option>
+                      <option value="Internal">Internal</option>
+                      <option value="On Hold by Bank">On Hold by Bank</option>
+                      <option value="Pending for Calling">Pending for Calling</option>
+                      <option value="Pending for Documents">Pending for Documents</option>
+                      <option value="Pending for Visit">Pending for Visit</option>
+                      <option value="Print Report/Bills">Print Report/Bills</option>
+                      <option value="Re-Opened">Re-Opened</option>
+                      <option value="Re-Visit">Re-Visit</option>
+                      <option value="Report Approve">Report Approve</option>
+                      <option value="Report Correction">Report Correction</option>
+                      <option value="Report Prepare">Report Prepare</option>
+                      <option value="Send Courier">Send Courier</option>
+                      <option value="Send Soft Copy">Send Soft Copy</option>
+                      <option value="Verify Delivery Reports">Verify Delivery Reports</option>
+                      <option value="Visit">Visit</option>
                     </select>
                   </div>
 
