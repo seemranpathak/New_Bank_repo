@@ -8,21 +8,13 @@ interface Banks {
     usertype: string;
     name: string;
 }
-
-export default function BillDetails() {
+export default function BillDetails(){
     const [banks, setBanks] = useState<Banks[]>([]);
     const [startDate, setStartDate] = useState<Date | null>(null);
     const [endDate, setEndDate] = useState<Date | null>(null);
 
     const [showStartCal, setShowStartCal] = useState(false);
     const [showEndCal, setShowEndCal] = useState(false);
-    const [selectedMonth, setSelectedMonth] = useState<Date | null>(null);
-
-    const renderShortMonth = (monthIndex: number) => {
-    const short = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-        return short[monthIndex];
-    };
-
 
     const fetchBanks = async () => {
         const {data, error} = await supabase
@@ -46,13 +38,13 @@ export default function BillDetails() {
                 <option value="">Select Bank</option>
                 <option value="">All Banks</option>
                 {banks.map((bank)=>(
-                    <option value={bank.name}>{bank.name}</option>
+                  <option value={bank.name}>{bank.name}</option>
                 ))}
             </select>
         </div>
-        <h6 className='text-indigo-600 text-2xl font-semibold mt-6 mb-2'>Select Date Range:</h6>
+        <h6 className='text-indigo-600 text-2xl font-semibold mt-5 mb-2'>Select Date Range:</h6>
 
-        <div className="flex justify-between w-[50%] items-center mb-6">
+        <div className="flex justify-between w-[50%] items-center mb-6 ">
             {/* ---------------- START DATE ---------------- */}
             <span className="text-start w-[50%] p-1 flex flex-col relative">
             <label className='text-xl text-indigo-600 font-semibold mb-2' htmlFor="startDate">Start Date:</label>
@@ -123,27 +115,6 @@ export default function BillDetails() {
             </span>
         </div>
 
-        <div className="flex flex-col relative w-[30%]">
-            <label
-                className="text-xl text-indigo-600 font-semibold mb-2"
-                htmlFor="selectMonth"
-            >
-                Select Month:
-            </label>
-
-            <DatePicker
-            id="selectMonth"
-            className="w-[100%] border p-2 rounded"
-            selected={selectedMonth}
-            onChange={(date) => setSelectedMonth(date)}
-            dateFormat="MMMM yyyy"
-            showMonthYearPicker
-            showFullMonthYearPicker
-            placeholderText="Select month"
-            popperClassName="month-popper"
-            renderMonthContent={(monthIndex) => renderShortMonth(monthIndex)}
-            />
-        </div>
 
         <div className='flex flex-col'>
             <label className='text-xl text-indigo-600 font-semibold mt-7' htmlFor="status">Bill Status:</label>
