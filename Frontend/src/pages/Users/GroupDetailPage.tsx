@@ -87,7 +87,7 @@ export default function GroupDetailPage() {
       if (!session?.access_token) return;
 
       const res = await fetch(
-        "https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/RM-fetcher",
+        "https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/Staff-fetcher",
         {
           method: "POST",
           headers: {
@@ -118,7 +118,7 @@ export default function GroupDetailPage() {
       if (!session?.access_token) return;
 
       const res = await fetch(
-        "https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/RM-fetcher",
+        "https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/Staff-fetcher",
         {
           method: "POST",
           headers: {

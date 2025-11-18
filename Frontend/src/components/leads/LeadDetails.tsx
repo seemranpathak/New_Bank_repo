@@ -110,7 +110,7 @@ export default function LeadDetails() {
         data: { session },
       } = await supabase.auth.getSession();
       const res = await fetch(
-        "https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/Fetch-groups",
+        "https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/Fetch-user-groups",
         {
           method: "GET",
           headers: {
@@ -188,27 +188,7 @@ export default function LeadDetails() {
       <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-6">
         {/* Left Column */}
         <div>
-          <div className="border border-gray-400 flex items-center">
-            <p className="font-semibold border-r w-[30%] text-center p-3">
-              Group
-            </p>
-            <p className="w-[70%] text-center flex justify-center items-center gap-2">
-              {isLoadingGroup ? (
-                <span className="text-gray-500 italic">Loading...</span>
-              ) : canAssign ? (
-                <button
-                  className="underline underline-offset-1 hover:text-indigo-600 hover:bg-indigo-100 p-2 rounded-full transition-all duration-150 ease-in-out flex "
-                  onClick={openModalWithPreselect}
-                >
-                  {selectedGroupName || "Assign Group"} <p className="mt-1 ml-1"><FaEdit /></p>
-                </button>
-              ) : (
-                <span className="text-indigo-700 font-semibold">
-                  {selectedGroupName || "No group assigned"}
-                </span>
-              )}
-            </p>
-          </div>
+
 
           <div className="border border-gray-400 flex items-center">
             <p className="font-semibold border-r w-[30%] text-center p-3">
@@ -243,6 +223,27 @@ export default function LeadDetails() {
               Status
             </p>
             <p className="w-[70%] text-center">{lead.leadstatus}</p>
+          </div>
+                    <div className="border border-gray-400 flex items-center">
+            <p className="font-semibold border-r w-[30%] text-center p-3">
+              Group
+            </p>
+            <p className="w-[70%] text-center flex justify-center items-center gap-2">
+              {isLoadingGroup ? (
+                <span className="text-gray-500 italic">Loading...</span>
+              ) : canAssign ? (
+                <button
+                  className="underline underline-offset-1 hover:text-indigo-600 hover:bg-indigo-100 p-2 rounded-full transition-all duration-150 ease-in-out flex "
+                  onClick={openModalWithPreselect}
+                >
+                  {selectedGroupName || "Assign Group"} <p className="mt-1 ml-1"><FaEdit /></p>
+                </button>
+              ) : (
+                <span className="text-indigo-700 font-semibold">
+                  {selectedGroupName || "No group assigned"}
+                </span>
+              )}
+            </p>
           </div>
         </div>
 
