@@ -139,10 +139,17 @@ const filteredNavItems = useMemo(() => {
     case "admin":
       return baseItems; // full access
     case "hod":
-      return baseItems.filter(
+      return baseItems.map(
         (item) =>
-          item.name !== "Reports"
-      )
+          item.name === "Reports"
+        ? {
+            ...item,
+            subItems: item.subItems?.filter(
+              (sub) => sub.name === "MIS Reports"
+            ),
+          }
+        : item
+    );
     case "relationship-manager":
       return baseItems.filter(
         (item) =>
