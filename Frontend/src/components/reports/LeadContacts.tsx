@@ -1,3 +1,4 @@
+// file: src/components/reports/LeadContacts.tsx
 import { useState, useEffect } from "react";
 import { supabase } from "../../supabase";
 import DatePicker from "react-datepicker";
@@ -12,8 +13,13 @@ interface Leads {
   loanamount: number;
   custname: string;
   loantype: string;
-  bankid: number;
+  bankid: string;         // uuid string
   createdt: string;
+}
+
+interface BankUser {
+  userid: string;
+  name: string;
 }
 
 export default function LeadContacts({
@@ -30,10 +36,13 @@ export default function LeadContacts({
   );
 
   const [leads, setLeads] = useState<Leads[]>([]);
+  const [banks, setBanks] = useState<BankUser[]>([]);
+  const [bankMap, setBankMap] = useState<Record<string, string>>({});
 
   const [showStartCal, setShowStartCal] = useState(false);
   const [showEndCal, setShowEndCal] = useState(false);
 
+  // ---------------- FETCH LEADS ----------------
   const fetchLeads = async () => {
     const { data, error } = await supabase
       .from("Leads")
@@ -42,8 +51,26 @@ export default function LeadContacts({
     if (!error && data) setLeads(data);
   };
 
+  // ---------------- FETCH BANK USERS ----------------
+  const fetchBanks = async () => {
+    const { data, error } = await supabase
+      .from("Users")
+      .select("userid, name")
+      .eq("usertype", "Bank");
+
+    if (!error && data) {
+      setBanks(data);
+
+      // Build map for quick lookup
+      const map: Record<string, string> = {};
+      data.forEach((b) => (map[b.userid] = b.name));
+      setBankMap(map);
+    }
+  };
+
   useEffect(() => {
     fetchLeads();
+    fetchBanks();
   }, []);
 
   // ---------------- EXPORT FUNCTION ----------------
@@ -68,7 +95,7 @@ export default function LeadContacts({
           : "All Fields",
       Name: l.custname,
       Phone: "N/A",
-      Bank: l.bankid,
+      Bank: bankMap[l.bankid] || "Unknown Bank",
       LoanType: l.loantype,
       LoanAmount: l.loanamount,
     }));
