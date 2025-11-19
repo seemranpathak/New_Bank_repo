@@ -1,28 +1,116 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { supabase } from "../../supabase";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 
-export default function LeadContacts() {
+import * as XLSX from "xlsx";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
+
+interface Leads {
+  leadid: number;
+  loanamount: number;
+  custname: string;
+  loantype: string;
+  bankid: number;
+  createdt: string;
+}
+
+export default function LeadContacts({
+  fileType,
+  trigger,
+}: {
+  fileType: "excel" | "pdf" | null;
+  trigger: number;
+}) {
   const [startDate, setStartDate] = useState<Date | null>(null);
   const [endDate, setEndDate] = useState<Date | null>(null);
+  const [fieldType, setFieldType] = useState<"all" | "only-applicant" | null>(
+    null
+  );
+
+  const [leads, setLeads] = useState<Leads[]>([]);
 
   const [showStartCal, setShowStartCal] = useState(false);
   const [showEndCal, setShowEndCal] = useState(false);
 
+  const fetchLeads = async () => {
+    const { data, error } = await supabase
+      .from("Leads")
+      .select("leadid, loanamount, custname, loantype, bankid, createdt");
+
+    if (!error && data) setLeads(data);
+  };
+
+  useEffect(() => {
+    fetchLeads();
+  }, []);
+
+  // ---------------- EXPORT FUNCTION ----------------
+  const generateReport = () => {
+    if (!startDate || !endDate || !fileType || !fieldType) {
+      alert("Please select dates, fields and file type.");
+      return;
+    }
+
+    const start = startDate.getTime();
+    const end = endDate.getTime();
+
+    const filtered = leads.filter((l) => {
+      const leadTime = new Date(l.createdt).getTime();
+      return leadTime >= start && leadTime <= end;
+    });
+
+    const rows = filtered.map((l) => ({
+      ContactType:
+        fieldType === "only-applicant"
+          ? "Applicant/Co-Applicant"
+          : "All Fields",
+      Name: l.custname,
+      Phone: "N/A",
+      Bank: l.bankid,
+      LoanType: l.loantype,
+      LoanAmount: l.loanamount,
+    }));
+
+    // Excel
+    if (fileType === "excel") {
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Leads");
+      XLSX.writeFile(wb, "Lead_Report.xlsx");
+    }
+
+    // PDF
+    if (fileType === "pdf") {
+      const pdf = new jsPDF();
+      autoTable(pdf, {
+        head: [["Contact Type", "Name", "Phone", "Bank", "Loan Type", "Loan Amount"]],
+        body: rows.map((r: any) => Object.values(r)),
+      });
+      pdf.save("Lead_Report.pdf");
+    }
+  };
+
+  // Trigger export from parent
+  useEffect(() => {
+    if (trigger > 0) generateReport();
+  }, [trigger]);
+
   return (
     <div>
-      <h6 className="text-2xl font-semibold text-indigo-600">Select Date Range:</h6>
+      <h6 className="text-2xl font-semibold text-indigo-600">
+        Select Date Range:
+      </h6>
 
       <div className="w-[50%]">
         <div className="flex justify-between w-full items-center mb-6">
-
-          {/* ---------------- START DATE ---------------- */}
+          {/* START DATE */}
           <span className="text-start w-[50%] p-1 flex flex-col relative">
-            <label htmlFor="startDate">Start Date:</label>
+            <label>Start Date:</label>
 
             <input
               className="border p-2 rounded"
-              id="startDate"
               type="text"
               value={startDate ? startDate.toISOString().split("T")[0] : ""}
               onClick={() => {
@@ -33,16 +121,13 @@ export default function LeadContacts() {
             />
 
             {showStartCal && (
-              <div
-                className="absolute top-[75px] z-50"
-                onClick={(e) => e.stopPropagation()}
-              >
+              <div className="absolute top-[75px] z-50">
                 <DatePicker
                   selected={startDate}
                   onChange={(date) => {
                     setStartDate(date);
                     setShowStartCal(false);
-                    setEndDate(null); // reset end date because old one might become invalid
+                    setEndDate(null);
                   }}
                   inline
                 />
@@ -50,17 +135,16 @@ export default function LeadContacts() {
             )}
           </span>
 
-          {/* ---------------- END DATE ---------------- */}
+          {/* END DATE */}
           <span className="text-start w-[50%] p-1 flex flex-col relative">
-            <label htmlFor="endDate">End Date:</label>
+            <label>End Date:</label>
 
             <input
               className="border p-2 rounded"
-              id="endDate"
               type="text"
               value={endDate ? endDate.toISOString().split("T")[0] : ""}
               onClick={() => {
-                if (!startDate) return; // don't open unless start date is chosen
+                if (!startDate) return;
                 setShowEndCal(true);
                 setShowStartCal(false);
               }}
@@ -68,17 +152,14 @@ export default function LeadContacts() {
             />
 
             {showEndCal && (
-              <div
-                className="absolute top-[75px] z-50"
-                onClick={(e) => e.stopPropagation()}
-              >
+              <div className="absolute top-[75px] z-50">
                 <DatePicker
                   selected={endDate}
                   onChange={(date) => {
                     setEndDate(date);
                     setShowEndCal(false);
                   }}
-                  minDate={startDate || undefined}  // disables all dates before start date
+                  minDate={startDate || undefined}
                   inline
                 />
               </div>
@@ -86,18 +167,28 @@ export default function LeadContacts() {
           </span>
         </div>
 
-        {/* ---------------- RADIO OPTIONS ---------------- */}
-        <label className="text-2xl font-semibold text-indigo-600" htmlFor="fields">
+        {/* FIELD TYPE */}
+        <label className="text-2xl font-semibold text-indigo-600">
           Fields:
         </label>
 
         <div className="mt-2 text-lg text-gray-600 space-x-2">
-          <input id="all-fields" type="radio" name="fields" />
+          <input
+            id="all-fields"
+            type="radio"
+            name="fields"
+            onChange={() => setFieldType("all")}
+          />
           <label htmlFor="all-fields">All Fields</label>
         </div>
 
         <div className="mt-2 text-lg text-gray-600 space-x-2">
-          <input id="some-fields" type="radio" name="fields" />
+          <input
+            id="some-fields"
+            type="radio"
+            name="fields"
+            onChange={() => setFieldType("only-applicant")}
+          />
           <label htmlFor="some-fields">Only Applicant & Co-Applicant</label>
         </div>
       </div>
