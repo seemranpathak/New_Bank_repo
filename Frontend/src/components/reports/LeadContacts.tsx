@@ -60,6 +60,7 @@ export default function LeadContacts({
 
     if (!error && data) {
       setBanks(data);
+    if (!banks) console.log("There's no bank assigned to the Lead.");
 
       // Build map for quick lookup
       const map: Record<string, string> = {};
