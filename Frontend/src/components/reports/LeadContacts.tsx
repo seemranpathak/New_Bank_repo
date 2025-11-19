@@ -127,11 +127,11 @@ export default function LeadContacts({
 
   return (
     <div>
-      <h6 className="text-2xl font-semibold text-indigo-600">
+      <h6 className="text-lg font-semibold text-gray-600">
         Select Date Range:
       </h6>
 
-      <div className="w-[50%]">
+      <div className="w-[40%]">
         <div className="flex justify-between w-full items-center mb-6">
           {/* START DATE */}
           <span className="text-start w-[50%] p-1 flex flex-col relative">
@@ -196,7 +196,7 @@ export default function LeadContacts({
         </div>
 
         {/* FIELD TYPE */}
-        <label className="text-2xl font-semibold text-indigo-600">
+        <label className="text-lg font-semibold text-gray-600">
           Fields:
         </label>
 

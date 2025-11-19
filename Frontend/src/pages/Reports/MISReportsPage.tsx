@@ -14,13 +14,13 @@ export default function MISReportsPage() {
   const tabs = [
     { id: "select", label: "Select File Type" },
     { id: "lead-contacts", label: "Lead Contacts" },
-    { id: "bill-details", label: "Bill Details" },
-    { id: "bill-details-lite", label: "Bill Details (Lite)" },
+    { id: "bill-details", label: "Bill Details - - - - - comming soon" },
+    { id: "bill-details-lite", label: "Bill Details (Lite) - - - - - comming soon" },
     { id: "employee-details", label: "Employee Details" },
-    { id: "inactive-bank-branches", label: "Inactive Bank Branches" },
-    { id: "task-report", label: "Task Report" },
-    { id: "profit-loss", label: "Profit & Loss" },
-    { id: "courier-charges", label: "Courier Charges" },
+    { id: "inactive-bank-branches", label: "Inactive Bank Branches - - - - - comming soon" },
+    { id: "task-report", label: "Task Report - - - - - comming soon" },
+    { id: "profit-loss", label: "Profit & Loss - - - - - comming soon" },
+    { id: "courier-charges", label: "Courier Charges - - - - - comming soon" },
   ];
 
   const [showDropdown, setShowDropdown] = useState(false);
@@ -52,22 +52,24 @@ export default function MISReportsPage() {
         <h3 className="text-2xl text-indigo-600 font-bold">MIS Reports</h3>
       </div>
 
-      <div className="w-full flex justify-between">
+      <div className="w-full flex justify-between items-center">
         {/* REPORT SELECTOR */}
-        <div className="relative w-[45%]">
-          <h5 className="text-lg font-semibold text-gray-600 mt-4 mb-2">
-            Select Reports:
-          </h5>
+        <div className="relative w-[45%] flex">
+          <div className="w-full flex items-center">
+            <h5 className="text-lg font-semibold text-gray-600 mr-2">
+              Select Reports:
+            </h5>
 
-          <button
-            onClick={() => setShowDropdown((p) => !p)}
-            className="border w-full p-3 rounded flex justify-between items-center text-gray-600"
-          >
-            <p>{tabs.find((t) => t.id === selectedTab)?.label}</p>
-            <p className="text-[11px]">
-              <FaChevronDown />
-            </p>
-          </button>
+            <button
+              onClick={() => setShowDropdown((p) => !p)}
+              className="border p-3 rounded flex justify-between items-center text-gray-600 w-[70%]"
+              >
+              <p>{tabs.find((t) => t.id === selectedTab)?.label}</p>
+              <p className="text-[11px]">
+                <FaChevronDown />
+              </p>
+            </button>
+          </div>
 
           {showDropdown && (
             <div className="absolute top-full left-0 w-full bg-white z-20 shadow border mt-1 rounded">
@@ -88,7 +90,7 @@ export default function MISReportsPage() {
         </div>
 
         {/* FILE TYPE */}
-        <div className="w-[45%]">
+        <div className="w-[15%] flex flex-col justify-center items-center">
           <label className="text-gray-600 text-lg font-semibold">
             Select File Type:
           </label>
@@ -119,10 +121,12 @@ export default function MISReportsPage() {
             </div>
           </div>
 
+        </div>
+        <div className="w-[30%] flex justify-center">
           <button
-            className="bg-green-500 text-white hover:bg-green-600 p-2 px-3 mt-5 rounded"
+            className="bg-green-500 text-white hover:bg-green-600 p-2 px-3  rounded"
             onClick={handleGenerate}
-          >
+            >
             Generate Report
           </button>
         </div>
@@ -136,7 +140,9 @@ export default function MISReportsPage() {
 
         {selectedTab === "bill-details" && <BillDetails />}
         {selectedTab === "bill-details-lite" && <BillDetailsLite />}
-        {selectedTab === "employee-details" && <EmployeeDetails />}
+        {selectedTab === "employee-details" && (
+          <EmployeeDetails fileType={fileType} trigger={trigger} />
+        )}
         {selectedTab === "inactive-bank-branches" && <InactiveBankBranches />}
         {selectedTab === "task-report" && <TaskReport />}
         {selectedTab === "profit-loss" && <ProfitAndLoss />}
