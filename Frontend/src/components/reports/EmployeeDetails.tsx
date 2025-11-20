@@ -182,7 +182,7 @@ export default function EmployeeDetails({
         />
         <label htmlFor="fo" className="ml-2">Field-Officer</label>
       </div>
-
+{/* 
       <div className="mt-6">
         <h5 className="font-semibold text-indigo-600 mb-2">
           Filtered Employees:
@@ -209,7 +209,7 @@ export default function EmployeeDetails({
             <p>Salary: {u.base_salary}</p>
           </div>
         ))}
-      </div>
+      </div> */}
     </div>
   );
 }

@@ -18,7 +18,7 @@ export interface User {
   pincode: number | null;
   gender: string;
   mobile1: number;
-  status: number;
+  status: string;
   webaccess: number;
   agreement: number;
   dob: string;
@@ -47,6 +47,15 @@ export default function ViewUsersPage() {
   const [deleteUser, setDeleteUser] = useState<User | null>(null);
   const { selectedUser, setSelectedUser } = useSelectedUser();
   const modalRef = useRef<HTMLDivElement | null>(null);
+  const [currentUserType, setCurrentUserType] = useState<string | null>(null);
+
+useEffect(() => {
+  const getUserType = async () => {
+    const { data } = await supabase.auth.getUser();
+    setCurrentUserType(data?.user?.app_metadata?.usertype || null);
+  };
+  getUserType();
+}, []);
 
   useEffect(() => {
   const handleClickOutside = (event: MouseEvent) => {
@@ -138,8 +147,8 @@ export default function ViewUsersPage() {
         <div className="p-8 h-full">
           {/* Header & Filter */}
           <div className="flex justify-between mb-6 border-b items-center">
-            <h2 className="text-4xl font-bold text-indigo-600 mb-5">View Users</h2>
-            <div className="mb-6">
+            <h2 className="text-2xl font-bold text-indigo-600 mb-1">View Users</h2>
+            <div className="mb-3">
               <select
                 value={filter}
                 onChange={(e) => setFilter(e.target.value)}
@@ -162,15 +171,15 @@ export default function ViewUsersPage() {
             <p className="text-gray-500">No users found.</p>
           ) : (
             <div className="overflow-x-auto min-h-[70vh] rounded-xl">
-              <table className="min-w-full border w-full border-gray-200 rounded-lg">
-                <thead className="bg-indigo-600 text-white ">
+              <table className="min-w-full border w-full border-gray-200 rounded-lg text-[15px] ">
+                <thead className="bg-indigo-600 text-white">
                   <tr className="">
                     <th className="text-center py-2">Sr No.</th>
-                    <th className="text-center py-2">Name</th>
-                    <th className="text-center py-2">User Type</th>
-                    <th className="text-center py-2">Mobile</th>
-                    <th className="text-center py-2">State</th>
-                    <th className="text-center py-2">Status</th>
+                    <th className="text-left px-10 py-2">Name</th>
+                    <th className="text-left px-5 py-2">User Type</th>
+                    <th className="text-left px-5 py-2">Mobile</th>
+                    <th className="text-left px-5 py-2">State</th>
+                    <th className="text-left px-5 py-2">Status</th>
                     <th className="text-center py-2">Actions</th>
                   </tr>
                 </thead>
@@ -178,17 +187,17 @@ export default function ViewUsersPage() {
                   {filteredUsers.map((u, index) => (
                     <tr
                       key={u.userid}
-                      className="border-b hover:bg-gray-50 cursor-pointer even:bg-indigo-50"
+                      className="border-b hover:bg-gray-50 cursor-pointer even:bg-indigo-50 "
                       onClick={() => setSelectedUser(u)}
                     >
-                      <td className="text-center py-2">{index + 1}</td>
-                      <td className="text-center py-2">{u.name}</td>
-                      <td className="text-center py-2">{u.usertype}</td>
-                      <td className="text-center py-2">{u.mobile1}</td>
-                      <td className="text-center py-2">{u.state}</td>
-                      <td className="text-center py-2">{u.status}</td>
-                      <td className="text-center py-2">
-                        <div className="relative inline-block text-left">
+                      <td className="text-center py-2 w-[5%]">{index + 1}.</td>
+                      <td className=" py-2 px-10 w-[15%]">{u.name}</td>
+                      <td className="text-left px-5 py-2 w-[15%]">{u.usertype}</td>
+                      <td className="text-left px-5 py-2 w-[10%]">{u.mobile1}</td>
+                      <td className="text-left px-5 py-2 w-[10%]">{u.state}</td>
+                      <td className="text-left px-5 py-2 w-[5%]">{u.status}</td>
+                      <td className="text-center py-2 w-[10%]">
+                        <div className=" inline-block text-left">
                           <button
                             type="button"
                             className="inline-flex justify-center w-full px-7 py-1 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 focus:outline-none"
@@ -201,7 +210,7 @@ export default function ViewUsersPage() {
                           </button>
 
                           {openDropdownUserId === u.userid && (
-                            <div className="origin-top-right absolute right-0 transform -translate-x-[-5px] mt-2 w-36 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-10 opacity-0 animate-fadeIn">
+                            <div className=" absolute mt-2 w-[120px] rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-10 opacity-0 animate-fadeIn">
                               <div className="py-1">
                                 <button
                                   className="w-full px-4 py-2 text-gray-700 hover:bg-gray-100 text-center"
@@ -232,7 +241,55 @@ export default function ViewUsersPage() {
                                     <div className="border w-[50%] mx-auto my-1" />
                                   </>
                                 )}
+                                {/* Activate / Deactivate – only for Admin + HOD */}
+                                {["admin", "HOD"].includes(currentUserType || "") && (
+                                  <>
+                                    <button
+                                      className="w-full px-4 py-2 text-gray-700 hover:bg-gray-100 text-center"
+                                      onClick={async (e) => {
+                                        e.stopPropagation();
+                                        setOpenDropdownUserId(null);
+                                        if (!u.userid) return;
 
+                                        try {
+                                          const { data: { session } } = await supabase.auth.getSession();
+                                          if (!session?.access_token) throw new Error("Not authenticated");
+
+                                          const res = await fetch(
+                                            "https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/User-status-manager",
+                                            {
+                                              method: "POST",
+                                              headers: {
+                                                "Content-Type": "application/json",
+                                                Authorization: `Bearer ${session.access_token}`
+                                              },
+                                              body: JSON.stringify({ userid: u.userid })
+                                            }
+                                          );
+
+                                          const data = await res.json();
+                                          if (!res.ok) throw new Error(data.error || "Failed to toggle status");
+
+                                          // Update local state so UI updates immediately
+                                          setUsers(prev =>
+                                            prev.map(user =>
+                                              user.userid === u.userid ? { ...user, status: data.status } : user
+                                            )
+                                          );
+
+                                          toast.success(data.message);
+                                        } catch (err) {
+                                          console.error("Toggle failed:", err);
+                                          toast.error("Failed to toggle status");
+                                        }
+                                      }}
+                                    >
+                                      {u.status === "active" ? "Deactivate" : "Activate"}
+                                    </button>
+
+                                    <div className="border w-[50%] mx-auto my-1" />
+                                  </>
+                                )}
                                 {/* Delete button only */}
                                 <button
                                   className="w-full text-center px-4 py-2 text-red-500 hover:bg-gray-100 disabled:opacity-50"

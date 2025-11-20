@@ -17,7 +17,7 @@ export default function MISReportsPage() {
     { id: "bill-details", label: "Bill Details - - - - - comming soon" },
     { id: "bill-details-lite", label: "Bill Details (Lite) - - - - - comming soon" },
     { id: "employee-details", label: "Employee Details" },
-    { id: "inactive-bank-branches", label: "Inactive Bank Branches - - - - - comming soon" },
+    { id: "inactive-bank-branches", label: "Inactive Bank Branches" },
     { id: "task-report", label: "Task Report - - - - - comming soon" },
     { id: "profit-loss", label: "Profit & Loss - - - - - comming soon" },
     { id: "courier-charges", label: "Courier Charges - - - - - comming soon" },
@@ -143,7 +143,9 @@ export default function MISReportsPage() {
         {selectedTab === "employee-details" && (
           <EmployeeDetails fileType={fileType} trigger={trigger} />
         )}
-        {selectedTab === "inactive-bank-branches" && <InactiveBankBranches />}
+        {selectedTab === "inactive-bank-branches" && (
+          <InactiveBankBranches fileType={fileType} trigger={trigger} />
+        )}
         {selectedTab === "task-report" && <TaskReport />}
         {selectedTab === "profit-loss" && <ProfitAndLoss />}
         {selectedTab === "courier-charges" && <CourierCharges />}
