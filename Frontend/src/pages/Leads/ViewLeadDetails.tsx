@@ -7,7 +7,7 @@ import LeadDocuments from "../../components/leads/LeadDocuments";
 import LeadsNav from "../../components/leads/LeadsNav";
 import Tasks from "../../components/leads/Tasks";
 import Communications from "../../components/leads/Communications";
-import LegalInfo from "../../components/leads/LegalInfo";
+import LegalInfo from "../../components/leads/LegalInfo/LegalInfo";
 import Reports from "../../components/leads/Reports";
 
 export default function ViewLeadDetails() {

@@ -15,15 +15,15 @@ export default function LeadsNav({ active, setActive }: LeadNavProps) {
   ];
 
   return (
-    <div className="w-[98%] shadow border rounded-full flex justify-center items-center mt-5 p-2 mx-auto">
-        <nav className="w-[100%] h-[50px] flex justify-around  mx-auto">
+    <div className="w-[100%]  flex justify-center items-center mt-5  mx-auto border-b">
+        <nav className="w-[100%] h-[50px] flex   mx-auto ">
         {tabs.map((tab) => (
             <motion.button
             key={tab.id}
             onClick={() => setActive(tab.id)}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            className={`relative border w-[19%] text-[17px] rounded-full transition-all duration-300 ${
+            className={`relative border px-8 text-[15px] rounded-t-lg transition-all duration-300  ${
                 active === tab.id
                 ? "bg-indigo-600 text-white"
                 : "bg-white text-gray-700 hover:bg-indigo-600 hover:text-white"
