@@ -145,23 +145,23 @@ export default function GroupsPage() {
   return (
     <section className="w-full min-h-[100vh] p-8 bg-white border shadow rounded-3xl animate-fadeIn">
       <div className="border-b w-full pb-6 mb-6 flex justify-between items-center">
-        <h3 className="text-4xl text-indigo-600 font-bold">Groups</h3>
+        <h3 className="text-2xl text-indigo-600 font-bold">Groups</h3>
         <button
           onClick={() => setShowAddModal(true)}
-          className="bg-green-500 text-white px-3 py-2 rounded-lg"
+          className="bg-green-500 text-white px-3 py-2 rounded-lg text-[15px]"
         >
           Add Group
         </button>
       </div>
 
       <div>
-        <table className="w-full border rounded-t-xl overflow-hidden">
+        <table className="w-full border rounded-t-xl overflow-hidden text-[15px]">
           <thead className="bg-indigo-600 text-white">
             <tr>
-              <th className="p-1">Sr No.</th>
-              <th className="p-2">Group Name</th>
-              <th className="p-2">Created by</th>
-              <th className="p-2">Created at</th>
+              <th className="p-1 ">Sr No.</th>
+              <th className="p-2 text-left px-10">Group Name</th>
+              <th className="p-2 text-left px-10">Created by</th>
+              <th className="p-2 text-left px-10">Created at</th>
               <th className="p-2">Actions</th>
             </tr>
           </thead>
@@ -169,10 +169,10 @@ export default function GroupsPage() {
           <tbody>
             {groups.map((group, index) => (
               <tr key={group.group_id} className="even:bg-indigo-50 text-center">
-                <td className="p-2">{index + 1}</td>
-                <td className="p-2">{group.group_name}</td>
-                <td className="p-2">{group.createdby_name}</td>
-                <td className="p-2">
+                <td className="p-2 w-[10%] ">{index + 1}</td>
+                <td className="p-2 w-[25%] text-left px-10">{group.group_name}</td>
+                <td className="p-2 w-[25%] text-left px-10">{group.createdby_name}</td>
+                <td className="p-2 w-[20%] text-left px-10">
                   {new Date(group.created_dt).toLocaleString("en-IN", {
                     year: "numeric",
                     month: "short",
@@ -181,7 +181,7 @@ export default function GroupsPage() {
                     minute: "2-digit",
                   })}
                 </td>
-                <td className="">
+                <td className="w-[20%]">
                   <div className="space-x-1">
                     <button
                      onClick={()=>navigate(`/group-details/${group.group_id}`)}

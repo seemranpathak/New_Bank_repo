@@ -71,12 +71,12 @@ export default function ViewLeads() {
     <section className="w-full mx-auto h-[100%] border rounded-3xl shadow">
       <div className="bg-white rounded-3xl shadow-lg p-8">
         <div className="flex justify-between items-center border-b mb-6">
-          <h2 className="text-4xl font-bold text-indigo-600 mb-4 w-[70%]">
+          <h2 className="text-2xl font-bold text-indigo-600 mb-4 w-[70%]">
             View Leads
           </h2>
 
           {/* Filter Dropdown */}
-          <div className="w-[40%] flex justify-end items-center">
+          <div className="w-[40%] flex justify-end items-center text-[15px]">
             <div className="mb-6">
               {/* <label htmlFor="filterLeadStatus" className="block mb-2 text-gray-700 font-medium text-center">
                 
@@ -104,14 +104,14 @@ export default function ViewLeads() {
           <p className="text-gray-500">No leads found.</p>
         ) : (
           <div className="overflow-x-auto rounded-xl">
-            <table className="w-full border border-gray-300 border-seperate text-center rounded-xl ">
+            <table className="w-full border border-gray-300 border-seperate text-center rounded-xl text-[15px]">
               <thead className="bg-indigo-600 text-white">
                 <tr>
                   <th className="px-4 py-2">Sr No.</th>
-                  <th className="px-4 py-2">Created At</th>
-                  <th className="px-4 py-2 text-center">Lead ID</th>
-                  <th className="px-4 py-2">Title</th>
-                  <th className="px-4 py-2">Status</th>
+                  <th className="px-10 py-2 text-left">Created At</th>
+                  <th className=" py-2 text-left">Lead ID</th>
+                  <th className=" py-2 text-left">Title</th>
+                  <th className=" py-2 text-left">Status</th>
                   <th className="px-4 py-2">Actions</th>
                 </tr>
               </thead>
@@ -121,12 +121,12 @@ export default function ViewLeads() {
                     key={lead.leadid}
                     className="border-b hover:bg-gray-50 cursor-pointer"
                   >
-                    <td className="px-4 py-2">{++index}</td>
-                    <td className="px-4 py-2">{new Date(lead.createdt).toLocaleDateString()}</td>
-                    <td className="px-4 py-2">{lead.leadid}</td>
-                    <td className="px-4 py-2">{lead.custname}</td>
-                    <td className="px-4 py-2">{lead.leadstatus}</td>
-                    <td className="px-4 py-2">
+                    <td className="text-center w-[10%] py-2">{++index}</td>
+                    <td className="text-left w-[20%] py-2 px-10">{new Date(lead.createdt).toLocaleDateString()}</td>
+                    <td className="text-left py-2 w-[10%]">{lead.leadid}</td>
+                    <td className="text-left py-2 w-[30%]">{lead.custname}</td>
+                    <td className="w-[15%] text-left py-2">{lead.leadstatus}</td>
+                    <td className=" py-2">
                       <button
                         onClick={() => navigate(`/view-lead/${lead.leadid}`)}
                         className="px-3 py-1 bg-indigo-600 text-white rounded-md hover:bg-indigo-700"

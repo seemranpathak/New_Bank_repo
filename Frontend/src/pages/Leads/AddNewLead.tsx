@@ -78,7 +78,7 @@ export default function AddNewLead() {
   return (
   <section className="w-[100%] m-0 mx-auto rounded-3xl border shadow ">
     <div className="bg-white w-[100%] rounded-3xl  p-8">
-      <h2 className="text-4xl font-bold text-indigo-600 mb-8 border-b pb-4">
+      <h2 className="text-2xl font-bold text-indigo-600 mb-8 border-b pb-4">
         Add New Lead
       </h2>
 
@@ -86,7 +86,7 @@ export default function AddNewLead() {
         
         {/* Section 1: Lead Info */}
         <div>
-          <h3 className="text-xl font-semibold text-gray-800 mb-4">Lead Information</h3>
+          <h3 className="text-md font-semibold text-gray-800 mb-4">Lead Information</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {[
               // { label: "User ID", name: "userid", type: "number" },
@@ -96,7 +96,7 @@ export default function AddNewLead() {
               { label: "Lead Type", name: "leadtype", type: "text" },
             ].map((field) => (
               <div key={field.name}>
-                <label htmlFor="formField" className="block text-sm font-medium text-gray-600 mb-1">
+                <label htmlFor="formField" className="block text-sm font-medium text-gray-700 mb-1">
                   {field.label}
                 </label>
                 <input
@@ -112,7 +112,7 @@ export default function AddNewLead() {
 
             {/* Type of Work Dropdown */}
             <div>
-              <label htmlFor="typeOfWork"  className="block text-sm font-medium text-gray-600 mb-1">
+              <label htmlFor="typeOfWork"  className="block text-sm font-medium text-gray-700 mb-1">
                 Type of Work
               </label>
               <select
@@ -139,34 +139,12 @@ export default function AddNewLead() {
                 <option value="Vetting Report">Vetting Report</option>
               </select>
             </div>
-
-            {/* Lead Status Dropdown
-            <div>
-              <label htmlFor="leadStatus"  className="block text-sm font-medium text-gray-600 mb-1">
-                Lead Status
-              </label>
-              <select
-                id="leadStatus"
-                name="leadstatus"
-                value={formData.leadstatus}
-                onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-400 focus:outline-none"
-                required
-              >
-                <option value="">Select Status</option>
-                <option value="Pending">Pending</option>
-                <option value="In Progress">In Progress</option>
-                <option value="Completed">Completed</option>
-                <option value="On Hold">On Hold</option>
-                <option value="Cancelled">Cancelled</option>
-              </select>
-            </div> */}
           </div>
         </div>
 
         {/* Section 2: Customer Info */}
         <div>
-          <h3 className="text-xl font-semibold text-gray-800 mb-4">Customer Information</h3>
+          <h3 className="text-md font-semibold text-gray-800 mb-4">Customer Information</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {[
               { label: "Customer Name", name: "custname", type: "text" },
@@ -175,7 +153,7 @@ export default function AddNewLead() {
               { label: "Customer PAN", name: "custpan", type: "text" },
             ].map((field) => (
               <div key={field.name}>
-                <label htmlFor="formField2" className="block text-sm font-medium text-gray-600 mb-1">
+                <label htmlFor="formField2" className="block text-sm font-medium text-gray-700 mb-1">
                   {field.label}
                 </label>
                 <input
@@ -193,7 +171,7 @@ export default function AddNewLead() {
 
         {/* Section 3: Description */}
         <div>
-          <label htmlFor="leadDescription" className="text-xl font-semibold text-gray-800 mb-4">Lead Description</label>
+          <label htmlFor="leadDescription" className="text-md font-semibold text-gray-800 mb-4">Lead Description</label>
           <textarea
             id="leadDescription"
             name="leaddes"
@@ -208,7 +186,7 @@ export default function AddNewLead() {
         <div className="flex justify-end">
           <button
             type="submit"
-            className="px-8 py-3 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-400 transition duration-200"
+            className="px-8 py-3 bg-indigo-700 text-white font-medium rounded-lg hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-400 transition duration-200"
           >
             Add Lead
           </button>

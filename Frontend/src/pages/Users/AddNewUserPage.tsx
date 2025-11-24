@@ -106,21 +106,21 @@ const AddNewUserPage = () => {
 
   return (
     <div className=" w-[100%] bg-white  shadow-lg rounded-3xl border p-6 ">
-      <h3 className="text-4xl border-b pb-6 font-semibold text-indigo-600 pt-3">
+      <h3 className="text-2xl border-b pb-6 font-semibold text-indigo-600 pt-3">
         Add New User
       </h3>
       <div className="flex justify-center items-center h-[100%] p-5">
         {phase === 1 && (
           <form
             onSubmit={handlePhase1Submit}
-            className="space-y-6  rounded-lg shadow-lg w-[40%] border"
+            className="space-y-6  rounded-lg shadow-lg w-[35%] border"
           >
             <div className="bg-indigo-600  p-3 text-white rounded-t-lg">
-            <h2 className="text-2xl font-bold ">Phase 1: Register New User</h2>
+            <h2 className="text-[16px] font-bold ">Register New User</h2>
             </div>
-            <div className="p-3 space-y-4">
+            <div className="p-3 space-y-4 text-[15px]">
               <div>
-                <label htmlFor="email" className="text-lg font-semibold">Email</label>
+                <label htmlFor="email" className=" font-semibold">Email</label>
                 <input
                   id="email"
                   type="email"
@@ -134,7 +134,7 @@ const AddNewUserPage = () => {
               </div>
 
               <div>
-                <label htmlFor="password" className="text-lg font-semibold">Password</label>
+                <label htmlFor="password" className=" font-semibold">Password</label>
                 <input
                   id="password"
                   type="password"
@@ -148,7 +148,7 @@ const AddNewUserPage = () => {
               </div>
 
               <div>
-                <label htmlFor="name" className="text-lg font-semibold">Name</label>
+                <label htmlFor="name" className=" font-semibold">Name</label>
                 <input
                   id="name"
                   type="text"
@@ -161,7 +161,7 @@ const AddNewUserPage = () => {
               </div>
 
               <div>
-                <label htmlFor="usertype" className="text-lg font-semibold ">User Type</label>
+                <label htmlFor="usertype" className=" font-semibold ">User Type</label>
                 <select
                   id="usertype"
                   name="usertype"
@@ -189,7 +189,7 @@ const AddNewUserPage = () => {
             <div className="w-[100%] flex justify-center pt-4">
               <button
                 type="submit"
-                className="bg-indigo-600 text-white w-full px-4 py-3 rounded-b-lg text-lg hover:bg-indigo-700"
+                className="bg-indigo-600 text-white w-full px-4 py-3 rounded-b-lg hover:bg-indigo-700"
               >
                 Add User
               </button>

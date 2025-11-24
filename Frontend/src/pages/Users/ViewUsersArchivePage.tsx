@@ -115,7 +115,7 @@ export default function UsersArchivePage() {
   return (
     <section className="min-h-[100vh] p-8 bg-white shadow border rounded-3xl opacity-0 animate-fadeIn">
       <div className="border-b pb-6 mb-6 flex justify-between items-center">
-        <h3 className="text-4xl text-indigo-600 font-bold">Users Archive</h3>
+        <h3 className="text-2xl text-indigo-600 font-bold">Users Archive</h3>
       </div>
 
       <div className="overflow-x-auto min-h-[70vh] rounded-xl">
@@ -124,26 +124,26 @@ export default function UsersArchivePage() {
         ) : archivedUsers.length === 0 ? (
           <p className="text-gray-500">No archived users found.</p>
         ) : (
-          <table className="min-w-full border border-gray-200 rounded-lg">
+          <table className="min-w-full border border-gray-200 rounded-lg text-[14px]">
             <thead className="bg-indigo-600 text-white">
               <tr>
-                <th className="text-center py-2 px-3">Sr No.</th>
-                <th className="text-center py-2 px-3">Name</th>
-                <th className="text-center py-2 px-3">User Type</th>
-                <th className="text-center py-2 px-3">Mobile</th>
-                <th className="text-center py-2 px-3">Status</th>
-                <th className="text-center py-2 px-3">Actions</th>
+                <th className="text-center py-2">Sr No.</th>
+                <th className="text-left px-10 py-2">Name</th>
+                <th className="text-left px-5 py-2">User Type</th>
+                <th className="text-left px-5 py-2">Mobile</th>
+                <th className="text-left px-5 py-2">Status</th>
+                <th className="text-center py-2">Actions</th>
               </tr>
             </thead>
             <tbody>
               {archivedUsers.map((u, index) => (
                 <tr key={u.userid} className="border-b hover:bg-gray-50">
-                  <td className="text-center py-2 px-3">{index + 1}</td>
-                  <td className="text-center py-2 px-3">{u.name}</td>
-                  <td className="text-center py-2 px-3">{u.usertype}</td>
-                  <td className="text-center py-2 px-3">{u.mobile1}</td>
-                  <td className="text-center py-2 px-3 text-red-500">{u.status}</td>
-                  <td className="text-center py-2 px-3 relative">
+                   <td className="text-center py-2 w-[10%]">{index + 1}.</td>
+                    <td className=" py-2 px-10 w-[25%]">{u.name}</td>
+                    <td className="text-left px-5 py-2 w-[20%]">{u.usertype}</td>
+                    <td className="text-left px-5 py-2 w-[15%]">{u.mobile1}</td>
+                    <td className="text-left px-5 py-2 w-[10%] text-red-500">{u.status}</td>
+                  <td className="text-center py-2 W-[10%] relative">
                     <button
                       onClick={() => handleToggle(u.userid)}
                       className="text-white bg-indigo-600 w-[100px] rounded py-1 hover:underline"
