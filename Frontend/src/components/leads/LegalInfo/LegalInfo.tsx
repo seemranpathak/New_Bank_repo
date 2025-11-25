@@ -70,7 +70,7 @@ export default function LegalInfo() {
   };
 
   return (
-    <div className="h-full w-full">
+    <div className="h-full w-full ">
       <LegalInfoNav
         active={active}
         setActive={setActive}
