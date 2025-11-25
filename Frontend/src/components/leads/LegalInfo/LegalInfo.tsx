@@ -21,7 +21,7 @@ import ObservationAndRemark from "./ObservationAndRemark";
 export default function LegalInfo() {
   const { lead } = useLeadContext();
 
-  const [active, setActive] = useState("legal-details");
+  const [active, setActive] = useState("");
 
   const renderComponent = () => {
     switch (active) {
@@ -77,7 +77,7 @@ export default function LegalInfo() {
         workType={lead?.typeofwork}
       />
 
-      <div className="h-[calc(100%-60px)] p-4 overflow-y-auto">
+      <div className="h-[calc(100%-60px)] ml-3 w-[100%] overflow-y-auto">
         {renderComponent()}
       </div>
     </div>

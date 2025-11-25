@@ -7,6 +7,7 @@ interface Banks{
   companybranch: string;
   usertype: string;
   auth_id: string;
+  add1: string;
 }
 
 export default function PropertyOwners() {
@@ -15,7 +16,7 @@ export default function PropertyOwners() {
   const fetchBanks = async () =>{
     const { data, error} = await supabase
     .from("Users")
-    .select("userid, companyname, companybranch, usertype, auth_id")
+    .select("userid, companyname, companybranch, add1, usertype, auth_id")
     .eq("usertype", "Bank");
 
   if (data && !error){
@@ -28,9 +29,9 @@ export default function PropertyOwners() {
   },[banks]);
 
   return (
-    <div className=" h-full ml-5 flex justify-center ">
+    <div className="h-[100vh] w-[100%] text-[15px] ">
       {banks.map((b)=>(
-        <div className="w-full h-[50%] border">
+        <div className="w-[100%] h-[35%] border-x border-b">
           <div className="border-b h-[20%] w-full flex">
             <span className="w-[30%] border-r h-full flex items-center ml-5">
               <label htmlFor="bank-name">Bank Name</label>
@@ -52,7 +53,7 @@ export default function PropertyOwners() {
               <label htmlFor="bank-add">Bank Address</label>
             </span>
             <span className=" flex items-center ml-5">
-              <p></p>
+              <p>{b.add1}</p>
             </span>
           </div>
           <div className="border-b h-[20%] w-full flex">
@@ -75,6 +76,76 @@ export default function PropertyOwners() {
           </div>
         </div>
       ))}
+          <div className="w-full h-[45%] flex mt-10 justify-between items-center">
+            <div className="border w-[49%] h-full ">
+
+              <div className="flex w-full h-[40%] text-[15px] border-b">
+                <div className="w-[35%] border-r flex items-center">
+                  <label className=" mx-2" htmlFor="postal-add">Current Postal Address of Owners</label>
+                </div>
+                <div className="w-[65%] h-[98%] p-2">
+                  <textarea className="w-full h-full border" name="postal-add" id="postal-add"></textarea>
+                </div>
+              </div>
+
+              <div className="w-full h-[20%] border-b  text-[15px]">
+                <div className="w-[35%] h-[100%] border-r flex items-center">
+                  <label className="mx-2" htmlFor="owner-status">Status of Owner</label>
+                </div>
+                <div></div>
+              </div>
+
+              <div className="flex w-full h-[40%] text-[15px] ">
+                <div className="w-[35%] border-r flex items-center">
+                  <label className=" mx-2" htmlFor="postal-add">Property Address as per Registeration Record</label>
+                </div>
+                <div className="w-[65%] h-[98%] p-2">
+                <textarea className="w-full h-full border" name="postal-add" id="postal-add"></textarea>
+                </div>
+              </div>
+            </div>
+            <div className="border w-[49%] h-full ">
+
+            <div className="w-full h-[15%] border-b  text-[15px]">
+                <div className="w-full h-[100%]  flex items-center">
+                  <label className="mx-2" htmlFor="owner-status">Boundaries of Property</label>
+                </div>
+              </div>
+
+              <div className="flex w-full h-[42.5%] text-[15px] border-b">
+                <div className="w-[50%] h-full border-r">
+                <p className="text-[13px] h-[15%] ml-2">East</p>
+                <div className="w-[100%] h-[80%]  p-2">
+                  <textarea className="w-full h-full border" name="postal-add" id="postal-add"></textarea>
+                </div>
+                </div>
+                <div className="w-[50%] h-full border-r">
+                <p className="text-[13px] h-[15%] ml-2">West</p>
+                <div className="w-[100%] h-[80%]  p-2">
+                  <textarea className="w-full h-full border" name="postal-add" id="postal-add"></textarea>
+                </div>
+                </div>
+              </div>
+
+              <div className="flex w-full h-[42.5%] text-[15px] ">
+                <div className="w-[50%] h-full border-r">
+                <p className="text-[13px] h-[15%] ml-2">North</p>
+                <div className="w-[100%] h-[80%]  p-2">
+                  <textarea className="w-full h-full border" name="postal-add" id="postal-add"></textarea>
+                </div>
+                </div>
+                <div className="w-[50%] h-full border-r">
+                <p className="text-[13px] h-[15%] ml-2">South</p>
+                <div className="w-[100%] h-[80%]  p-2">
+                  <textarea className="w-full h-full border" name="postal-add" id="postal-add"></textarea>
+                </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="flex mt-10 justify-center">
+            <button className="bg-green-500 hover:bg-green-600 text-white  border px-3 py-1 rounded">Save</button>
+          </div>
 
     </div>
   )
