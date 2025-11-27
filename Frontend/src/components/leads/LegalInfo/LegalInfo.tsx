@@ -69,17 +69,17 @@ export default function LegalInfo() {
     }
   };
 
-  return (
-    <div className="h-full w-full ">
-      <LegalInfoNav
-        active={active}
-        setActive={setActive}
-        workType={lead?.typeofwork}
-      />
+return (
+  <div className="h-full w-full overflow-x-visible">
+    <LegalInfoNav
+      active={active}
+      setActive={setActive}
+      workType={lead?.typeofwork}
+    />
 
-      <div className="h-[calc(100%-60px)] ml-3 w-[100%] overflow-y-auto">
-        {renderComponent()}
-      </div>
+    <div className="h-full ml-3 w-full overflow-y-auto overflow-x-visible">
+      {renderComponent()}
     </div>
-  );
+  </div>
+);
 }

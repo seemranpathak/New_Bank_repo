@@ -3,28 +3,34 @@ import { Outlet } from "react-router-dom";
 import AppHeader from "./AppHeader";
 import Backdrop from "./Backdrop";
 import AppSidebar from "./AppSidebar";
-import AppFooter from "./AppFooter"
+import AppFooter from "./AppFooter";
 
 const LayoutContent: React.FC = () => {
   const { isExpanded, isHovered, isMobileOpen } = useSidebar();
 
   return (
-    <div className="min-h-screen h-[100vh] xl:flex">
+    <div className="min-h-screen h-[100vh] w-full overflow-x-hidden xl:flex">
+      {/* Sidebar */}
       <div>
         <AppSidebar />
         <Backdrop />
       </div>
+
+      {/* Main content */}
       <div
         className={`flex-1 transition-all duration-300 ease-in-out ${
           isExpanded || isHovered ? "lg:ml-[290px]" : "lg:ml-[90px]"
-        } ${isMobileOpen ? "ml-0" : ""}`}
+        } ${isMobileOpen ? "ml-0" : ""} overflow-x-hidden`}
       >
         <AppHeader />
-        <div className=" mx-auto max-w-(--breakpoint-2xl) min-h-[100]">
-          <div className="md:p-6  pb-[600px] min-h-[100vh]">
+
+        {/* Page container */}
+        <div className="mx-auto max-w-[100%] min-h-[100vh] overflow-x-hidden">
+          <div className="md:p-6 pb-[600px] min-h-[100vh]">
+            {/* Outlet content */}
             <Outlet />
           </div>
-        <AppFooter/>
+          <AppFooter />
         </div>
       </div>
     </div>

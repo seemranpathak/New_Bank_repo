@@ -183,7 +183,7 @@ export default function LeadDetails() {
   const canAssign = userType === "Admin" || userType === "HOD";
 
   return (
-    <section className="bg-white rounded-2xl shadow-lg p-8 w-full">
+    <section className="bg-white rounded-2xl shadow-lg p-8 w-full max-w-full">
       <h2 className="text-2xl font-bold text-indigo-600 mb-6">Lead Details</h2>
       <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-6">
         {/* Left Column */}

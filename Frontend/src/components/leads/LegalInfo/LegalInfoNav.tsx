@@ -154,7 +154,7 @@ const tabsByWorkType: Record<string, string[]> = {
   const visibleTabs = allTabs.filter((t) => allowedTabs.includes(t.id));
 
   return (
-    <div className="w-full ml-3 flex justify-center items-center mt-5 mx-auto border-b">
+    <div className="w-full ml-3 flex justify-center items-center mt-5 mx-auto border-b text-[15px]">
       <nav className="w-full h-[50px] flex mx-auto">
         {visibleTabs.map((tab) => (
           <motion.button
