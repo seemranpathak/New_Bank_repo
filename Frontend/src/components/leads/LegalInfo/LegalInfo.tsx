@@ -65,7 +65,7 @@ export default function LegalInfo() {
         return <ObservationAndRemark />;
 
       default:
-        return <div className="text-center mt-10">Invalid Tab</div>;
+        return <div className="text-center mt-10">Select a Tab</div>;
     }
   };
 
