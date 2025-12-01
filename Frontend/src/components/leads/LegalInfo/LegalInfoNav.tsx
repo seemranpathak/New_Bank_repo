@@ -1,3 +1,4 @@
+import { useEffect } from "react"
 import { motion } from "framer-motion";
 
 export interface LegalInfoNavProps {
@@ -5,6 +6,8 @@ export interface LegalInfoNavProps {
   setActive: (tab: string) => void;
   workType: string | null | undefined;
 }
+
+
 
 export default function LegalInfoNav({ active, setActive, workType }: LegalInfoNavProps) {
   const allTabs = [
@@ -153,8 +156,14 @@ const tabsByWorkType: Record<string, string[]> = {
 
   const visibleTabs = allTabs.filter((t) => allowedTabs.includes(t.id));
 
+  useEffect(() => {
+    if (visibleTabs.length > 0) {
+      setActive(visibleTabs[0].id);  // auto-select first tab
+    }
+  }, [workType]);
+
   return (
-    <div className="w-full ml-3 flex justify-center items-center mt-5 mx-auto border-b">
+    <div className="w-full ml-3 flex justify-center items-center mt-5 mx-auto border-b text-[15px]">
       <nav className="w-full h-[50px] flex mx-auto">
         {visibleTabs.map((tab) => (
           <motion.button

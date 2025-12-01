@@ -235,7 +235,7 @@ export default function SearchDetails() {
                 </div>
               </div>
             </div>
-            <div className="w-[100%] flex border-b">
+            <div className="w-[100%] flex ">
               <div className="w-[50%] h-full  p-4">
                 <label className="" htmlFor="search-period">Search Carried Out By:</label>
               </div>
@@ -437,6 +437,12 @@ export default function SearchDetails() {
           </div>
         </div>
       </div>
+<<<<<<< HEAD
+=======
+      <div className="flex justify-center w-full mt-10">
+        <button className="bg-green-500 px-5 py-2 text-white rounded hover:bg-green-600">Save</button>
+      </div>
+>>>>>>> 33e778ad66d5aa5dded4b333c2e3595d419ff655
     </div>
   );
 }

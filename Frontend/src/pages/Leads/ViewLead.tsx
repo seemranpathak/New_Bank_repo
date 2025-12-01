@@ -12,6 +12,8 @@ export interface Lead {
   custpan?: string;
   typeofwork?: string;
   leadtype?: string;
+  loantype?: string;
+  loanamount?: number;
 }
 
 export default function ViewLeads() {
