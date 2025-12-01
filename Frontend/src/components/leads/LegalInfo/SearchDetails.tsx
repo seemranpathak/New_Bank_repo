@@ -2,6 +2,7 @@ import { useState } from "react";
 
 export default function SearchDetails() {
   const [rows, setRows] = useState<any[]>([]);
+  const [showCertifiedCopyDetails, setShowCertifiedCopyDetails] = useState(false);
 
   const addRow = () => {
     setRows([...rows, {}]);
@@ -264,20 +265,43 @@ export default function SearchDetails() {
         </div>
         <div className=" w-[49%]  ">
           <div className=" h-full flex flex-col justify-between">
-            <div className="border h-[41%]">
+            <div className="border min-h-[41%]">
               <div className="w-[100%] flex border-b items-center">
                 <div className="w-[50%] p-4">
                   <label className="" htmlFor="true-copy">Certified True Copy Required?:</label>
                 </div>
                 <div className="w-[50%] p-2 border-l">
-                  <select className="w-[100%] p-2 border" name="true-copy" id="true-copy">
-                  <option value="">---</option>
-                  <option value="yes">Yes</option>
-                  <option value="no">No</option>
-                  <option value="NA">NA</option>
+                  <select
+                    className="w-[100%] p-2 border"
+                    name="true-copy"
+                    id="true-copy"
+                    onChange={(e) => {
+                      if (e.target.value === "yes") setShowCertifiedCopyDetails(true);
+                      else setShowCertifiedCopyDetails(false);
+                    }}
+                  >
+                    <option value="">---</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                    <option value="NA">NA</option>
                   </select>
-                </div>
               </div>
+                </div>
+                  {showCertifiedCopyDetails && 
+                    <div className="flex">
+                      <div className="w-[50%] p-4">
+                        <label className="" htmlFor="true-copy">Certified True Copy Required?:</label>
+                      </div>
+                      <div className="w-[50%] p-2 border-l">
+                        <select className="w-[100%] p-2 border" name="true-copy" id="true-copy">
+                          <option value="">---</option>
+                          <option onClick={()=>{setShowCertifiedCopyDetails(true)}} value="yes">Yes</option>
+                          <option value="no">No</option>
+                          <option value="NA">NA</option>
+                        </select>
+                      </div>
+                    </div>
+                  }
               <div className="w-[100%] flex border-b">
                 <div className="w-[50%] h-full  p-4">
                   <label className="" htmlFor="purchased-from">Property Purchased from:</label>
@@ -338,7 +362,7 @@ export default function SearchDetails() {
                   </div>
                 </div>
               </div>
-              <div className="w-[100%] flex border-b">
+              <div className="w-[100%] flex ">
                 <div className="w-[50%] h-full  p-4">
                   <label className="" htmlFor="society-formed">Is society formed?:</label>
                 </div>
