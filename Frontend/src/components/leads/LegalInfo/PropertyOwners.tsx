@@ -39,7 +39,7 @@ export default function PropertyOwners() {
   },[banks]);
 
   return (
-    <div className="h-[100vh] w-[100%] text-[15px] ">
+    <div className="min-h-[100vh] w-[100%] text-[15px] ">
       {banks.map((b) => (
         <div className="w-full  min-h-[35%] border-x border-b">
           

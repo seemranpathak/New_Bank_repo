@@ -13,7 +13,7 @@ export default function SearchDetails() {
 
   return (
     <div className="w-full min-h-[100vh] text-[15px] text-gray-700">
-      <div className="border-x border-b  w-full">
+      <div className="border-x border-b min-h-full  w-full">
         <div className="border-b h-[15%] flex items-center">
           <button
             onClick={addRow}
@@ -177,10 +177,10 @@ export default function SearchDetails() {
             </div>
             <div className="w-[100%] flex border-b">
               <div className="w-[50%] h-full  p-4">
-                <label className="" htmlFor="search-period">Search to be carried out in SRO:</label>
+                <label className="" htmlFor="search-carried">Search to be carried out in SRO:</label>
               </div>
               <div className="w-[50%] p-2 space-y-3 border-l">
-                <select className="w-[100%] p-1 border" name="search-period" id="search-period">
+                <select className="w-[100%] p-1 border" name="search-carried" id="search-carried">
                   <option value="">---</option>
                   <option value="Mumbai">Mumbai</option>
                   <option value="Andheri">Andheri</option>
@@ -355,10 +355,10 @@ export default function SearchDetails() {
             <div className="border  h-[42%]">
               <div className="w-[100%] flex border-b items-center">
                 <div className="w-[50%] p-4 border-r">
-                  <label className="" htmlFor="true-copy">Is Shared Certificate issued to members?:</label>
+                  <label className="" htmlFor="shared-certificate">Is Shared Certificate issued to members?:</label>
                 </div>
                 <div className="w-[50%] p-2 ">
-                  <select className="w-[100%] p-2 border" name="true-copy" id="true-copy">
+                  <select className="w-[100%] p-2 border" name="shared-certificate" id="shared-certificate">
                   <option value="">---</option>
                   <option value="yes">Yes</option>
                   <option value="no">No</option>
@@ -368,10 +368,10 @@ export default function SearchDetails() {
               </div>
               <div className="w-[100%] flex border-b">
                 <div className="w-[50%] h-full  p-4">
-                  <label className="" htmlFor="purchased-from">OC Recieved:</label>
+                  <label className="" htmlFor="oc-recieved">OC Recieved:</label>
                 </div>
                 <div className="w-[50%] p-2  border-l">
-                  <select className="w-[100%] p-2 border" name="purchased-from" id="purchased-from">
+                  <select className="w-[100%] p-2 border" name="oc-recieved" id="oc-recieved">
                   <option value="">---</option>
                   <option value="yes">Yes</option>
                   <option value="no">No</option>
@@ -383,10 +383,10 @@ export default function SearchDetails() {
               </div>
               <div className="w-[100%] flex border-b">
                 <div className="w-[50%] h-full  p-4">
-                  <label className="" htmlFor="flat-title">Confirming Party:</label>
+                  <label className="" htmlFor="confirming-party">Confirming Party:</label>
                 </div>
                 <div className="w-[50%] p-2 border-l">
-                  <select className="w-[100%] p-1 border" name="flat-title" id="flat-title">
+                  <select className="w-[100%] p-1 border" name="confirming-party" id="confirming-party">
                   <option value="">---</option>
                   <option value="yes">Yes</option>
                   <option value="no">No</option>
@@ -398,10 +398,10 @@ export default function SearchDetails() {
               </div>
               <div className="w-[100%] flex border-b">
                 <div className="w-[50%] h-full  p-4">
-                  <label className="" htmlFor="search-period">Is Any Chain Documents Missing:</label>
+                  <label className="" htmlFor="missing-docs">Is Any Chain Documents Missing:</label>
                 </div>
                 <div className="w-[50%] p-2  border-l">
-                  <select className="w-[100%] p-1 border" name="property-status" id="property-status">
+                  <select className="w-[100%] p-1 border" name="missing-docs" id="missing-docs">
                     <option value="">---</option>
                     <option value="yes">Yes</option>
                     <option value="no">No</option>
@@ -410,10 +410,10 @@ export default function SearchDetails() {
               </div>
               <div className="w-[100%] flex border-b">
                 <div className="w-[50%] h-full  p-4">
-                  <label className="" htmlFor="search-period">Is There Any Death of Owner:</label>
+                  <label className="" htmlFor="owner-death">Is There Any Death of Owner:</label>
                 </div>
                 <div className="w-[50%] p-2  border-l">
-                  <select className="w-[100%] p-1 border" name="property-status" id="property-status">
+                  <select className="w-[100%] p-1 border" name="owner-death" id="owner-death">
                     <option value="">---</option>
                     <option value="yes">Yes</option>
                     <option value="no">No</option>
@@ -423,10 +423,10 @@ export default function SearchDetails() {
 
               <div className="w-[100%] flex ">
                 <div className="w-[50%] h-full  p-4">
-                  <label className="" htmlFor="society-formed">Is There Any Specific Document(s):</label>
+                  <label className="" htmlFor="specific-document">Is There Any Specific Document(s):</label>
                 </div>
                 <div className="w-[50%] p-2  border-l">
-                  <select className="w-[100%] p-1 border" name="society-formed" id="society-formed">
+                  <select className="w-[100%] p-1 border" name="specific-document" id="specific-document">
                   <option value="">---</option>
                   <option value="yes">Yes</option>
                   <option value="no">No</option>
