@@ -437,12 +437,11 @@ export default function SearchDetails() {
           </div>
         </div>
       </div>
-<<<<<<< HEAD
-=======
+
       <div className="flex justify-center w-full mt-10">
         <button className="bg-green-500 px-5 py-2 text-white rounded hover:bg-green-600">Save</button>
       </div>
->>>>>>> 33e778ad66d5aa5dded4b333c2e3595d419ff655
+
     </div>
   );
 }
