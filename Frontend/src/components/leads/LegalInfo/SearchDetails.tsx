@@ -264,7 +264,7 @@ export default function SearchDetails() {
         </div>
         <div className=" w-[49%]  ">
           <div className=" h-full flex flex-col justify-between">
-            <div className="border h-[43%]">
+            <div className="border h-[41%]">
               <div className="w-[100%] flex border-b items-center">
                 <div className="w-[50%] p-4">
                   <label className="" htmlFor="true-copy">Certified True Copy Required?:</label>
@@ -282,7 +282,7 @@ export default function SearchDetails() {
                 <div className="w-[50%] h-full  p-4">
                   <label className="" htmlFor="purchased-from">Property Purchased from:</label>
                 </div>
-                <div className="w-[50%] p-2 space-y-3 border-l">
+                <div className="w-[50%] p-2  border-l">
                   <select className="w-[100%] p-2 border" name="purchased-from" id="purchased-from">
                     <option value="">---</option>
                     <option value="Builder">Builder</option>
@@ -300,7 +300,7 @@ export default function SearchDetails() {
                 <div className="w-[50%] h-full  p-4">
                   <label className="" htmlFor="flat-title">Is Title Clear of Flat:</label>
                 </div>
-                <div className="w-[50%] p-2 space-y-3 border-l">
+                <div className="w-[50%] p-2  border-l">
                   <select className="w-[100%] p-1 border" name="flat-title" id="flat-title">
                   <option value="">---</option>
                   <option value="yes">Yes</option>
@@ -315,7 +315,7 @@ export default function SearchDetails() {
                 <div className="w-[50%] h-full  p-4">
                   <label className="" htmlFor="search-period">Status of Property:</label>
                 </div>
-                <div className="w-[50%] p-2 space-y-3 border-l">
+                <div className="w-[50%] p-2  border-l">
                   <select className="w-[100%] p-1 border" name="property-status" id="property-status">
                     <option value="">---</option>
                     <option value="Under Construction">Under Construction</option>
@@ -328,8 +328,8 @@ export default function SearchDetails() {
                 <div className="w-[50%] h-full  p-4">
                   <label className="" htmlFor="jurisdication">Property Located in Municipal Jurisdiction:</label>
                 </div>
-                <div className="w-[50%] p-2 space-y-3 border-l">
-                  <div className="space-y-2">
+                <div className="w-[50%] p-2  border-l">
+                  <div className="">
                     <div>
                       <input className="w-full border p-1" type="text" placeholder="Enter Municipal Authority Name"/>
                     </div>
@@ -342,7 +342,7 @@ export default function SearchDetails() {
                 <div className="w-[50%] h-full  p-4">
                   <label className="" htmlFor="society-formed">Is society formed?:</label>
                 </div>
-                <div className="w-[50%] p-2 space-y-3 border-l">
+                <div className="w-[50%] p-2  border-l">
                   <select className="w-[100%] p-1 border" name="society-formed" id="society-formed">
                   <option value="">---</option>
                   <option value="yes">Yes</option>
@@ -352,12 +352,12 @@ export default function SearchDetails() {
                 </div>
               </div>
             </div>
-            <div className="border  h-[43%]">
+            <div className="border  h-[42%]">
               <div className="w-[100%] flex border-b items-center">
-                <div className="w-[50%] p-4">
-                  <label className="" htmlFor="true-copy">Certified True Copy Required?:</label>
+                <div className="w-[50%] p-4 border-r">
+                  <label className="" htmlFor="true-copy">Is Shared Certificate issued to members?:</label>
                 </div>
-                <div className="w-[50%] p-2 border-l">
+                <div className="w-[50%] p-2 ">
                   <select className="w-[100%] p-2 border" name="true-copy" id="true-copy">
                   <option value="">---</option>
                   <option value="yes">Yes</option>
@@ -368,17 +368,14 @@ export default function SearchDetails() {
               </div>
               <div className="w-[100%] flex border-b">
                 <div className="w-[50%] h-full  p-4">
-                  <label className="" htmlFor="purchased-from">Property Purchased from:</label>
+                  <label className="" htmlFor="purchased-from">OC Recieved:</label>
                 </div>
-                <div className="w-[50%] p-2 space-y-3 border-l">
+                <div className="w-[50%] p-2  border-l">
                   <select className="w-[100%] p-2 border" name="purchased-from" id="purchased-from">
-                    <option value="">---</option>
-                    <option value="Builder">Builder</option>
-                    <option value="Resale">Resale</option>
-                    <option value="Mhada Alloted">Mhada Alloted</option>
-                    <option value="CIDCO Alloted">CIDCO Alloted</option>
-                    <option value="Farmer">Farmer</option>
-                    <option value="Other">Other</option>
+                  <option value="">---</option>
+                  <option value="yes">Yes</option>
+                  <option value="no">No</option>
+                  <option value="NA">NA</option>
                   </select>
                   <div>
                   </div>
@@ -386,9 +383,9 @@ export default function SearchDetails() {
               </div>
               <div className="w-[100%] flex border-b">
                 <div className="w-[50%] h-full  p-4">
-                  <label className="" htmlFor="flat-title">Is Title Clear of Flat:</label>
+                  <label className="" htmlFor="flat-title">Confirming Party:</label>
                 </div>
-                <div className="w-[50%] p-2 space-y-3 border-l">
+                <div className="w-[50%] p-2 border-l">
                   <select className="w-[100%] p-1 border" name="flat-title" id="flat-title">
                   <option value="">---</option>
                   <option value="yes">Yes</option>
@@ -401,41 +398,38 @@ export default function SearchDetails() {
               </div>
               <div className="w-[100%] flex border-b">
                 <div className="w-[50%] h-full  p-4">
-                  <label className="" htmlFor="search-period">Status of Property:</label>
+                  <label className="" htmlFor="search-period">Is Any Chain Documents Missing:</label>
                 </div>
-                <div className="w-[50%] p-2 space-y-3 border-l">
+                <div className="w-[50%] p-2  border-l">
                   <select className="w-[100%] p-1 border" name="property-status" id="property-status">
                     <option value="">---</option>
-                    <option value="Under Construction">Under Construction</option>
-                    <option value="Ready Possession">Ready Possession</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                  </select>
+                </div>
+              </div>
+              <div className="w-[100%] flex border-b">
+                <div className="w-[50%] h-full  p-4">
+                  <label className="" htmlFor="search-period">Is There Any Death of Owner:</label>
+                </div>
+                <div className="w-[50%] p-2  border-l">
+                  <select className="w-[100%] p-1 border" name="property-status" id="property-status">
+                    <option value="">---</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
                   </select>
                 </div>
               </div>
 
-              <div className="w-[100%] flex border-b">
+              <div className="w-[100%] flex ">
                 <div className="w-[50%] h-full  p-4">
-                  <label className="" htmlFor="jurisdication">Property Located in Municipal Jurisdiction:</label>
+                  <label className="" htmlFor="society-formed">Is There Any Specific Document(s):</label>
                 </div>
-                <div className="w-[50%] p-2 space-y-3 border-l">
-                  <div className="space-y-2">
-                    <div>
-                      <input className="w-full border p-1" type="text" placeholder="Enter Municipal Authority Name"/>
-                    </div>
-                  </div>
-                  <div>
-                  </div>
-                </div>
-              </div>
-              <div className="w-[100%] flex border-b">
-                <div className="w-[50%] h-full  p-4">
-                  <label className="" htmlFor="society-formed">Is society formed?:</label>
-                </div>
-                <div className="w-[50%] p-2 space-y-3 border-l">
+                <div className="w-[50%] p-2  border-l">
                   <select className="w-[100%] p-1 border" name="society-formed" id="society-formed">
                   <option value="">---</option>
                   <option value="yes">Yes</option>
                   <option value="no">No</option>
-                  <option value="NA">NA</option>
                   </select>
                 </div>
               </div>
@@ -443,8 +437,6 @@ export default function SearchDetails() {
           </div>
         </div>
       </div>
-
-      
     </div>
   );
 }
