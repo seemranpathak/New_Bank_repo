@@ -1,0 +1,112 @@
+{
+    "owners" : {
+        "1" : {
+            "name" : "",
+            "address" : "",
+            "status" : ""
+        },
+        "2" : {
+            "name" : "",
+            "address" : "",
+            "status" : ""
+        },
+        "3" : {
+            "name" : "",
+            "address" : "",
+            "status" : ""
+        }
+    },
+    "property" : {
+        "address" : "",
+        "east" : "",
+        "west" : "",
+        "north" : "",
+        "south" : ""
+    },
+    "search" : {
+        "search_for" : "",
+        "search_period" : {
+            "search_period_from" : "",
+            "search_period_to" : ""
+        },
+        "search_SRO" : {
+            "search_SRO_from" : "",
+            "search_SRO_to" : "",
+            "search_SRO_others" : ""
+        },
+        "search_fee" : {
+            "paid" : "",
+            "amount" : 1
+        },
+        "searched_by" : {
+            "name" : "",
+            "date" : "",
+            "receipt_no" : 1
+        },
+        "certified_true_copy" : {
+            "applied" : "",
+            "received" : "",
+            "application_date" : "",
+            "applicant_name" : ""
+        },
+        "property_purchased" : {
+            "purchased_from" : "",
+            "purchased_from_name" : ""
+        },
+        "title_clear" : {
+            "is_title_clear" : "",
+            "advocate_firm_name" : "",
+            "date_of_LSR" : ""
+        },
+        "property_status" : "",
+        "property_municipal_jurisdiction" : "",
+        "society_details" : {
+            "is_society_formed" : "",
+            "society_name" : "",
+            "registration_date" : ""
+        },
+        "share_certificate" : {
+            "share_certificate_issued" : "",
+            "share_certificate_no" : 1,
+            "date_of_issue" : "",
+            "distinctive_no" : {
+                "from" : 1,
+                "to" : 2
+            }
+        },
+        "OC_details" : {
+            "OC_received" : "",
+            "receipt_date" : ""
+        },
+        "confirming_party" : "",
+        "missing_chain_documents" : "",
+        "death_of_owner" : "",
+        "specific_documents" : ""
+    },
+    "searches" : {
+        "1" : {
+            "search_type" : "",
+            "plot_no" : 1,
+            "village_name" : "",
+            "taluka" : "",
+            "destrict" : "",
+            "fees" : 1
+        },
+        "2" : {
+            "search_type" : "",
+            "plot_no" : 1,
+            "village_name" : "",
+            "taluka" : "",
+            "destrict" : "",
+            "fees" : 1
+        },
+        "3" : {
+            "search_type" : "",
+            "plot_no" : 1,
+            "village_name" : "",
+            "taluka" : "",
+            "destrict" : "",
+            "fees" : 1
+        }
+    }
+}

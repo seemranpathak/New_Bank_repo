@@ -3,6 +3,11 @@ import { useState } from "react";
 export default function SearchDetails() {
   const [rows, setRows] = useState<any[]>([]);
   const [showCertifiedCopyDetails, setShowCertifiedCopyDetails] = useState(false);
+  const [showPreviousOwnerDetail, setShowPreviousOwnerDetail] = useState(false);
+  const [showTitleClearDetails, setShowTitleClearDetails] = useState(false);
+  const [showSocietyDetails, setShowSocietyDetails] = useState(false);
+  const [showShareCertificateDetails, setShowShareCertificateDetails] = useState(false);
+  const [showOCDetails, setShowOCDetails] = useState(false);
 
   const addRow = () => {
     setRows([...rows, {}]);
@@ -264,7 +269,7 @@ export default function SearchDetails() {
           <div></div>
         </div>
         <div className=" w-[49%]  ">
-          <div className=" h-full flex flex-col justify-between">
+          <div className=" h-full flex flex-col flex-wrap ">
             <div className="border min-h-[41%]">
               <div className="w-[100%] flex border-b items-center">
                 <div className="w-[50%] p-4">
@@ -288,17 +293,48 @@ export default function SearchDetails() {
               </div>
                 </div>
                   {showCertifiedCopyDetails && 
-                    <div className="flex">
-                      <div className="w-[50%] p-4">
-                        <label className="" htmlFor="true-copy">Certified True Copy Required?:</label>
+                    <div className="">
+                      <div className="flex border-b">
+                        <div className="w-[50%] p-4">
+                          <label className="" htmlFor="true-copy">Certified True Copy Applied?:</label>
+                        </div>
+                        <div className="w-[50%] p-2 border-l">
+                          <select className="w-[100%] p-2 border" name="true-copy" id="true-copy">
+                            <option value="">---</option>
+                            <option onClick={()=>{setShowCertifiedCopyDetails(true)}} value="yes">Yes</option>
+                            <option value="no">No</option>
+                            <option value="NA">NA</option>
+                          </select>
+                        </div>
                       </div>
-                      <div className="w-[50%] p-2 border-l">
-                        <select className="w-[100%] p-2 border" name="true-copy" id="true-copy">
-                          <option value="">---</option>
-                          <option onClick={()=>{setShowCertifiedCopyDetails(true)}} value="yes">Yes</option>
-                          <option value="no">No</option>
-                          <option value="NA">NA</option>
-                        </select>
+                      <div className="flex border-b">
+                        <div className="w-[50%] p-4">
+                          <label className="" htmlFor="true-copy">Certified Received?:</label>
+                        </div>
+                        <div className="w-[50%] p-2 border-l">
+                          <select className="w-[100%] p-2 border" name="true-copy" id="true-copy">
+                            <option value="">---</option>
+                            <option onClick={()=>{setShowCertifiedCopyDetails(true)}} value="yes">Yes</option>
+                            <option value="no">No</option>
+                            <option value="NA">NA</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div className="flex border-b">
+                        <div className="w-[50%] p-4">
+                          <label className="" htmlFor="true-copy">Date of Application:</label>
+                        </div>
+                        <div className="w-[50%] p-2 border-l">
+                          <input className="border p-1 w-full" type="text" />
+                        </div>
+                      </div>
+                      <div className="flex border-b">
+                        <div className="w-[50%] p-4">
+                          <label className="" htmlFor="true-copy">Name of Applicant:</label>
+                        </div>
+                        <div className="w-[50%] p-2 border-l">
+                          <input className="border p-1 w-full" type="text" />
+                        </div>
                       </div>
                     </div>
                   }
@@ -306,26 +342,48 @@ export default function SearchDetails() {
                 <div className="w-[50%] h-full  p-4">
                   <label className="" htmlFor="purchased-from">Property Purchased from:</label>
                 </div>
-                <div className="w-[50%] p-2  border-l">
-                  <select className="w-[100%] p-2 border" name="purchased-from" id="purchased-from">
-                    <option value="">---</option>
-                    <option value="Builder">Builder</option>
-                    <option value="Resale">Resale</option>
-                    <option value="Mhada Alloted">Mhada Alloted</option>
-                    <option value="CIDCO Alloted">CIDCO Alloted</option>
-                    <option value="Farmer">Farmer</option>
-                    <option value="Other">Other</option>
+                <div className="w-[50%] p-2 border-l">
+                  <select
+                  onChange={()=>{
+                    
+                    setShowPreviousOwnerDetail(true);
+                  }}
+                  className="w-[100%] p-2 border" name="purchased-from" id="purchased-from">
+                      <option value="">---</option>
+                      <option value="Builder">Builder</option>
+                      <option value="Resale">Resale</option>
+                      <option value="Mhada Alloted">Mhada Alloted</option>
+                      <option value="CIDCO Alloted">CIDCO Alloted</option>
+                      <option value="Farmer">Farmer</option>
+                      <option value="Other">Other</option>
                   </select>
-                  <div>
+                <div>
                   </div>
                 </div>
               </div>
+                  {showPreviousOwnerDetail && (
+                    <div className="flex border-b">
+                      <div className="w-[50%] p-4">
+                        <label className="" htmlFor="true-copy">Name of Present Owner:</label>
+                      </div>
+                      <div className="w-[50%] p-2 border-l">
+                        <input className="border p-1 w-full" type="text" />
+                      </div>
+                    </div>
+                  )}
               <div className="w-[100%] flex border-b">
                 <div className="w-[50%] h-full  p-4">
-                  <label className="" htmlFor="flat-title">Is Title Clear of Flat:</label>
+                  <label className="" htmlFor="flat-title">Is Title Clear of :</label>
                 </div>
                 <div className="w-[50%] p-2  border-l">
-                  <select className="w-[100%] p-1 border" name="flat-title" id="flat-title">
+                  <select
+                   onChange = {(e)=>{
+                    const value = e.target.value;
+
+                    if (value === "yes") {setShowTitleClearDetails(true)}
+                    else setShowTitleClearDetails(false);
+                   }}
+                   className="w-[100%] p-1 border" name="flat-title" id="flat-title">
                   <option value="">---</option>
                   <option value="yes">Yes</option>
                   <option value="no">No</option>
@@ -335,6 +393,26 @@ export default function SearchDetails() {
                   </div>
                 </div>
               </div>
+              {showTitleClearDetails && (
+                <div>
+                  <div className="flex border-b">
+                    <div className="w-[50%] p-4">
+                      <label className="" htmlFor="true-copy">Name of Advocate Firm:</label>
+                    </div>
+                    <div className="w-[50%] p-2 border-l">
+                      <input className="border p-1 w-full" type="text" />
+                    </div>
+                  </div>
+                  <div className="flex border-b">
+                    <div className="w-[50%] p-4">
+                      <label className="" htmlFor="true-copy">Date of LSR:</label>
+                    </div>
+                    <div className="w-[50%] p-2 border-l">
+                      <input className="border p-1 w-full" type="text" />
+                    </div>
+                  </div>
+                </div>
+              )}
               <div className="w-[100%] flex border-b">
                 <div className="w-[50%] h-full  p-4">
                   <label className="" htmlFor="search-period">Status of Property:</label>
@@ -367,7 +445,13 @@ export default function SearchDetails() {
                   <label className="" htmlFor="society-formed">Is society formed?:</label>
                 </div>
                 <div className="w-[50%] p-2  border-l">
-                  <select className="w-[100%] p-1 border" name="society-formed" id="society-formed">
+                  <select
+                   onChange = {(e)=>{
+                    const value = e.target.value;
+                    if (value === "yes"){ setShowSocietyDetails(true)}
+                    else setShowSocietyDetails(false);
+                   }}
+                   className="w-[100%] p-1 border" name="society-formed" id="society-formed">
                   <option value="">---</option>
                   <option value="yes">Yes</option>
                   <option value="no">No</option>
@@ -375,6 +459,26 @@ export default function SearchDetails() {
                   </select>
                 </div>
               </div>
+            {showSocietyDetails && (
+              <div>
+                <div className="flex border-y">
+                  <div className="w-[50%] p-4">
+                    <label className="" htmlFor="society-name">Name of Society:</label>
+                  </div>
+                  <div className="w-[50%] p-2 border-l">
+                    <input className="border p-1 w-full" type="text" />
+                  </div>
+                </div>
+                <div className="flex border-b">
+                  <div className="w-[50%] p-4">
+                    <label className="" htmlFor="society-registeration">Date of Society Registeration:</label>
+                  </div>
+                  <div className="w-[50%] p-2 border-l">
+                    <input className="border p-1 w-full" type="text" />
+                  </div>
+                </div>
+              </div>
+            )}
             </div>
             <div className="border  h-[42%]">
               <div className="w-[100%] flex border-b items-center">
@@ -382,7 +486,14 @@ export default function SearchDetails() {
                   <label className="" htmlFor="shared-certificate">Is Shared Certificate issued to members?:</label>
                 </div>
                 <div className="w-[50%] p-2 ">
-                  <select className="w-[100%] p-2 border" name="shared-certificate" id="shared-certificate">
+                  <select
+                   onChange = {(e)=>{
+                    const value = e.target.value;
+
+                    if (value === "yes") {setShowShareCertificateDetails(true)}
+                    else setShowShareCertificateDetails(false);
+                   }}
+                   className="w-[100%] p-2 border" name="shared-certificate" id="shared-certificate">
                   <option value="">---</option>
                   <option value="yes">Yes</option>
                   <option value="no">No</option>
@@ -390,21 +501,72 @@ export default function SearchDetails() {
                   </select>
                 </div>
               </div>
+              {showShareCertificateDetails && (
+                <div>
+                  <div className="flex border-y">
+                    <div className="w-[50%] p-4">
+                      <label className="" htmlFor="share-certificate">Share Certificate No.:</label>
+                    </div>
+                    <div className="w-[50%] p-2 border-l">
+                      <input className="border p-1 w-full" type="text" />
+                    </div>
+                  </div>
+                  <div className="flex border-y">
+                    <div className="w-[50%] p-4">
+                      <label className="" htmlFor="share-certificate-date">Share Certificate Date of Issue:</label>
+                    </div>
+                    <div className="w-[50%] p-2 border-l">
+                      <input className="border p-1 w-full" type="text" />
+                    </div>
+                  </div>
+                  <div className="flex border-y">
+                    <div className="w-[50%] p-4">
+                      <label className="" htmlFor="destinctive-no">Destinctive No.:</label>
+                    </div>
+                    <div className="w-[50%] p-2 border-l">
+                      <div>
+                        <label htmlFor="from">From:</label>
+                        <input className="border p-1 w-full" type="text" />
+                      </div>
+                      <div>
+                        <label htmlFor="to">To:</label>
+                        <input className="border p-1 w-full" type="text" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
               <div className="w-[100%] flex border-b">
                 <div className="w-[50%] h-full  p-4">
                   <label className="" htmlFor="oc-recieved">OC Recieved:</label>
                 </div>
                 <div className="w-[50%] p-2  border-l">
-                  <select className="w-[100%] p-2 border" name="oc-recieved" id="oc-recieved">
+                  <select
+                   onChange={(e) => {
+                    const value = e.target.value;
+                    if (value === "yes") {setShowOCDetails(true)}
+                    else setShowOCDetails(false);
+                   }}
+                  className="w-[100%] p-2 border" name="oc-recieved" id="oc-recieved">
                   <option value="">---</option>
                   <option value="yes">Yes</option>
                   <option value="no">No</option>
                   <option value="NA">NA</option>
                   </select>
-                  <div>
-                  </div>
                 </div>
               </div>
+              {showOCDetails && (
+                <div>
+                  <div className="flex border-b">
+                    <div className="w-[50%] p-4">
+                      <label className="" htmlFor="share-certificate-date">Date of Receipt:</label>
+                    </div>
+                    <div className="w-[50%] p-2 border-l">
+                      <input className="border p-1 w-full" type="text" />
+                    </div>
+                  </div>
+                </div>
+              )}
               <div className="w-[100%] flex border-b">
                 <div className="w-[50%] h-full  p-4">
                   <label className="" htmlFor="confirming-party">Confirming Party:</label>
