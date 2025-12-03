@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../../../supabase";
 
-interface Banks{
+interface Banks {
   userid: number;
   companyname: string;
   companybranch: string;
@@ -10,76 +10,119 @@ interface Banks{
   add1: string;
 }
 
+type OwnerField = "name" | "address" | "status";
+
 export default function PropertyOwners() {
   const [banks, setBanks] = useState<Banks[]>([]);
-  const [rows, setRows] = useState<any[]>([]);
+  const [owners, setOwners] = useState<
+    { name: string; address: string; status: string }[]
+  >([]);
   const [showTable, setShowTable] = useState(false);
 
-  const addRow = () => {
-    setRows([...rows, {}]);
+  const [property, setProperty] = useState({
+    address: "",
+    east: "",
+    west: "",
+    north: "",
+    south: ""
+  });
+
+  const addOwner = () => {
+    setOwners(prev => [...prev, { name: "", address: "", status: "" }]);
+    setShowTable(true);
   };
 
-  const deleteRow = (index: number) => {
-    setRows(rows.filter((_, i) => i !== index));
+  const deleteOwner = (index: number) => {
+    setOwners(prev => prev.filter((_, i) => i !== index));
   };
 
-  const fetchBanks = async () =>{
-    const { data, error} = await supabase
-    .from("Users")
-    .select("userid, companyname, companybranch, add1, usertype, auth_id")
-    .eq("usertype", "Bank");
+  // FIXED TYPE-SAFE VERSION
+  const updateOwner = (index: number, field: OwnerField, value: string) => {
+    setOwners(prev => {
+      const updated = [...prev];
+      updated[index] = {
+        ...updated[index],
+        [field]: value
+      };
+      return updated;
+    });
+  };
 
-  if (data && !error){
-    setBanks(data);
-  } else console.log(error);
-  }
+  const updateProperty = (field: string, value: string) => {
+    setProperty(prev => ({ ...prev, [field]: value }));
+  };
 
-  useEffect(()=>{
+  const fetchBanks = async () => {
+    const { data, error } = await supabase
+      .from("Users")
+      .select("userid, companyname, companybranch, add1, usertype, auth_id")
+      .eq("usertype", "Bank");
+
+    if (data && !error) setBanks(data);
+  };
+
+  useEffect(() => {
     fetchBanks();
-  },[banks]);
+  }, []);
+
+  const handleSave = () => {
+    const ownersObj: any = {};
+    owners.forEach((o, i) => {
+      ownersObj[i + 1] = {
+        name: o.name,
+        address: o.address,
+        status: o.status
+      };
+    });
+
+    const finalJSON = {
+      owners: ownersObj,
+      property: property
+    };
+
+    console.log(finalJSON);
+  };
 
   return (
-    <div className="min-h-[100vh] w-[100%] text-[15px] ">
+    <div className="min-h-[100vh] w-[100%] text-[15px]">
+
       {banks.map((b) => (
-        <div className="w-full  min-h-[35%] border-x border-b">
-          
+        <div className="w-full min-h-[35%] border-x border-b" key={b.userid}>
+
           <div className="border-b h-[20%] w-full flex">
             <span className="w-[30%] border-r h-full flex items-center p-5">
-              <label htmlFor="bank-name">Bank Name</label>
+              Bank Name
             </span>
             <span className="flex items-center px-5">
-              <p>{b.companyname}</p>
+              {b.companyname}
             </span>
           </div>
 
           <div className="border-b h-[20%] w-full flex">
             <span className="w-[30%] border-r h-full flex items-center p-5">
-              <label htmlFor="branch-name">Branch Name</label>
+              Branch Name
             </span>
             <span className="flex items-center px-5">
-              <p>{b.companybranch}</p>
+              {b.companybranch}
             </span>
           </div>
 
           <div className="border-b h-[20%] w-full flex">
             <span className="w-[30%] border-r h-full flex items-center p-5">
-              <label htmlFor="bank-add">Bank Address</label>
+              Bank Address
             </span>
             <span className="flex items-center px-5">
-              <p>{b.add1}</p>
+              {b.add1}
             </span>
           </div>
 
           <div className="border-b h-[20%] w-full flex">
             <span className="w-[30%] border-r h-full flex items-center p-5">
-              <label htmlFor="owner-count">No. of Owners</label>
+              No. of Owners
             </span>
             <span className="flex items-center px-5">
               <button
-                onClick={() => {
-                  addRow();
-                  setShowTable(true);
-                }}
+                onClick={addOwner}
                 className="bg-indigo-600 text-white px-5 py-2 rounded hover:bg-indigo-700"
               >
                 + Add New Owner
@@ -88,32 +131,60 @@ export default function PropertyOwners() {
           </div>
 
           <div className="min-h-[20%] w-full flex">
-            <span className="w-[30%]  h-full flex items-center p-5">
-              <label htmlFor="join-owners">Name of All Join Owners</label>
+            <span className="w-[30%] h-full flex items-center p-5">
+              Name of All Joint Owners
             </span>
 
             <span className="flex items-start p-5 relative h-auto border-l">
               {showTable && (
                 <div className="m-2 border">
-                  {/* HEADER */}
+
                   <div className="flex border-b bg-gray-100 text-center font-medium w-full min-w-[500px]">
                     <div className="border-r py-2 w-[5%]">#</div>
-                    <div className="border-r py-2 w-[90%]">Name</div>
+                    <div className="border-r py-2 w-[45%]">Name</div>
+                    <div className="border-r py-2 w-[45%]">Address</div>
+                    <div className="border-r py-2 w-[20%]">Status</div>
                     <div className="py-2 w-[5%]">X</div>
                   </div>
 
-                  {/* BODY */}
-                  {rows.map((_, index) => (
+                  {owners.map((o, index) => (
                     <div key={index} className="flex border-b text-center items-center">
-                      <div className="border-r py-2 w-[5%]">{index + 1}.</div>
 
-                      <div className="border-r p-2 w-[90%]">
-                        <input type="text" className="border p-1 w-full" />
+                      <div className="border-r py-2 w-[5%]">{index + 1}</div>
+
+                      <div className="border-r p-2 w-[45%]">
+                        <input
+                          type="text"
+                          className="border p-1 w-full"
+                          onChange={(e) =>
+                            updateOwner(index, "name", e.target.value)
+                          }
+                        />
+                      </div>
+
+                      <div className="border-r p-2 w-[45%]">
+                        <input
+                          type="text"
+                          className="border p-1 w-full"
+                          onChange={(e) =>
+                            updateOwner(index, "address", e.target.value)
+                          }
+                        />
+                      </div>
+
+                      <div className="border-r p-2 w-[20%]">
+                        <input
+                          type="text"
+                          className="border p-1 w-full"
+                          onChange={(e) =>
+                            updateOwner(index, "status", e.target.value)
+                          }
+                        />
                       </div>
 
                       <div className="p-2 w-[5%] flex justify-center">
                         <button
-                          onClick={() => deleteRow(index)}
+                          onClick={() => deleteOwner(index)}
                           className="bg-red-500 hover:bg-red-600 text-white rounded-full px-2"
                         >
                           x
@@ -129,78 +200,76 @@ export default function PropertyOwners() {
         </div>
       ))}
 
-          <div className="w-full h-[45%] flex mt-10 justify-between items-center">
-            <div className="border w-[49%] h-full ">
+      <div className="w-full h-[45%] flex mt-10 justify-between ">
 
-              <div className="flex w-full h-[40%] text-[15px] border-b">
-                <div className="w-[35%] border-r flex items-center">
-                  <label className=" mx-2" htmlFor="postal-add">Current Postal Address of Owners</label>
-                </div>
-                <div className="w-[65%] h-[98%] p-2">
-                  <textarea className="w-full h-full border" name="postal-add" id="postal-add"></textarea>
-                </div>
-              </div>
+        <div className="border w-[49%] min-h-full">
 
-              <div className="w-full h-[20%] border-b  text-[15px]">
-                <div className="w-[35%] h-[100%] border-r flex items-center">
-                  <label className="mx-2" htmlFor="owner-status">Status of Owner</label>
-                </div>
-                <div></div>
-              </div>
-
-              <div className="flex w-full h-[40%] text-[15px] ">
-                <div className="w-[35%] border-r flex items-center">
-                  <label className=" mx-2" htmlFor="postal-add">Property Address as per Registeration Record</label>
-                </div>
-                <div className="w-[65%] h-[98%] p-2">
-                <textarea className="w-full h-full border" name="postal-add" id="postal-add"></textarea>
-                </div>
-              </div>
+          <div className="flex w-full h-[100%] text-[15px] border-b">
+            <div className="w-[35%] border-r p-2">
+              <label>Property Address as Per Registration Record</label>
             </div>
-            <div className="border w-[49%] h-full ">
-
-            <div className="w-full h-[15%] border-b  text-[15px]">
-                <div className="w-full h-[100%]  flex items-center">
-                  <label className="mx-2" htmlFor="owner-status">Boundaries of Property</label>
-                </div>
-              </div>
-
-              <div className="flex w-full h-[42.5%] text-[15px] border-b">
-                <div className="w-[50%] h-full border-r">
-                <p className="text-[13px] h-[15%] ml-2">East</p>
-                <div className="w-[100%] h-[80%]  p-2">
-                  <textarea className="w-full h-full border" name="postal-add" id="postal-add"></textarea>
-                </div>
-                </div>
-                <div className="w-[50%] h-full border-r">
-                <p className="text-[13px] h-[15%] ml-2">West</p>
-                <div className="w-[100%] h-[80%]  p-2">
-                  <textarea className="w-full h-full border" name="postal-add" id="postal-add"></textarea>
-                </div>
-                </div>
-              </div>
-
-              <div className="flex w-full h-[42.5%] text-[15px] ">
-                <div className="w-[50%] h-full border-r">
-                <p className="text-[13px] h-[15%] ml-2">North</p>
-                <div className="w-[100%] h-[80%]  p-2">
-                  <textarea className="w-full h-full border" name="postal-add" id="postal-add"></textarea>
-                </div>
-                </div>
-                <div className="w-[50%] h-full border-r">
-                <p className="text-[13px] h-[15%] ml-2">South</p>
-                <div className="w-[100%] h-[80%]  p-2">
-                  <textarea className="w-full h-full border" name="postal-add" id="postal-add"></textarea>
-                </div>
-                </div>
-              </div>
+            <div className="w-[65%] h-[98%] p-2">
+              <textarea
+                className="w-full h-full border p-2"
+                onChange={(e) => updateProperty("address", e.target.value)}
+              ></textarea>
             </div>
           </div>
-          <div className="flex mt-10 justify-center">
-            <button className="bg-green-500 hover:bg-green-600 text-white  border px-3 py-1 rounded">Save</button>
+
+        </div>
+
+        <div className="border w-[49%] h-full">
+
+          <div className="w-full h-[15%] border-b text-[15px] flex items-center px-2">
+            Boundaries of Property
           </div>
+
+          <div className="flex w-full h-[42.5%] text-[15px] border-b">
+            <div className="w-[50%] h-full border-r p-2">
+              East
+              <textarea
+                className="w-full p-2 h-[80%] border"
+                onChange={(e) => updateProperty("east", e.target.value)}
+              ></textarea>
+            </div>
+            <div className="w-[50%] h-full p-2">
+              West
+              <textarea
+                className="w-full p-2 h-[80%] border"
+                onChange={(e) => updateProperty("west", e.target.value)}
+              ></textarea>
+            </div>
+          </div>
+
+          <div className="flex w-full h-[42.5%] text-[15px]">
+            <div className="w-[50%] h-full border-r p-2">
+              North
+              <textarea
+                className="w-full h-[80%] p-2 border"
+                onChange={(e) => updateProperty("north", e.target.value)}
+              ></textarea>
+            </div>
+            <div className="w-[50%] h-full p-2">
+              South
+              <textarea
+                className="w-full h-[80%] p-2 border"
+                onChange={(e) => updateProperty("south", e.target.value)}
+              ></textarea>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div className="flex mt-10 justify-center">
+        <button
+          onClick={handleSave}
+          className="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded"
+        >
+          Save
+        </button>
+      </div>
 
     </div>
-  )
+  );
 }
-

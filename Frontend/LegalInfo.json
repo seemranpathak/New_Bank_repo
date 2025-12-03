@@ -89,7 +89,7 @@
             "plot_no" : 1,
             "village_name" : "",
             "taluka" : "",
-            "destrict" : "",
+            "district" : "",
             "fees" : 1
         },
         "2" : {
@@ -97,7 +97,7 @@
             "plot_no" : 1,
             "village_name" : "",
             "taluka" : "",
-            "destrict" : "",
+            "district" : "",
             "fees" : 1
         },
         "3" : {
@@ -105,8 +105,88 @@
             "plot_no" : 1,
             "village_name" : "",
             "taluka" : "",
-            "destrict" : "",
+            "district" : "",
             "fees" : 1
         }
-    }
+    },
+    "chain_of_documents" : {
+        "1" : {
+            "document_date" : "",
+            "seen" : "",
+            "original_or_copy" : "",
+            "registered" : "",
+            "document_type" : "",
+            "seller_or_executor_name" : "",
+            "purchaser_or_executor_name" : "",
+            "registration_date": "",
+            "sro_office" : "",
+            "sro_no" : 1,
+            "receipt_no" : 1
+        },
+        "2" : {
+            "document_date" : "",
+            "seen" : "",
+            "original_or_copy" : "",
+            "registered" : "",
+            "document_type" : "",
+            "seller_or_executor_name" : "",
+            "purchaser_or_executor_name" : "",
+            "registration_date": "",
+            "sro_office" : "",
+            "sro_no" : 1,
+            "receipt_no" : 1
+        }
+    },
+    "other_documents" : {
+        "1" : {
+            "document_date" : "",
+            "seen" : "",
+            "original_or_copy" : "",
+            "document_type" : "",
+            "reference_no" : "",
+            "authority_type" : "",
+            "authority_name" : ""
+        },
+        "2" : {
+            "document_date" : "",
+            "seen" : "",
+            "original_or_copy" : "",
+            "document_type" : "",
+            "reference_no" : "",
+            "authority_type" : "",
+            "authority_name" : ""
+        }
+    },
+    "common_documents" : {
+        "1" : {
+            "document_date" : "",
+            "seen" : "",
+            "original_or_copy" : "",
+            "document_type" : "",
+            "reference_no" : "",
+            "authority_type" : "",
+            "authority_name" : ""
+        },
+        "2" : {
+            "document_date" : "",
+            "seen" : "",
+            "original_or_copy" : "",
+            "document_type" : "",
+            "reference_no" : "",
+            "authority_type" : "",
+            "authority_name" : ""
+        },
+        "3" : {
+            "document_date" : "",
+            "seen" : "",
+            "original_or_copy" : "",
+            "document_type" : "",
+            "reference_no" : "",
+            "authority_type" : "",
+            "authority_name" : ""
+        }
+    },
+    "bank_precautions" : [
+        "","",""
+    ]
 }

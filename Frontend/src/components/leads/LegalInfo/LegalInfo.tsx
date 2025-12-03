@@ -8,7 +8,7 @@ import LegalDetails from "./LegalDetails";
 import DetailsOfAcc from "./DetailsOfAcc";
 import BankPrecautions from "./BankPrecautions";
 import PropertyOwners from "./PropertyOwners";
-import SearchDetails from "./SearchDetails";
+import SearchDetails from "./SearchDetails/SearchDetails";
 import ChainOfDocuments from "./ChainOfDocuments";
 import OtherDocuments from "./OtherDocuments";
 import PrimarySecurity from "./PrimarySecurity";
