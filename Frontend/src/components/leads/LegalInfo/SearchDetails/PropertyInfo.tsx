@@ -1,52 +1,61 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
-interface CertifiedCopyDetails {
+export interface PropertyInfoProps {
+  data: PropertyInfoState;
+  setData: (patch: Partial<PropertyInfoState>) => void;
+}
+
+export interface CertifiedCopyDetails {
   applied: string;
   received: string;
   application_date: string;
   applicant_name: string;
 }
 
-interface TitleClearDetails {
-  advocate_firm: string;
-  lsr_date: string;
+export interface TitleClearDetails {
+  advocate_firm_name: string;
+  date_of_LSR: string;
 }
 
-interface SocietyDetails {
+export interface SocietyDetails {
   society_name: string;
   society_registration_date: string;
 }
 
-interface PropertyInfoState {
+export interface PropertyInfoState {
   certified_copy_required: string;
   certified_copy_details?: CertifiedCopyDetails;
 
   purchased_from: string;
-  previous_owner_name?: string;
+  purchased_from_name?: string;
 
-  title_clear: string;
+  is_title_clear: string;
   title_clear_details?: TitleClearDetails;
 
   property_status: string;
 
-  municipal_authority: string;
+  municipal_jurisdiction: string;
 
-  society_formed: string;
+  is_society_formed: string;
   society_details?: SocietyDetails;
 }
 
-export default function PropertyInfo() {
+export default function PropertyInfo({ data, setData }: PropertyInfoProps) {
   const [info, setInfo] = useState<PropertyInfoState>({
     certified_copy_required: "",
     purchased_from: "",
-    title_clear: "",
+    is_title_clear: "",
     property_status: "",
-    municipal_authority: "",
-    society_formed: "",
+    municipal_jurisdiction: "",
+    is_society_formed: "",
   });
 
-  const update = (field: string, value: any) => {
-    setInfo(prev => ({ ...prev, [field]: value }));
+  useEffect(() => {
+    setData(info);
+  }, [info]);
+
+  const update = (field: keyof PropertyInfoState, value: any) => {
+    setInfo((prev) => ({ ...prev, [field]: value }));
   };
 
   return (
@@ -54,9 +63,7 @@ export default function PropertyInfo() {
 
       {/* CERTIFIED COPY REQUIRED */}
       <div className="w-full flex border-b items-center">
-        <div className="w-1/2 p-4">
-          <label>Certified True Copy Required?:</label>
-        </div>
+        <div className="w-1/2 p-4">Certified True Copy Required?:</div>
         <div className="w-1/2 p-2 border-l">
           <select
             className="w-full p-2 border"
@@ -85,9 +92,9 @@ export default function PropertyInfo() {
         </div>
       </div>
 
-      {/* CERTIFIED COPY DETAILS */}
       {info.certified_copy_details && (
         <div>
+          {/* Applied */}
           <div className="flex border-b">
             <div className="w-1/2 p-4">Certified True Copy Applied?:</div>
             <div className="w-1/2 p-2 border-l">
@@ -109,6 +116,7 @@ export default function PropertyInfo() {
             </div>
           </div>
 
+          {/* Received */}
           <div className="flex border-b">
             <div className="w-1/2 p-4">Certified Received?:</div>
             <div className="w-1/2 p-2 border-l">
@@ -130,6 +138,7 @@ export default function PropertyInfo() {
             </div>
           </div>
 
+          {/* Application Date */}
           <div className="flex border-b">
             <div className="w-1/2 p-4">Date of Application:</div>
             <div className="w-1/2 p-2 border-l">
@@ -147,6 +156,7 @@ export default function PropertyInfo() {
             </div>
           </div>
 
+          {/* Applicant Name */}
           <div className="flex border-b">
             <div className="w-1/2 p-4">Name of Applicant:</div>
             <div className="w-1/2 p-2 border-l">
@@ -178,9 +188,9 @@ export default function PropertyInfo() {
               update("purchased_from", v);
 
               if (v !== "") {
-                update("previous_owner_name", "");
+                update("purchased_from_name", "");
               } else {
-                update("previous_owner_name", undefined);
+                update("purchased_from_name", undefined);
               }
             }}
           >
@@ -195,15 +205,15 @@ export default function PropertyInfo() {
         </div>
       </div>
 
-      {info.previous_owner_name !== undefined && (
+      {info.purchased_from_name !== undefined && (
         <div className="flex border-b">
           <div className="w-1/2 p-4">Name of Present Owner:</div>
           <div className="w-1/2 p-2 border-l">
             <input
               className="border p-1 w-full"
               type="text"
-              value={info.previous_owner_name}
-              onChange={(e) => update("previous_owner_name", e.target.value)}
+              value={info.purchased_from_name}
+              onChange={(e) => update("purchased_from_name", e.target.value)}
             />
           </div>
         </div>
@@ -215,15 +225,15 @@ export default function PropertyInfo() {
         <div className="w-1/2 p-2 border-l">
           <select
             className="w-full p-1 border"
-            value={info.title_clear}
+            value={info.is_title_clear}
             onChange={(e) => {
               const v = e.target.value;
-              update("title_clear", v);
+              update("is_title_clear", v);
 
               if (v === "yes") {
                 update("title_clear_details", {
-                  advocate_firm: "",
-                  lsr_date: "",
+                  advocate_firm_name: "",
+                  date_of_LSR: "",
                 });
               } else {
                 update("title_clear_details", undefined);
@@ -246,11 +256,11 @@ export default function PropertyInfo() {
               <input
                 className="border p-1 w-full"
                 type="text"
-                value={info.title_clear_details.advocate_firm}
+                value={info.title_clear_details.advocate_firm_name}
                 onChange={(e) =>
                   update("title_clear_details", {
                     ...info.title_clear_details!,
-                    advocate_firm: e.target.value,
+                    advocate_firm_name: e.target.value,
                   })
                 }
               />
@@ -263,11 +273,11 @@ export default function PropertyInfo() {
               <input
                 className="border p-1 w-full"
                 type="text"
-                value={info.title_clear_details.lsr_date}
+                value={info.title_clear_details.date_of_LSR}
                 onChange={(e) =>
                   update("title_clear_details", {
                     ...info.title_clear_details!,
-                    lsr_date: e.target.value,
+                    date_of_LSR: e.target.value,
                   })
                 }
               />
@@ -299,8 +309,8 @@ export default function PropertyInfo() {
           <input
             className="border p-1 w-full"
             type="text"
-            value={info.municipal_authority}
-            onChange={(e) => update("municipal_authority", e.target.value)}
+            value={info.municipal_jurisdiction}
+            onChange={(e) => update("municipal_jurisdiction", e.target.value)}
           />
         </div>
       </div>
@@ -311,10 +321,10 @@ export default function PropertyInfo() {
         <div className="w-1/2 p-2 border-l">
           <select
             className="w-full p-1 border"
-            value={info.society_formed}
+            value={info.is_society_formed}
             onChange={(e) => {
               const v = e.target.value;
-              update("society_formed", v);
+              update("is_society_formed", v);
 
               if (v === "yes") {
                 update("society_details", {

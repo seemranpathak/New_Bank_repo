@@ -1,22 +1,18 @@
-// SearchInfo.tsx
-import React from "react";
-
 export interface SearchInfoState {
-  search_carried_for: string;
-  search_period_years: number | "";
-  period_from: string;
-  period_to: string;
+  search_for: string;
 
-  sro: string;
-  sro_from: string;
-  sro_to: string;
-  sro_other: string;
+  search_period_from: string;
+  search_period_to: string;
+
+  search_SRO_from: string;
+  search_SRO_to: string;
+  search_SRO_others: string;
 
   fee_paid: string;
-  fee_details: string;
+  fee_amount: number | "";
 
-  clerk_name: string;
-  search_date: string;
+  searched_by_name: string;
+  searched_by_date: string;
   receipt_no: string;
 }
 
@@ -27,25 +23,26 @@ interface SearchInfoProps {
 
 export default function SearchInfo({ data, setData }: SearchInfoProps) {
   const update = (field: keyof SearchInfoState, value: string) => {
+    const numberFields: (keyof SearchInfoState)[] = ["fee_amount"];
+
     setData({
       ...data,
-      [field]:
-        field === "search_period_years" ? (value === "" ? "" : Number(value)) : value,
+      [field]: numberFields.includes(field)
+        ? value === "" ? "" : Number(value)
+        : value,
     });
   };
 
   return (
     <div className="h-[50%] w-full border">
-      {/* Search carried out for */}
+      {/* Search for */}
       <div className="w-full flex border-b items-center">
-        <div className="w-1/2 p-4">
-          <label>Search to be carried out for:</label>
-        </div>
+        <div className="w-1/2 p-4"><label>Search for:</label></div>
         <div className="w-1/2 p-2 border-l">
           <select
             className="w-full p-2 border"
-            value={data.search_carried_for}
-            onChange={(e) => update("search_carried_for", e.target.value)}
+            value={data.search_for}
+            onChange={(e) => update("search_for", e.target.value)}
           >
             <option value="">---</option>
             <option value="Land">Land</option>
@@ -66,31 +63,15 @@ export default function SearchInfo({ data, setData }: SearchInfoProps) {
 
       {/* Search period */}
       <div className="w-full flex border-b">
-        <div className="w-1/2 p-4">
-          <label>Search period (years):</label>
-        </div>
+        <div className="w-1/2 p-4"><label>Search period:</label></div>
         <div className="w-1/2 p-2 space-y-3 border-l">
-          <select
-            className="w-full p-2 border"
-            value={data.search_period_years}
-            onChange={(e) => update("search_period_years", e.target.value)}
-          >
-            <option value="">0</option>
-            {[...Array(31)].map((_, i) => (
-              <option key={i} value={i}>
-                {i}
-              </option>
-            ))}
-          </select>
-
           <div className="space-y-2">
             <div>
               <label>From:</label>
               <input
                 className="w-full border p-2"
-                type="text"
-                value={data.period_from}
-                onChange={(e) => update("period_from", e.target.value)}
+                value={data.search_period_from}
+                onChange={(e) => update("search_period_from", e.target.value)}
               />
             </div>
 
@@ -98,49 +79,25 @@ export default function SearchInfo({ data, setData }: SearchInfoProps) {
               <label>To:</label>
               <input
                 className="w-full border p-2"
-                type="text"
-                value={data.period_to}
-                onChange={(e) => update("period_to", e.target.value)}
+                value={data.search_period_to}
+                onChange={(e) => update("search_period_to", e.target.value)}
               />
             </div>
           </div>
         </div>
       </div>
 
-      {/* SRO Search */}
+      {/* SRO */}
       <div className="w-full flex border-b">
-        <div className="w-1/2 p-4">
-          <label>SRO:</label>
-        </div>
+        <div className="w-1/2 p-4"><label>SRO:</label></div>
         <div className="w-1/2 p-2 space-y-3 border-l">
-          <select
-            className="w-full p-1 border"
-            value={data.sro}
-            onChange={(e) => update("sro", e.target.value)}
-          >
-            <option value="">---</option>
-            <option>Mumbai</option>
-            <option>Andheri</option>
-            <option>Borivali</option>
-            <option>Kurla</option>
-            <option>Vasai</option>
-            <option>Palghar</option>
-            <option>Thane</option>
-            <option>Kalyan</option>
-            <option>Ulhasnagar</option>
-            <option>Bhiwandi</option>
-            <option>Vada</option>
-            <option>Panvel</option>
-            <option>Other</option>
-          </select>
-
           <div className="space-y-2">
             <div>
               <label>From:</label>
               <input
                 className="w-full border p-1"
-                value={data.sro_from}
-                onChange={(e) => update("sro_from", e.target.value)}
+                value={data.search_SRO_from}
+                onChange={(e) => update("search_SRO_from", e.target.value)}
               />
             </div>
 
@@ -148,8 +105,8 @@ export default function SearchInfo({ data, setData }: SearchInfoProps) {
               <label>To:</label>
               <input
                 className="w-full border p-1"
-                value={data.sro_to}
-                onChange={(e) => update("sro_to", e.target.value)}
+                value={data.search_SRO_to}
+                onChange={(e) => update("search_SRO_to", e.target.value)}
               />
             </div>
 
@@ -157,20 +114,17 @@ export default function SearchInfo({ data, setData }: SearchInfoProps) {
               <label>If other specify:</label>
               <input
                 className="w-full border p-1"
-                value={data.sro_other}
-                onChange={(e) => update("sro_other", e.target.value)}
+                value={data.search_SRO_others}
+                onChange={(e) => update("search_SRO_others", e.target.value)}
               />
             </div>
           </div>
         </div>
       </div>
 
-      {/* Fee Paid */}
+      {/* Fee */}
       <div className="w-full flex border-b">
-        <div className="w-1/2 p-4">
-          <label>Search Fee Paid:</label>
-        </div>
-
+        <div className="w-1/2 p-4"><label>Search Fee Paid:</label></div>
         <div className="w-1/2 p-2 border-l space-y-3">
           <select
             className="w-full p-1 border"
@@ -187,37 +141,35 @@ export default function SearchInfo({ data, setData }: SearchInfoProps) {
             <input
               className="w-full border p-1"
               type="text"
-              placeholder="If yes, enter details"
-              value={data.fee_details}
-              onChange={(e) => update("fee_details", e.target.value)}
+              placeholder="Enter amount"
+              value={data.fee_amount}
+              onChange={(e) => update("fee_amount", e.target.value)}
             />
           </div>
         </div>
       </div>
 
-      {/* Search carried out by */}
+      {/* Searched By */}
       <div className="w-full flex">
-        <div className="w-1/2 p-4">
-          <label>Search Carried Out By:</label>
-        </div>
+        <div className="w-1/2 p-4"><label>Searched By:</label></div>
 
         <div className="w-1/2 p-2 space-y-3 border-l">
           <div className="space-y-2">
             <div>
-              <label>Clerk Name:</label>
+              <label>Name:</label>
               <input
                 className="w-full border p-1"
-                value={data.clerk_name}
-                onChange={(e) => update("clerk_name", e.target.value)}
+                value={data.searched_by_name}
+                onChange={(e) => update("searched_by_name", e.target.value)}
               />
             </div>
 
             <div>
-              <label>On Date:</label>
+              <label>Date:</label>
               <input
                 className="w-full border p-1"
-                value={data.search_date}
-                onChange={(e) => update("search_date", e.target.value)}
+                value={data.searched_by_date}
+                onChange={(e) => update("searched_by_date", e.target.value)}
               />
             </div>
 
@@ -226,7 +178,9 @@ export default function SearchInfo({ data, setData }: SearchInfoProps) {
               <input
                 className="w-full border p-1"
                 value={data.receipt_no}
-                onChange={(e) => update("receipt_no", e.target.value)}
+                onChange={(e) =>
+                  update("receipt_no", e.target.value)
+                }
               />
             </div>
           </div>
