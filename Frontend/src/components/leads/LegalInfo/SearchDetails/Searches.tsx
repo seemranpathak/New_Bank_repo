@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+
 
 interface SearchRow {
   search_type: string;

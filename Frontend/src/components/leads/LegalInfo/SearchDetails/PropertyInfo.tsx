@@ -50,6 +50,8 @@ export default function PropertyInfo({ data, setData }: PropertyInfoProps) {
     is_society_formed: "",
   });
 
+
+
   useEffect(() => {
     setData(info);
   }, [info]);
@@ -58,6 +60,7 @@ export default function PropertyInfo({ data, setData }: PropertyInfoProps) {
     setInfo((prev) => ({ ...prev, [field]: value }));
   };
 
+  if (!data) console.log("data not found")
   return (
     <div className="border min-h-[48%] w-[49%]">
 

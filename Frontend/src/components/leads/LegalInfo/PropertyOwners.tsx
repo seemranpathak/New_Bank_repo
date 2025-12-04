@@ -83,6 +83,8 @@ export default function PropertyOwners() {
     console.log(finalJSON);
   };
 
+  const index = 1;
+
   return (
     <div className="min-h-[100vh] w-[100%] text-[15px]">
 
@@ -147,11 +149,10 @@ export default function PropertyOwners() {
                     <div className="py-2 w-[5%]">X</div>
                   </div>
 
-                  {owners.map((o, index) => (
-                    <div key={index} className="flex border-b text-center items-center">
-
+                  {owners.map(() => (
+                    <div  key={index} className="flex border-b text-center items-center">
+                      
                       <div className="border-r py-2 w-[5%]">{index + 1}</div>
-
                       <div className="border-r p-2 w-[45%]">
                         <input
                           type="text"
