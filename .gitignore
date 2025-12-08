@@ -2,6 +2,9 @@
 node_modules/
 client/node_modules/
 server/node_modules/
+LegalInfo1.json
+LegalInfo2.json
+LegalInfo3.json
 
 # Build outputs
 dist/
@@ -32,3 +35,4 @@ lerna-debug.log*
 *.ntvs*
 *.njsproj
 *.sln
+

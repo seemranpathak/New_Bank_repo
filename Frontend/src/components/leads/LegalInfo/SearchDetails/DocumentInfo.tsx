@@ -36,34 +36,30 @@ export default function DocumentInfo({ data, setData }: DocumentInfoProps) {
     setData({ ...data, [field]: value });
   };
 
-  const updateShareRow = (index: number, field: keyof ShareCertificateRow, value: string) => {
-    const clone = [...data.share_certificates];
-    clone[index] = { ...clone[index], [field]: value };
-    updateField("share_certificates", clone);
-  };
-
-  const updateOCRow = (index: number, value: string) => {
-    const clone = [...data.OC_details];
-    clone[index] = { ...clone[index], receipt_date: value };
-    updateField("OC_details", clone);
-  };
-
-  const addShareRow = () =>
-    updateField("share_certificates", [
-      ...data.share_certificates,
-      { share_certificate_no: "", date_of_issue: "", from: "", to: "" },
-    ]);
-
-  const addOCRow = () =>
-    updateField("OC_details", [...data.OC_details, { receipt_date: "" }]);
-
+  // Maintain single static rows
   useEffect(() => {
-    if (data.share_certificate_issued !== "yes") updateField("share_certificates", []);
-    if (data.OC_received !== "yes") updateField("OC_details", []);
+    if (data.share_certificate_issued === "yes") {
+      if (data.share_certificates.length === 0) {
+        updateField("share_certificates", [
+          { share_certificate_no: "", date_of_issue: "", from: "", to: "" },
+        ]);
+      }
+    } else {
+      updateField("share_certificates", []);
+    }
+
+    if (data.OC_received === "yes") {
+      if (data.OC_details.length === 0) {
+        updateField("OC_details", [{ receipt_date: "" }]);
+      }
+    } else {
+      updateField("OC_details", []);
+    }
   }, [data.share_certificate_issued, data.OC_received]);
 
   return (
     <div className="border h-[48%] w-[49%]">
+
       {/* SHARE CERTIFICATE QUESTION */}
       <div className="w-full flex border-b items-center">
         <div className="w-[50%] p-4 border-r">
@@ -83,63 +79,80 @@ export default function DocumentInfo({ data, setData }: DocumentInfoProps) {
         </div>
       </div>
 
-      {/* SHARE CERTIFICATE DYNAMIC ROWS */}
-      {data.share_certificate_issued === "yes" &&
-        data.share_certificates.map((row, index) => (
-          <div key={index} className="border-b">
-            <div className="flex border-y">
-              <div className="w-[50%] p-4">Share Certificate No.:</div>
-              <div className="w-[50%] p-2 border-l">
+      {/* STATIC ONE-ROW SHARE CERTIFICATE FIELDS */}
+      {data.share_certificate_issued === "yes" && (
+        <div className="border-b">
+          <div className="flex border-y">
+            <div className="w-[50%] p-4">Share Certificate No.:</div>
+            <div className="w-[50%] p-2 border-l">
+              <input
+                className="border p-1 w-full"
+                value={data.share_certificates[0]?.share_certificate_no || ""}
+                onChange={(e) => {
+                  const sc = [{
+                    ...data.share_certificates[0],
+                    share_certificate_no: e.target.value,
+                  }];
+                  updateField("share_certificates", sc);
+                }}
+              />
+            </div>
+          </div>
+
+          <div className="flex border-y">
+            <div className="w-[50%] p-4">Date of Issue:</div>
+            <div className="w-[50%] p-2 border-l">
+              <input
+                className="border p-1 w-full"
+                value={data.share_certificates[0]?.date_of_issue || ""}
+                onChange={(e) => {
+                  const sc = [{
+                    ...data.share_certificates[0],
+                    date_of_issue: e.target.value,
+                  }];
+                  updateField("share_certificates", sc);
+                }}
+              />
+            </div>
+          </div>
+
+          <div className="flex border-y">
+            <div className="w-[50%] p-4">Distinctive No.:</div>
+            <div className="w-[50%] p-2 border-l">
+              <div>
+                <label>From:</label>
                 <input
                   className="border p-1 w-full"
-                  value={row.share_certificate_no}
-                  onChange={(e) => updateShareRow(index, "share_certificate_no", e.target.value)}
+                  value={data.share_certificates[0]?.from || ""}
+                  onChange={(e) => {
+                    const sc = [{
+                      ...data.share_certificates[0],
+                      from: e.target.value,
+                    }];
+                    updateField("share_certificates", sc);
+                  }}
                 />
               </div>
-            </div>
-
-            <div className="flex border-y">
-              <div className="w-[50%] p-4">Date of Issue:</div>
-              <div className="w-[50%] p-2 border-l">
+              <div>
+                <label>To:</label>
                 <input
                   className="border p-1 w-full"
-                  value={row.date_of_issue}
-                  onChange={(e) => updateShareRow(index, "date_of_issue", e.target.value)}
+                  value={data.share_certificates[0]?.to || ""}
+                  onChange={(e) => {
+                    const sc = [{
+                      ...data.share_certificates[0],
+                      to: e.target.value,
+                    }];
+                    updateField("share_certificates", sc);
+                  }}
                 />
-              </div>
-            </div>
-
-            <div className="flex border-y">
-              <div className="w-[50%] p-4">Distinctive No.:</div>
-              <div className="w-[50%] p-2 border-l">
-                <div>
-                  <label>From:</label>
-                  <input
-                    className="border p-1 w-full"
-                    value={row.from}
-                    onChange={(e) => updateShareRow(index, "from", e.target.value)}
-                  />
-                </div>
-                <div>
-                  <label>To:</label>
-                  <input
-                    className="border p-1 w-full"
-                    value={row.to}
-                    onChange={(e) => updateShareRow(index, "to", e.target.value)}
-                  />
-                </div>
               </div>
             </div>
           </div>
-        ))}
-
-      {data.share_certificate_issued === "yes" && (
-        <button className="p-2 bg-gray-200 border w-full" onClick={addShareRow}>
-          Add More Share Certificate
-        </button>
+        </div>
       )}
 
-      {/* OC SECTION */}
+      {/* OC RECEIVED */}
       <div className="w-full flex border-b">
         <div className="w-[50%] p-4">OC Received:</div>
         <div className="w-[50%] p-2 border-l">
@@ -156,25 +169,21 @@ export default function DocumentInfo({ data, setData }: DocumentInfoProps) {
         </div>
       </div>
 
-      {/* OC DYNAMIC ROWS */}
-      {data.OC_received === "yes" &&
-        data.OC_details.map((row, index) => (
-          <div key={index} className="flex border-b">
-            <div className="w-[50%] p-4">Date of Receipt:</div>
-            <div className="w-[50%] p-2 border-l">
-              <input
-                className="border p-1 w-full"
-                value={row.receipt_date}
-                onChange={(e) => updateOCRow(index, e.target.value)}
-              />
-            </div>
-          </div>
-        ))}
-
+      {/* STATIC ONE-ROW OC FIELDS */}
       {data.OC_received === "yes" && (
-        <button className="p-2 bg-gray-200 border w-full" onClick={addOCRow}>
-          Add More OC Record
-        </button>
+        <div className="flex border-b">
+          <div className="w-[50%] p-4">Date of Receipt:</div>
+          <div className="w-[50%] p-2 border-l">
+            <input
+              className="border p-1 w-full"
+              value={data.OC_details[0]?.receipt_date || ""}
+              onChange={(e) => {
+                const oc = [{ receipt_date: e.target.value }];
+                updateField("OC_details", oc);
+              }}
+            />
+          </div>
+        </div>
       )}
 
       {/* STATIC FIELDS */}

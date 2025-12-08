@@ -95,8 +95,6 @@ export default function SearchDetails() {
     const { searchInfo, propertyInfo, documentInfo, searches } = state;
 
     return {
-      owners: {}, // populate separately if needed
-      property: {}, // populate separately if needed
       search: {
         search_for: searchInfo.search_for || "",
         search_period: {
@@ -155,7 +153,19 @@ export default function SearchDetails() {
         death_of_owner: documentInfo.death_of_owner || "",
         specific_documents: documentInfo.specific_documents || "",
       },
-      searches: searches,
+      searches: Object.fromEntries(
+        searches.map((row, i) => [
+          String(i + 1),
+          {
+            search_type: row.search_type || "",
+            plot_no: Number(row.plot_no || 0),
+            village_name: row.village_name || "",
+            taluka: row.taluka || "",
+            district: row.district || "",
+            fees: Number(row.fees || 0),
+          },
+        ])
+      ),
     };
   };
 

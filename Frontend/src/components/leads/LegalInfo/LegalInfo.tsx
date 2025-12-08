@@ -21,6 +21,8 @@ import ObservationAndRemark from "./ObservationAndRemark";
 export default function LegalInfo() {
   const { lead } = useLeadContext();
 
+  
+
   const [active, setActive] = useState("");
 
   const renderComponent = () => {
