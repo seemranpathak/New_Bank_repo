@@ -40,130 +40,225 @@ export default function LegalDetails() {
   return (
     <div className="min-h-screen w-full text-[15px]">
       {banks.map((b) => (
-        <div className="min-h-[250px] w-full">
-          <div className="w-full border-x border-b">
+        <div key={b.userid}>
+          <div className=" w-full">
+            <div className="w-full border-x ">
 
-            {/* BANK NAME */}
-            <div className="border-b min-h-[55px] flex items-center">
-              <span className="w-[30%] border-r flex items-center px-5">
-                <label>Bank Name</label>
-              </span>
-              <span className="flex items-center px-5">
-                <p>{b.companyname}</p>
-              </span>
-            </div>
+              {/* BANK NAME */}
+              <div className="border-b flex items-center">
+                <span className="w-[30%] flex items-center px-5">
+                  <label>Bank Name</label>
+                </span>
+                <span className="flex items-center px-5 border-l py-4">
+                  <p>{b.companyname}</p>
+                </span>
+              </div>
 
-            {/* BRANCH */}
-            <div className="border-b min-h-[55px] flex items-center">
-              <span className="w-[30%] border-r flex items-center px-5">
-                <label>Branch Name</label>
-              </span>
-              <span className="flex items-center px-5">
-                <p>{b.companybranch}</p>
-              </span>
-            </div>
+              {/* BRANCH */}
+              <div className="border-b flex items-center">
+                <span className="w-[30%] flex items-center px-5">
+                  <label>Branch Name</label>
+                </span>
+                <span className="flex items-center px-5 border-l p-4">
+                  <p>{b.companybranch}</p>
+                </span>
+              </div>
 
-            {/* ADDRESS */}
-            <div className="border-b min-h-[55px] flex items-center">
-              <span className="w-[30%] border-r flex items-center px-5">
-                <label>Bank Address</label>
-              </span>
-              <span className="flex items-center px-5">
-                <p>{b.add1}</p>
-              </span>
-            </div>
+              {/* ADDRESS */}
+              <div className="border-b flex items-center">
+                <span className="w-[30%] flex items-center px-5">
+                  <label>Bank Address</label>
+                </span>
+                <span className="flex items-center px-5 py-4 border-l">
+                  <p>{b.add1}</p>
+                </span>
+              </div>
 
-            {/* No. OF DEFENDANTS */}
-            <div className="border-b min-h-[55px] flex items-center">
-              <span className="w-[30%]  flex items-center px-5">
-                <label>No. of Defandants</label>
-              </span>
-              <span className="flex items-center px-5 border-l h-full">
-                <button
-                  onClick={() => {
-                    addRow();
-                    setShowTable(true);
-                  }}
-                  className="bg-indigo-600 text-white px-5 py-2 rounded hover:bg-indigo-700"
-                >
-                  + Add Defandant
-                </button>
-              </span>
-            </div>
-
-            {/* TABLE */}
-            <div className="w-full flex min-h-[55px] items-start py-2 ">
-              <span className="w-[30%]  flex items-center px-5">
-                <label>Name of All Join Owners</label>
-              </span>
-
-              <span className="flex items-start px-5 relative border-l">
-
-                {showTable && (
-                  <div className="m-2 border">
-                    {/* HEADER */}
-                    <div className="flex border-b bg-gray-100 text-center font-medium w-full min-w-[500px]">
-                      <div className="border-r py-2 w-[5%]">#</div>
-                      <div className="border-r py-2 w-[90%]">Name of Applicant</div>
-                      <div className="py-2 w-[5%]">X</div>
-                    </div>
-
-                    {/* BODY */}
-                    {rows.map((_, index) => (
-                      <div key={index} className="flex border-b text-center items-center">
-                        <div className="border-r py-2 w-[5%]">{index + 1}.</div>
-
-                        <div className="border-r p-2 w-[90%]">
-                          <input type="text" className="border p-1 w-full" />
-                        </div>
-
-                        <div className="p-2 w-[5%] flex justify-center">
-                          <button
-                            onClick={() => deleteRow(index)}
-                            className="bg-red-500 hover:bg-red-600 text-white rounded-full px-2"
-                          >
-                            x
-                          </button>
-                        </div>
-                      </div>
-                    ))}
+              {lead?.typeofwork === "138 Matters" && (
+                <div>
+                  {/* No. OF DEFENDANTS */}
+                  <div className="border-b flex items-center">
+                    <span className="w-[30%] flex items-center px-5">
+                      <label>No. of Defendants</label>
+                    </span>
+                    <span className="flex items-center px-5 border-l p-2">
+                      <button
+                        onClick={() => {
+                          addRow();
+                          setShowTable(true);
+                        }}
+                        className="bg-indigo-600 text-white px-5 py-2 rounded hover:bg-indigo-700"
+                      >
+                        + Add Defendant
+                      </button>
+                    </span>
                   </div>
-                )}
 
-              </span>
+                  {/* TABLE */}
+                  <div className="w-full flex min-h-[55px] items-center border-b">
+                    <span className="w-[30%] flex items-center px-5">
+                      <label>Details of Defendants</label>
+                    </span>
+
+                    <span className="flex items-start px-5 relative border-l">
+                      {showTable && (
+                        <div className="m-2 border">
+                          {/* HEADER */}
+                          <div className="flex border-b bg-gray-100 text-center font-medium w-full min-w-[600px]">
+                            <div className="border-r py-2 w-[5%]">#</div>
+                            <div className="border-r py-2 w-[30%]">
+                              Name of Defendant
+                            </div>
+                            <div className="border-r py-2 w-[60%]">
+                              Postal Address of Defendant
+                            </div>
+                            <div className="py-2 px-2 w-[5%]">X</div>
+                          </div>
+
+                          {rows.map((_, index) => (
+                            <div
+                              key={index}
+                              className="flex border-b text-center items-center"
+                            >
+                              <div className="border-r py-2 w-[5%]">
+                                {index + 1}.
+                              </div>
+
+                              <div className="border-r p-2 w-[30%]">
+                                <input
+                                  type="text"
+                                  className="border p-1 w-full"
+                                />
+                              </div>
+                              <div className="border-r p-2 w-[60%]">
+                                <input
+                                  type="text"
+                                  className="border p-1 w-full"
+                                />
+                              </div>
+
+                              <div className="p-2 w-[5%] flex justify-center">
+                                <button
+                                  onClick={() => deleteRow(index)}
+                                  className="bg-red-500 hover:bg-red-600 text-white rounded-full px-2"
+                                >
+                                  x
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </span>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 
-          {/* VETTING SECTION */}
-          <div className="w-full">
-            {lead?.typeofwork === "Vetting Report" && (
-              <div className="w-full border-x border-b min-h-[150px]">
-                <div className="border-b min-h-[55px] flex items-center">
-                  <div className="border-r w-[30%] flex items-center px-5">
-                    <p>Nature of Facility</p>
-                  </div>
-                  <div className="w-[70%]">
-                    <p>{lead.loantype}</p>
-                  </div>
+          {lead?.typeofwork === "Vetting Report" && (
+            <div className=" w-full">
+              <div className="w-full border-x border-b">
+                {/* No. OF APPLICANTS */}
+                <div className="border-b flex items-center">
+                  <span className="w-[30%] flex items-center px-5">
+                    <label>No. of Applicants</label>
+                  </span>
+                  <span className="flex items-center px-5 border-l p-2">
+                    <button
+                      onClick={() => {
+                        addRow();
+                        setShowTable(true);
+                      }}
+                      className="bg-indigo-600 text-white px-5 py-2 rounded hover:bg-indigo-700"
+                    >
+                      + Add Applicant
+                    </button>
+                  </span>
                 </div>
 
-                <div className="border-b min-h-[55px] flex items-center">
-                  <div className="border-r w-[30%] flex items-center px-5">
-                    <p>Amount of Facility</p>
-                  </div>
-                  <div className="w-[70%]">
-                    <p>{lead.loantype}</p>
-                  </div>
-                </div>
+                {/* TABLE */}
+                <div className="w-full flex min-h-[55px] items-center">
+                  <span className="w-[30%] flex  px-5 ">
+                    <label>Details of Applicants</label>
+                  </span>
 
-                <div className="w-full flex items-center justify-center min-h-[55px]">
-                  <button className="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded">
-                    Save
-                  </button>
+                  <span className="flex items-start px-5 relative border-l">
+                    {showTable && (
+                      <div className="m-2 border">
+                        {/* HEADER */}
+                        <div className="flex border-b bg-gray-100 text-center font-medium w-full min-w-[600px]">
+                          <div className="border-r py-2 w-[5%]">#</div>
+                          <div className="border-r py-2 w-[90%]">
+                            Name of Applicant
+                          </div>
+                          <div className="py-2 px-2 w-[5%]">X</div>
+                        </div>
+
+                        {rows.map((_, index) => (
+                          <div
+                            key={index}
+                            className="flex border-b text-center items-center"
+                          >
+                            <div className="border-r py-2 w-[5%]">
+                              {index + 1}.
+                            </div>
+
+                            <div className="border-r p-2 w-[90%]">
+                              <input
+                                type="text"
+                                className="border p-1 w-full"
+                              />
+                            </div>
+
+                            <div className="p-2 w-[5%] flex justify-center">
+                              <button
+                                onClick={() => deleteRow(index)}
+                                className="bg-red-500 hover:bg-red-600 text-white rounded-full px-2"
+                              >
+                                x
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </span>
                 </div>
               </div>
-            )}
-          </div>
+
+              {/* VETTING SECTION */}
+              <div className="w-full">
+                {lead?.typeofwork === "Vetting Report" && (
+                  <div className="w-full border-x border-b min-h-[150px]">
+                    <div className="border-b min-h-[55px] flex items-center">
+                      <div className="border-r w-[30%] flex items-center px-5">
+                        <p>Nature of Facility</p>
+                      </div>
+                      <div className="w-[70%]">
+                        <p>{lead.loantype}</p>
+                      </div>
+                    </div>
+
+                    <div className="border-b min-h-[55px] flex items-center">
+                      <div className="border-r w-[30%] flex items-center px-5">
+                        <p>Amount of Facility</p>
+                      </div>
+                      <div className="w-[70%]">
+                        <p>{lead.loantype}</p>
+                      </div>
+                    </div>
+
+                    <div className="w-full flex items-center justify-center min-h-[55px]">
+                      <button className="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded">
+                        Save
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       ))}
 
