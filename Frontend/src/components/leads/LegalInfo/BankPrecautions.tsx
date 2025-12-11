@@ -1,6 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
-export default function BankPrecautions() {
+interface BankPrecautionsProps {
+  data: string[];
+  setData: React.Dispatch<React.SetStateAction<string[]>>;
+}
+
+export default function BankPrecautions({ data, setData }: BankPrecautionsProps) {
   const precautionsList = [
     "Notice of Intimation",
     "CERSAI",
@@ -16,10 +21,8 @@ export default function BankPrecautions() {
     "Others, If Any",
   ];
 
-  const [selectedPrecautions, setSelectedPrecautions] = useState<string[]>([]);
-
   const handleCheckboxChange = (precaution: string) => {
-    setSelectedPrecautions(prev =>
+    setData(prev =>
       prev.includes(precaution)
         ? prev.filter(item => item !== precaution)
         : [...prev, precaution]
@@ -28,26 +31,23 @@ export default function BankPrecautions() {
 
   return (
     <div className="space-y-2 border-x border-b p-3">
-      <label htmlFor="precautions">
+      <label>
         <b>Please select precautions that should be taken by bank branch:</b>
       </label>
+
       <div className="flex flex-col space-y-1">
         {precautionsList.map((precaution, idx) => (
           <div key={idx} className="flex items-center space-x-2">
             <input
               type="checkbox"
               id={`precaution-${idx}`}
-              checked={selectedPrecautions.includes(precaution)}
+              checked={data.includes(precaution)}
               onChange={() => handleCheckboxChange(precaution)}
             />
             <label htmlFor={`precaution-${idx}`}>{precaution}</label>
           </div>
         ))}
       </div>
-      {/* <div className="mt-2">
-        <strong>Selected Precautions:</strong>{" "}
-        {selectedPrecautions.length ? selectedPrecautions.join(", ") : "None"}
-      </div> */}
     </div>
   );
 }

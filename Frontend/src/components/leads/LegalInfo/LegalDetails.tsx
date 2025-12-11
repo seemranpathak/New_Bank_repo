@@ -1,41 +1,66 @@
-import { useState, useEffect } from "react";
-import { supabase } from "../../../supabase";
-import { useLeadContext } from "../../../context/LeadContext";
+  import { useState, useEffect } from "react";
+  import { supabase } from "../../../supabase";
+  import { useLeadContext } from "../../../context/LeadContext";
 
-interface Banks {
-  userid: number;
-  companyname: string;
-  companybranch: string;
-  usertype: string;
-  auth_id: string;
-  add1: string;
-}
+  interface Banks {
+    userid: number;
+    companyname: string;
+    companybranch: string;
+    usertype: string;
+    auth_id: string;
+    add1: string;
+  }
 
-export default function LegalDetails() {
-  const [banks, setBanks] = useState<Banks[]>([]);
-  const [rows, setRows] = useState<any[]>([]);
-  const [showTable, setShowTable] = useState(false);
-  const { lead } = useLeadContext();
+  type LegalDetails138Fields = 
+  | "defendant_name"
+  | "defendant_address"
 
-  const addRow = () => setRows([...rows, {}]);
-  const deleteRow = (index: number) => {
-    setRows(rows.filter((_, i) => i !== index));
-  };
+  interface LegalDetails138Props {
+    data : LegalDetails138State[];
+    setData : (rows : LegalDetails138State[]) => void;
+  }
 
-  const fetchBanks = async () => {
-    const { data, error } = await supabase
-      .from("Users")
-      .select("userid, companyname, companybranch, add1, usertype, auth_id")
-      .eq("usertype", "Bank");
+  export interface LegalDetails138State{
+    defendant_name : string;
+    defendant_address : string;
+  }
 
-    if (data && !error) {
-      setBanks(data);
-    } else console.log(error);
-  };
+  export default function LegalDetails({data, setData} : LegalDetails138Props) {
+    const [banks, setBanks] = useState<Banks[]>([]);
+    // const [rows, setRows] = useState<any[]>([]);
+    const [showTable, setShowTable] = useState(false);
+    const { lead } = useLeadContext();
 
-  useEffect(() => {
-    fetchBanks();
-  }, []);
+    const addRow = () => {
+      setData([...data, { defendant_name: "", defendant_address: "" }]);
+    };
+    const deleteRow = (index: number) => {
+      setData(data.filter((_, i) => i !== index));
+    };
+
+    const fetchBanks = async () => {
+      const { data, error } = await supabase
+        .from("Users")
+        .select("userid, companyname, companybranch, add1, usertype, auth_id")
+        .eq("usertype", "Bank");
+
+      if (data && !error) {
+        setBanks(data);
+      } else console.log(error);
+    };
+
+    useEffect(() => {
+      fetchBanks();
+    }, []);
+
+    const updateRow = (index: number, field: LegalDetails138Fields, value: string) => {
+      const updated = [...data];
+      updated[index] = {
+        ...updated[index],
+        [field] : value
+      };
+      setData(updated);
+    };
 
   return (
     <div className="min-h-screen w-full text-[15px]">
@@ -75,6 +100,7 @@ export default function LegalDetails() {
               </div>
 
               {lead?.typeofwork === "138 Matters" && (
+                
                 <div>
                   {/* No. OF DEFENDANTS */}
                   <div className="border-b flex items-center">
@@ -115,7 +141,7 @@ export default function LegalDetails() {
                             <div className="py-2 px-2 w-[5%]">X</div>
                           </div>
 
-                          {rows.map((_, index) => (
+                          {data.map((row, index) => (
                             <div
                               key={index}
                               className="flex border-b text-center items-center"
@@ -128,12 +154,16 @@ export default function LegalDetails() {
                                 <input
                                   type="text"
                                   className="border p-1 w-full"
+                                  value = {row.defendant_name}
+                                  onChange = {e => updateRow(index, "defendant_name", e.target.value)}
                                 />
                               </div>
                               <div className="border-r p-2 w-[60%]">
                                 <input
                                   type="text"
                                   className="border p-1 w-full"
+                                  value = {row.defendant_address}
+                                  onChange = {e => updateRow(index, "defendant_address", e.target.value)}
                                 />
                               </div>
 
@@ -195,7 +225,7 @@ export default function LegalDetails() {
                           <div className="py-2 px-2 w-[5%]">X</div>
                         </div>
 
-                        {rows.map((_, index) => (
+                        {data.map((_, index) => (
                           <div
                             key={index}
                             className="flex border-b text-center items-center"
