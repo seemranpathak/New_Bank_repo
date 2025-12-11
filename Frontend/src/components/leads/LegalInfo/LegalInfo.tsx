@@ -4,14 +4,15 @@ import { useLeadContext } from "../../../context/LeadContext";
 import LegalInfoNav from "./LegalInfoNav";
 
 // IMPORT ALL COMPONENTS
-import LegalDetails, { LegalDetails138State } from "./LegalDetails";
+import LegalDetailsVetting, { LegalDetailsVettingState } from "./LegalDetailsVetting";
+import LegalDetails138, { LegalDetails138State } from "./LegalDetails138";
 import DetailsOfAcc, { DetailsOfAccState } from "./DetailsOfAcc";
 import BankPrecautions from "./BankPrecautions";
 import PropertyOwners from "./PropertyOwners";
 import SearchDetails from "./SearchDetails/SearchDetails";
 import ChainOfDocuments from "./ChainOfDocuments";
 import OtherDocuments from "./OtherDocuments";
-import PrimarySecurity from "./PrimarySecurity";
+import PrimeSecurity, { PrimeSecurityState } from "./PrimeSecurity";
 import ColateralSecurity from "./ColateralSecurity";
 import Guarantor from "./Guarantor";
 import DocumentsReffered from "./DocumentsReffered";
@@ -20,10 +21,10 @@ import ObservationAndRemark from "./ObservationAndRemark";
 
 export default function LegalInfo() {
   const { lead } = useLeadContext();
-
-  // LEGAL DETAILS 138
+  const [legalDetailsVetting, setLegalDetailsVetting] = useState<LegalDetailsVettingState[]>([]);
   const [legalDetails138, setLegalDetails138] = useState<LegalDetails138State[]>([]);
   const [bankPrecautions, setBankPrecautions] = useState<string[]>([]);
+  const [primeSecurity, setPrimeSecurity] = useState<PrimeSecurityState[]>([]);
 
 
   // DETAILS OF ACCOUNT
@@ -59,7 +60,7 @@ const handleSave = () => {
   if (lead?.typeofwork === "138 Matters") {
     // Use the 138-specific structure
     formatted = {
-      legal_details: legalDetails138.reduce((acc, curr, index) => {
+      legal_details_138: legalDetails138.reduce((acc, curr, index) => {
         acc[index + 1] = curr;
         return acc;
       }, {} as Record<string, LegalDetails138State>),
@@ -67,10 +68,10 @@ const handleSave = () => {
       account_details: detailsOfAcc,
       bank_precautions: bankPrecautions,
     };
-  } else {
+  } else if (lead?.typeofwork === "Vetting Report") {
     // Default simple output
     formatted = {
-      legal_details: {},
+      legal_details_vetting:,
       account_details: {},
       bank_precautions: []
     };
@@ -95,8 +96,10 @@ const handleSave = () => {
 
   const renderComponent = () => {
     switch (active) {
-      case "legal-details":
-        return <LegalDetails data={legalDetails138} setData={setLegalDetails138} />;
+      case "legal-details-vetting":
+        return <LegalDetailsVetting data={legalDetailsVetting} setData={setLegalDetailsVetting} />
+      case "legal-details-138":
+        return <LegalDetails138 data={legalDetails138} setData={setLegalDetails138} />;
 
       case "details-of-acc":
         return <DetailsOfAcc data={detailsOfAcc} setData={setDetailsOfAcc} />;
@@ -120,7 +123,7 @@ const handleSave = () => {
         return <OtherDocuments />;
 
       case "prime-security":
-        return <PrimarySecurity />;
+        return <PrimeSecurity data={primeSecurity} setData={setPrimeSecurity}/>;
 
       case "colateral-security":
         return <ColateralSecurity />;

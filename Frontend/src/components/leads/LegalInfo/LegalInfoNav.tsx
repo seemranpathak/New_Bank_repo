@@ -11,7 +11,8 @@ export interface LegalInfoNavProps {
 
 export default function LegalInfoNav({ active, setActive, workType }: LegalInfoNavProps) {
   const allTabs = [
-    { id: "legal-details", label: "Legal Details" },
+    { id: "legal-details-138", label: "Legal Details" },
+    { id: "legal-details-vetting", label: "Legal Details" },
     { id: "p/o", label: "Property / Owners" },
     { id: "details-of-acc", label: "Details of Account" },
     { id: "search-details", label: "Search Details" },
@@ -61,7 +62,7 @@ const tabsByWorkType: Record<string, string[]> = {
   ],
 
   "Vetting Report": [
-    "legal-details",
+    "legal-details-vetting",
     "prime-security",
     "colateral-security",
     "guarantor",
@@ -83,7 +84,7 @@ const tabsByWorkType: Record<string, string[]> = {
   // CASES / DISPUTES
   // -------------------------------------------------------
   "138 Matters": [
-    "legal-details",
+    "legal-details-138",
     "details-of-acc",
     "bank-precautions",
   ],
