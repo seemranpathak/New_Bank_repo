@@ -1,13 +1,30 @@
-import { useState } from "react";
-export default function DocumentsReffered() {
-  const [rows, setRows] = useState<any[]>([]);
+type DocumentsRefferedFields = 
+| "details"
 
+interface DocumentsRefferedProps {
+  data : DocumentsRefferedState[];
+  setData : (rows : DocumentsRefferedState[]) => void;
+}
+
+export interface DocumentsRefferedState{
+  details : string;
+}
+export default function DocumentsReffered({ data, setData } : DocumentsRefferedProps) {
   const addRow = () => {
-    setRows([...rows, {}]);
+    setData([...data, { details: ""}]);
+  };
+
+  const updateRow = (index: number, field: DocumentsRefferedFields, value: string) => {
+  const updated = [...data];
+  updated[index] = {
+    ...updated[index],
+    [field] : value
+  };
+  setData(updated);
   };
 
   const deleteRow = (index: number) => {
-    setRows(rows.filter((_, i) => i !== index));
+    setData(data.filter((_, i) => i !== index));
   };
   return (
     <div>
@@ -31,12 +48,15 @@ export default function DocumentsReffered() {
           </div>
 
           {/* BODY */}
-          {rows.map((_, index) => (
+          {data.map((rows, index) => (
             <div key={index} className="flex border-b text-center items-center">
               <div className="border- py-2 w-[5%]">{index + 1}.</div>
 
               <div className="border-x p-2 w-[90%]">
-                <textarea className="border w-full h-full p-2" name="document-desc" id="document-desc"></textarea>
+                <textarea 
+                value={rows.details}
+                onChange={e => updateRow(index, "details", e.target.value)}
+                className="border w-full h-full p-2" name="document-desc" id="document-desc"></textarea>
               </div>
 
               <div className="p-2 w-[5%] flex justify-center">

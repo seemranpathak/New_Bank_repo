@@ -1,13 +1,31 @@
-import { useState } from "react";
-export default function ObservationAndRemark() {
-  const [rows, setRows] = useState<any[]>([]);
+type ObservationAndRemarkFields = 
+| "observation_and_remarks"
+
+interface ObservationAndRemarksProps {
+  data : ObservationAndRemarksState[];
+  setData : (rows : ObservationAndRemarksState[]) => void;
+}
+
+export interface ObservationAndRemarksState{
+  observation_and_remarks : string;
+}
+export default function ObservationAndRemark({ data, setData } : ObservationAndRemarksProps) {
 
   const addRow = () => {
-    setRows([...rows, {}]);
+    setData([...data, { observation_and_remarks: ""}]);
+  };
+
+  const updateRow = (index: number, field: ObservationAndRemarkFields, value: string) => {
+  const updated = [...data];
+  updated[index] = {
+    ...updated[index],
+    [field] : value
+  };
+  setData(updated);
   };
 
   const deleteRow = (index: number) => {
-    setRows(rows.filter((_, i) => i !== index));
+    setData(data.filter((_, i) => i !== index));
   };
   return (
     <div>
@@ -31,12 +49,15 @@ export default function ObservationAndRemark() {
           </div>
 
           {/* BODY */}
-          {rows.map((_, index) => (
+          {data.map((rows, index) => (
             <div key={index} className="flex border-b text-center items-center">
               <div className="border- py-2 w-[5%]">{index + 1}.</div>
 
               <div className="border-x p-2 w-[90%]">
-                <textarea className="border w-full h-full p-2" name="document-desc" id="document-desc"></textarea>
+                <textarea
+                 value={rows.observation_and_remarks}
+                 onChange = {e => updateRow(index, "observation_and_remarks", e.target.value)}
+                 className="border w-full h-full p-2" name="document-desc" id="document-desc"></textarea>
               </div>
 
               <div className="p-2 w-[5%] flex justify-center">

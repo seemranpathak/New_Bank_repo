@@ -1,13 +1,39 @@
-import { useState } from "react";
-export default function LegalDocumentsReffered() {
-  const [rows, setRows] = useState<any[]>([]);
+type LegalDocumentsRefferedFields = 
+| "name"
+| "date"
+| "stamp_duty_paid_date"
+| "stamp_duty_amount"
+| "remark"
+
+interface LegalDocumentsRefferedProps {
+  data : LegalDocumentsRefferedState[];
+  setData : (rows : LegalDocumentsRefferedState[]) => void;
+}
+
+export interface LegalDocumentsRefferedState{
+  name : string;
+  date : string;
+  stamp_duty_paid_date : string;
+  stamp_duty_amount : string;
+  remark : string;
+}
+export default function LegalDocumentsReffered({ data, setData } : LegalDocumentsRefferedProps) {
 
   const addRow = () => {
-    setRows([...rows, {}]);
+    setData([...data, { name: "", date: "", stamp_duty_paid_date: "", stamp_duty_amount:"", remark: ""}]);
+  };
+
+  const updateRow = (index: number, field: LegalDocumentsRefferedFields, value: string) => {
+  const updated = [...data];
+  updated[index] = {
+    ...updated[index],
+    [field] : value
+  };
+  setData(updated);
   };
 
   const deleteRow = (index: number) => {
-    setRows(rows.filter((_, i) => i !== index));
+    setData(data.filter((_, i) => i !== index));
   };
   return (
     <div>
@@ -35,24 +61,39 @@ export default function LegalDocumentsReffered() {
           </div>
 
           {/* BODY */}
-          {rows.map((_, index) => (
+          {data.map((rows, index) => (
             <div key={index} className="flex border-b text-center ">
               <div className=" py-2 w-[5%] ">{index + 1}.</div>
 
               <div className=" p-2 w-[25%]  border-l  h-[105px]">
-                <input className="border p-1 w-full " type="text" />
+                <input
+                value={rows.name}
+                onChange={e => updateRow(index,"name",e.target.value)}
+                className="border p-1 w-full " type="text" />
               </div>
               <div className=" p-2 w-[15%] border-l h-[105px]">
-                <input className="border p-1 w-full" type="text" />
+                <input
+                value={rows.date}
+                onChange={e => updateRow(index,"date",e.target.value)}
+                className="border p-1 w-full" type="text" />
               </div>
               <div className=" p-2 w-[15%] border-l  h-[105px]">
-                <input className="border p-1 w-full" type="text" />
+                <input
+                value={rows.stamp_duty_paid_date}
+                onChange={e => updateRow(index,"stamp_duty_paid_date",e.target.value)}
+                className="border p-1 w-full" type="text" />
               </div>
               <div className=" p-2 w-[20%]  h-[105px] border-l">
-                <input className="border p-1 w-full" type="text" />
+                <input
+                value={rows.stamp_duty_amount}
+                onChange={e => updateRow(index,"stamp_duty_amount",e.target.value)} 
+                className="border p-1 w-full" type="text" />
               </div>
               <div className="border-x p-2 w-[25%]">
-                <textarea className="border w-full h-[80px] p-2" name="document-desc" id="document-desc"></textarea>
+                <textarea
+                value={rows.remark}
+                onChange={e => updateRow(index,"remark",e.target.value)} 
+                className="border w-full h-[80px] p-2" name="document-desc" id="document-desc"></textarea>
               </div>
 
               <div className="p-2 w-[5%] flex justify-center items-center">

@@ -4,7 +4,7 @@ import { useLeadContext } from "../../../context/LeadContext";
 import LegalInfoNav from "./LegalInfoNav";
 
 // IMPORT ALL COMPONENTS
-import LegalDetailsVetting, { LegalDetailsVettingState } from "./LegalDetailsVetting";
+import LegalDetailsVetting, {  LegalDetailsVettingState } from "./LegalDetailsVetting";
 import LegalDetails138, { LegalDetails138State } from "./LegalDetails138";
 import DetailsOfAcc, { DetailsOfAccState } from "./DetailsOfAcc";
 import BankPrecautions from "./BankPrecautions";
@@ -12,19 +12,35 @@ import PropertyOwners from "./PropertyOwners";
 import SearchDetails from "./SearchDetails/SearchDetails";
 import ChainOfDocuments from "./ChainOfDocuments";
 import OtherDocuments from "./OtherDocuments";
-import PrimeSecurity, { PrimeSecurityState } from "./PrimeSecurity";
-import ColateralSecurity from "./ColateralSecurity";
-import Guarantor from "./Guarantor";
-import DocumentsReffered from "./DocumentsReffered";
-import LegalDocumentsReffered from "./LegalDocumentsReffered";
-import ObservationAndRemark from "./ObservationAndRemark";
+import PrimeSecurity, { PrimeImmovableAssets, PrimeMovableAssets } from "./PrimeSecurity";
+import ColateralSecurity, { ColateralImmovableAssets, ColateralMovableAssets } from "./ColateralSecurity";
+import Guarantor, { GuarantorState } from "./Guarantor";
+import DocumentsReffered, {DocumentsRefferedState} from "./DocumentsReffered";
+import LegalDocumentsReffered, { LegalDocumentsRefferedState } from "./LegalDocumentsReffered";
+import ObservationAndRemark, { ObservationAndRemarksState } from "./ObservationAndRemark";
 
 export default function LegalInfo() {
   const { lead } = useLeadContext();
-  const [legalDetailsVetting, setLegalDetailsVetting] = useState<LegalDetailsVettingState[]>([]);
-  const [legalDetails138, setLegalDetails138] = useState<LegalDetails138State[]>([]);
+
+  // STATES
+  const [legalDetailsVetting, setLegalDetailsVetting] = useState<
+    LegalDetailsVettingState[]
+  >([]);
+
+  const [legalDetails138, setLegalDetails138] = useState<
+    LegalDetails138State[]
+  >([]);
+
   const [bankPrecautions, setBankPrecautions] = useState<string[]>([]);
-  const [primeSecurity, setPrimeSecurity] = useState<PrimeSecurityState[]>([]);
+  const [active, setActive] = useState("");
+  const [primeImmovableAssets, setPrimeImmovableAssets] = useState<PrimeImmovableAssets[]>([]);
+  const [primeMovableAssets, setPrimeMovableAssets] = useState<PrimeMovableAssets[]>([]);
+  const [colateralImmovableAssets, setColateralImmovableAssets] = useState<ColateralImmovableAssets[]>([]);
+  const [colateralMovableAssets, setColateralMovableAssets] = useState<ColateralMovableAssets[]>([]);
+  const [guarantor, setGuarantor] = useState<GuarantorState[]>([])
+  const [documentsReferred, setDocumentsReferred] = useState<DocumentsRefferedState[]>([]);
+  const [observationAndRemark, setObservationAndRemark] = useState<ObservationAndRemarksState[]>([]);
+  const [legalDocumentsReferred,setLegalDocumentsReffered] = useState<LegalDocumentsRefferedState[]>([]);
 
 
   // DETAILS OF ACCOUNT
@@ -52,63 +68,170 @@ export default function LegalInfo() {
     },
   });
 
-  const [active, setActive] = useState("");
+  // SAVE JSON
+  const handleSave = () => {
+    let formatted: any = null;
 
-const handleSave = () => {
-  let formatted;
+    if (lead?.typeofwork === "138 Matters") {
+      formatted = {
+        legal_details_138: legalDetails138.reduce((acc, curr, index) => {
+          acc[index + 1] = curr;
+          return acc;
+        }, {} as Record<string, LegalDetails138State>),
 
-  if (lead?.typeofwork === "138 Matters") {
-    // Use the 138-specific structure
-    formatted = {
-      legal_details_138: legalDetails138.reduce((acc, curr, index) => {
-        acc[index + 1] = curr;
-        return acc;
-      }, {} as Record<string, LegalDetails138State>),
+        account_details: detailsOfAcc,
+        bank_precautions: bankPrecautions,
+      };
+    }
 
-      account_details: detailsOfAcc,
-      bank_precautions: bankPrecautions,
-    };
-  } else if (lead?.typeofwork === "Vetting Report") {
-    // Default simple output
-    formatted = {
-      legal_details_vetting:,
-      account_details: {},
-      bank_precautions: []
-    };
-  }
+if (lead?.typeofwork === "Vetting Report") {
+  formatted = {
+    "legal-details": legalDetailsVetting.reduce((acc, curr, index) => {
+      acc[index + 1] = curr;
+      return acc;
+    }, {} as Record<string, any>),
 
-  const blob = new Blob([JSON.stringify(formatted, null, 2)], {
-    type: "application/json",
-  });
+  prime_security: {
+    immovable_assets: primeImmovableAssets.reduce((acc, curr, index) => {
+      acc[index + 1] = curr;
+      return acc;
+    }, {} as Record<string, any>),
 
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
+    movable_assets: primeMovableAssets.reduce((acc, curr, index) => {
+      acc[index + 1] = curr;
+      return acc;
+    }, {} as Record<string, any>),
+  },
+  collateral_security: {
+    immovable_assets: colateralImmovableAssets.reduce((acc, curr, index) => {
+      acc[index + 1] = curr;
+      return acc;
+    }, {} as Record<string, any>),
 
-  link.href = url;
-  link.download = "legal_info.json";
-  link.click();
+    movable_assets: colateralMovableAssets.reduce((acc, curr, index) => {
+      acc[index + 1] = curr;
+      return acc;
+    }, {} as Record<string, any>),
+  },
 
-  URL.revokeObjectURL(url);
-};
+    "guarantor": guarantor.reduce((acc, curr, index) => {
+      acc[index + 1] = curr;
+      return acc;
+    }, {} as Record<string, any>),
+    
+    
+    "documents_referred": documentsReferred.reduce((acc, curr, index) => {
+      acc[index + 1] = curr;
+      return acc;
+    }, {} as Record<string, any>),
 
 
+    "legal_documents_referred": legalDocumentsReferred.reduce((acc, curr, index) => {
+      acc[index + 1] = curr;
+      return acc;
+    }, {} as Record<string, any>),
+
+    "observation_and_remark": observationAndRemark.reduce((acc, curr, index) => {
+      acc[index + 1] = curr;
+      return acc;
+    }, {} as Record<string, any>),
+
+    // collateral_security: {
+    //   immovable_assets: colateralSecurity.immovable_assets?.reduce(
+    //     (acc, curr, index) => {
+    //       acc[index + 1] = curr;
+    //       return acc;
+    //     },
+    //     {} as Record<string, any>
+    //   ) || {},
+
+    //   movable_assets: colateralSecurity.movable_assets?.reduce(
+    //     (acc, curr, index) => {
+    //       acc[index + 1] = curr;
+    //       return acc;
+    //     },
+    //     {} as Record<string, any>
+    //   ) || {},
+    // },
+
+    // guarantor: guarantor.reduce((acc, curr, index) => {
+    //   acc[index + 1] = curr;
+    //   return acc;
+    // }, {} as Record<string, any>),
+
+    // documents_referred: documentsReferred.reduce((acc, curr, index) => {
+    //   acc[index + 1] = curr;
+    //   return acc;
+    // }, {} as Record<string, any>),
+
+    // legal_documents_referred: legalDocumentsReferred.reduce(
+    //   (acc, curr, index) => {
+    //     acc[index + 1] = curr;
+    //     return acc;
+    //   },
+    //   {} as Record<string, any>
+    // ),
+
+    // observation_and_remark: observationAndRemark.reduce(
+    //   (acc, curr, index) => {
+    //     acc[index + 1] = curr;
+    //     return acc;
+    //   },
+    //   {} as Record<string, any>
+    // ),
+
+    bank_precautions: bankPrecautions,
+  };
+}
 
 
+    if (!formatted) return;
+
+    const blob = new Blob([JSON.stringify(formatted, null, 2)], {
+      type: "application/json",
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "legal_info.json";
+    link.click();
+
+    URL.revokeObjectURL(url);
+  };
+
+  // TAB RENDERER
   const renderComponent = () => {
     switch (active) {
       case "legal-details-vetting":
-        return <LegalDetailsVetting data={legalDetailsVetting} setData={setLegalDetailsVetting} />
+        return (
+          <LegalDetailsVetting
+            data={legalDetailsVetting}
+            setData={setLegalDetailsVetting}
+          />
+        );
+
       case "legal-details-138":
-        return <LegalDetails138 data={legalDetails138} setData={setLegalDetails138} />;
+        return (
+          <LegalDetails138
+            data={legalDetails138}
+            setData={setLegalDetails138}
+          />
+        );
 
       case "details-of-acc":
-        return <DetailsOfAcc data={detailsOfAcc} setData={setDetailsOfAcc} />;
+        return (
+          <DetailsOfAcc data={detailsOfAcc} setData={setDetailsOfAcc} />
+        );
 
       case "bank-precautions":
-        return <BankPrecautions
-          data={bankPrecautions}
-          setData={setBankPrecautions}
-        />;
+        return (
+          <BankPrecautions
+            data={bankPrecautions}
+            setData={setBankPrecautions}
+          />
+        );
 
       case "p/o":
         return <PropertyOwners />;
@@ -123,22 +246,38 @@ const handleSave = () => {
         return <OtherDocuments />;
 
       case "prime-security":
-        return <PrimeSecurity data={primeSecurity} setData={setPrimeSecurity}/>;
+        return (
+          <PrimeSecurity
+            primeImmovableData={primeImmovableAssets}
+            setPrimeImmovableData={setPrimeImmovableAssets}
+            primeMovableData={primeMovableAssets}
+            setPrimeMovableData={setPrimeMovableAssets}
+          />
+
+        );
 
       case "colateral-security":
-        return <ColateralSecurity />;
+        return <ColateralSecurity 
+          colateralImmovableData={colateralImmovableAssets}
+          setColateralImmovableData={setColateralImmovableAssets}
+          colateralMovableData={colateralMovableAssets}
+          setColateralMovableData={setColateralMovableAssets}
+        />;
 
       case "guarantor":
-        return <Guarantor />;
+        return <Guarantor data={guarantor} setData={setGuarantor} />;
 
       case "documents-reffered":
-        return <DocumentsReffered />;
+        return <DocumentsReffered data={documentsReferred} setData={setDocumentsReferred}/>;
 
       case "legal-documents-reffered":
-        return <LegalDocumentsReffered />;
+        return <LegalDocumentsReffered
+        data={legalDocumentsReferred}
+        setData={setLegalDocumentsReffered}
+        />;
 
       case "observation-remark":
-        return <ObservationAndRemark />;
+        return <ObservationAndRemark data={observationAndRemark} setData={setObservationAndRemark}/>;
 
       default:
         return <div className="text-center mt-10">Select a Tab</div>;

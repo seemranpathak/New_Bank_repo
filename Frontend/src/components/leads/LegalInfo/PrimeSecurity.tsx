@@ -1,92 +1,75 @@
-type ImmovableAssetsFields =
+type PrimeImmovableAssetsFields =
   | "complete_address"
   | "CERSAI_search_details"
   | "intimation_details_notice";
 
-type MovableAssetsFields =
+type PrimeMovableAssetsFields =
   | "nature"
   | "transport_department_charge";
 
-interface ImmovableAssets {
+export interface PrimeImmovableAssets {
   complete_address: string;
   CERSAI_search_details: string;
   intimation_details_notice: string;
 }
 
-interface MovableAssets {
+export interface PrimeMovableAssets {
   nature: string;
   transport_department_charge: string;
 }
-
-export interface PrimeSecurityState {
-  immovable_assets: ImmovableAssets;
-  movable_assets: MovableAssets;
-}
-
 interface PrimeSecurityProps {
-  data: PrimeSecurityState[];
-  setData: (rows: PrimeSecurityState[]) => void;
+  primeImmovableData: PrimeImmovableAssets[];
+  setPrimeImmovableData: (rows: PrimeImmovableAssets[]) => void;
+  primeMovableData: PrimeMovableAssets[];
+  setPrimeMovableData: (rows: PrimeMovableAssets[]) => void;
 }
 
-export default function PrimeSecurity({ data, setData }: PrimeSecurityProps) {
+export default function PrimeSecurity({ primeImmovableData, setPrimeImmovableData, primeMovableData, setPrimeMovableData }: PrimeSecurityProps) {
   // -------------------- ADD ROW --------------------
   const addImmovable = () =>
-    setData([
-      ...data,
+    setPrimeImmovableData([
+      ...primeImmovableData,
       {
-        immovable_assets: {
-          complete_address: "",
-          CERSAI_search_details: "",
-          intimation_details_notice: "",
-        },
-        movable_assets: {
-          nature: "",
-          transport_department_charge: "",
-        },
+        complete_address: "",
+        CERSAI_search_details: "",
+        intimation_details_notice: "",
       },
     ]);
 
   const deleteImmovable = (index: number) =>
-    setData(data.filter((_, i) => i !== index));
+    setPrimeImmovableData(primeImmovableData.filter((_, i) => i !== index));
 
   const addMovable = () =>
-    setData([
-      ...data,
+    setPrimeMovableData([
+      ...primeMovableData,
       {
-        immovable_assets: {
-          complete_address: "",
-          CERSAI_search_details: "",
-          intimation_details_notice: "",
-        },
-        movable_assets: {
-          nature: "",
-          transport_department_charge: "",
-        },
+        nature: "",
+        transport_department_charge: "",
       },
     ]);
 
   const deleteMovable = (index: number) =>
-    setData(data.filter((_, i) => i !== index));
+    setPrimeMovableData(primeMovableData.filter((_, i) => i !== index));
 
   // -------------------- UPDATE ROW --------------------
   const updateImmovableRow = (
     index: number,
-    field: ImmovableAssetsFields,
+    field: PrimeImmovableAssetsFields,
     value: string
   ) => {
-    const updated = [...data];
-    updated[index].immovable_assets[field] = value;
-    setData(updated);
+    const updated = [...primeImmovableData];
+    updated[index][field] = value;
+    setPrimeImmovableData(updated);
   };
 
   const updateMovableRow = (
     index: number,
-    field: MovableAssetsFields,
+    field: PrimeMovableAssetsFields,
     value: string
   ) => {
-    const updated = [...data];
-    updated[index].movable_assets[field] = value;
-    setData(updated);
+    const updated = [...primeMovableData];
+    updated[index][field] = value;
+    setPrimeMovableData(updated);
   };
 
   return (
@@ -116,7 +99,7 @@ export default function PrimeSecurity({ data, setData }: PrimeSecurityProps) {
           </div>
 
           {/* BODY */}
-          {data.map((row, index) => (
+          {primeImmovableData.map((row, index) => (
             <div key={index} className="flex border-b text-center items-center">
               <div className="border-r py-2 w-[5%]">{index + 1}.</div>
 
@@ -125,7 +108,7 @@ export default function PrimeSecurity({ data, setData }: PrimeSecurityProps) {
                 <input
                   type="text"
                   className="border p-1 w-full"
-                  value={row.immovable_assets.complete_address}
+                  value={row.complete_address}
                   onChange={(e) =>
                     updateImmovableRow(index, "complete_address", e.target.value)
                   }
@@ -136,7 +119,7 @@ export default function PrimeSecurity({ data, setData }: PrimeSecurityProps) {
               <div className="border-r p-2 w-[30%]">
                 <select
                   className="border py-1 w-full"
-                  value={row.immovable_assets.CERSAI_search_details}
+                  value={row.CERSAI_search_details}
                   onChange={(e) =>
                     updateImmovableRow(
                       index,
@@ -156,7 +139,7 @@ export default function PrimeSecurity({ data, setData }: PrimeSecurityProps) {
               <div className="border-r p-2 w-[30%]">
                 <select
                   className="border py-1 w-full"
-                  value={row.immovable_assets.intimation_details_notice}
+                  value={row.intimation_details_notice}
                   onChange={(e) =>
                     updateImmovableRow(
                       index,
@@ -218,7 +201,7 @@ export default function PrimeSecurity({ data, setData }: PrimeSecurityProps) {
           </div>
 
           {/* BODY */}
-          {data.map((row, index) => (
+          {primeMovableData.map((row, index) => (
             <div key={index} className="flex border-b text-center items-center">
               <div className="border-r py-2 w-[5%]">{index + 1}.</div>
 
@@ -226,7 +209,7 @@ export default function PrimeSecurity({ data, setData }: PrimeSecurityProps) {
               <div className="border-r p-2 w-[45%]">
                 <select
                   className="border py-1 w-full"
-                  value={row.movable_assets.nature}
+                  value={row.nature}
                   onChange={(e) =>
                     updateMovableRow(index, "nature", e.target.value)
                   }
@@ -243,7 +226,7 @@ export default function PrimeSecurity({ data, setData }: PrimeSecurityProps) {
                 <input
                   type="text"
                   className="border p-1 w-full"
-                  value={row.movable_assets.transport_department_charge}
+                  value={row.transport_department_charge}
                   onChange={(e) =>
                     updateMovableRow(
                       index,

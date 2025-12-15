@@ -1,14 +1,35 @@
-import { useState } from "react"
-export default function Guarantor() {
-  const [rows, setRows] = useState<any[]>([]);
+type GuarantorFields = 
+| "name"
+| "network"
 
+interface GuarantorProps {
+  data : GuarantorState[];
+  setData : (rows : GuarantorState[]) => void;
+}
+
+export interface GuarantorState{
+  name : string;
+  network : string;
+}
+
+export default function Guarantor({ data, setData } : GuarantorProps) {
   const addRow = () => {
-    setRows([...rows, {}]);
+    setData([...data, { name: "", network: ""}]);
+  };
+
+  const updateRow = (index: number, field: GuarantorFields, value: string) => {
+  const updated = [...data];
+  updated[index] = {
+    ...updated[index],
+    [field] : value
+  };
+  setData(updated);
   };
 
   const deleteRow = (index: number) => {
-    setRows(rows.filter((_, i) => i !== index));
+    setData(data.filter((_, i) => i !== index));
   };
+
   return (
     <div>
       <div className="max-w-[100%] border-x border-b">
@@ -32,15 +53,21 @@ export default function Guarantor() {
           </div>
 
           {/* BODY */}
-          {rows.map((_, index) => (
+          {data.map((rows, index) => (
             <div key={index} className="flex border-b text-center items-center">
               <div className="border-r py-2 w-[5%]">{index + 1}.</div>
 
               <div className="border-r p-2 w-[45%]">
-                <input type="text" className="border p-1 w-full" />
+                <input 
+                value={rows.name}
+                onChange={e => updateRow(index,"name", e.target.value)}
+                type="text" className="border p-1 w-full" />
               </div>
               <div className="border-r p-2 w-[45%]">
-                <input type="text" className="border p-1 w-full" />
+                <input 
+                value={rows.network}
+                onChange={e => updateRow(index,"network", e.target.value)}
+                type="text" className="border p-1 w-full" />
               </div>
 
               <div className="p-2 w-[5%] flex justify-center">

@@ -1,17 +1,79 @@
-import { useState } from "react";
-export default function ColateralSecurity() {
-  const [rowsImmovable, setRowsImmovable] = useState<any[]>([]);
-  const [rowsMovable, setRowsMovable] = useState<any[]>([]);
+type ColateralImmovableAssetsFields =
+  | "complete_address"
+  | "CERSAI_search_details"
+  | "intimation_details_notice";
 
-  const addImmovable = () => setRowsImmovable([...rowsImmovable, {}]);
+type ColateralMovableAssetsFields =
+  | "nature"
+  | "transport_department_charge";
+
+export interface ColateralImmovableAssets {
+  complete_address: string;
+  CERSAI_search_details: string;
+  intimation_details_notice: string;
+}
+
+export interface ColateralMovableAssets {
+  nature: string;
+  transport_department_charge: string;
+}
+interface ColateralSecurityProps {
+  colateralImmovableData: ColateralImmovableAssets[];
+  setColateralImmovableData: (rows: ColateralImmovableAssets[]) => void;
+  colateralMovableData: ColateralMovableAssets[];
+  setColateralMovableData: (rows: ColateralMovableAssets[]) => void;
+}
+
+export default function ColateralSecurity({ colateralImmovableData, setColateralImmovableData, colateralMovableData, setColateralMovableData }: ColateralSecurityProps) {
+  // -------------------- ADD ROW --------------------
+  const addImmovable = () =>
+    setColateralImmovableData([
+      ...colateralImmovableData,
+      {
+        complete_address: "",
+        CERSAI_search_details: "",
+        intimation_details_notice: "",
+      },
+    ]);
+
   const deleteImmovable = (index: number) =>
-    setRowsImmovable(rowsImmovable.filter((_, i) => i !== index));
+    setColateralImmovableData(colateralImmovableData.filter((_, i) => i !== index));
 
-  const addMovable = () => setRowsMovable([...rowsMovable, {}]);
+  const addMovable = () =>
+    setColateralMovableData([
+      ...colateralMovableData,
+      {
+        nature: "",
+        transport_department_charge: "",
+      },
+    ]);
+
   const deleteMovable = (index: number) =>
-    setRowsMovable(rowsMovable.filter((_, i) => i !== index));
+    setColateralMovableData(colateralMovableData.filter((_, i) => i !== index));
+
+  // -------------------- UPDATE ROW --------------------
+  const updateImmovableRow = (
+    index: number,
+    field: ColateralImmovableAssetsFields,
+    value: string
+  ) => {
+    const updated = [...colateralImmovableData];
+    updated[index][field] = value;
+    setColateralImmovableData(updated);
+  };
+
+  const updateMovableRow = (
+    index: number,
+    field: ColateralMovableAssetsFields,
+    value: string
+  ) => {
+    const updated = [...colateralMovableData];
+    updated[index][field] = value;
+    setColateralMovableData(updated);
+  };
+
   return (
-    <div className="flex flex-col justify-between  w-full h-full min-h-[70vh]">
+    <div className="flex flex-col justify-between w-full h-full min-h-[70vh]">
 
       {/* IMMOVABLE ASSETS */}
       <div className="max-w-[100%] border-x border-b h-[45%]">
@@ -37,16 +99,35 @@ export default function ColateralSecurity() {
           </div>
 
           {/* BODY */}
-          {rowsImmovable.map((_, index) => (
+          {colateralImmovableData.map((row, index) => (
             <div key={index} className="flex border-b text-center items-center">
               <div className="border-r py-2 w-[5%]">{index + 1}.</div>
 
+              {/* complete_address */}
               <div className="border-r p-2 w-[30%]">
-                <input type="text" className="border p-1 w-full" />
+                <input
+                  type="text"
+                  className="border p-1 w-full"
+                  value={row.complete_address}
+                  onChange={(e) =>
+                    updateImmovableRow(index, "complete_address", e.target.value)
+                  }
+                />
               </div>
 
+              {/* CERSAI */}
               <div className="border-r p-2 w-[30%]">
-                <select className="border py-1 w-full">
+                <select
+                  className="border py-1 w-full"
+                  value={row.CERSAI_search_details}
+                  onChange={(e) =>
+                    updateImmovableRow(
+                      index,
+                      "CERSAI_search_details",
+                      e.target.value
+                    )
+                  }
+                >
                   <option value="">---</option>
                   <option value="Yes">Yes</option>
                   <option value="No">No</option>
@@ -54,8 +135,19 @@ export default function ColateralSecurity() {
                 </select>
               </div>
 
+              {/* Notice of Intimation */}
               <div className="border-r p-2 w-[30%]">
-                <select className="border py-1 w-full">
+                <select
+                  className="border py-1 w-full"
+                  value={row.intimation_details_notice}
+                  onChange={(e) =>
+                    updateImmovableRow(
+                      index,
+                      "intimation_details_notice",
+                      e.target.value
+                    )
+                  }
+                >
                   <option value="">---</option>
                   <option value="Yes">Yes</option>
                   <option value="No">No</option>
@@ -82,12 +174,12 @@ export default function ColateralSecurity() {
         </div>
       </div>
 
-      <div className="h-[10%] w-ful">
-          <div className="border-b border-gray-300 w-[50%] mx-auto" />
+      <div className="h-[10%] w-full">
+        <div className="border-b border-gray-300 w-[50%] mx-auto" />
       </div>
 
       {/* MOVABLE ASSETS */}
-      <div className="max-w-[100%] border-x border-y  h-[45%]">
+      <div className="max-w-[100%] border-x border-y h-[45%]">
         <div className="border-b h-[15%] flex items-center">
           <button
             onClick={addMovable}
@@ -109,12 +201,19 @@ export default function ColateralSecurity() {
           </div>
 
           {/* BODY */}
-          {rowsMovable.map((_, index) => (
+          {colateralMovableData.map((row, index) => (
             <div key={index} className="flex border-b text-center items-center">
               <div className="border-r py-2 w-[5%]">{index + 1}.</div>
 
+              {/* nature */}
               <div className="border-r p-2 w-[45%]">
-                <select className="border py-1 w-full">
+                <select
+                  className="border py-1 w-full"
+                  value={row.nature}
+                  onChange={(e) =>
+                    updateMovableRow(index, "nature", e.target.value)
+                  }
+                >
                   <option value="">---</option>
                   <option value="Commercial Vehicle">Commercial Vehicle</option>
                   <option value="Personal Vehicle">Personal Vehicle</option>
@@ -122,8 +221,20 @@ export default function ColateralSecurity() {
                 </select>
               </div>
 
+              {/* charge */}
               <div className="border-r p-2 w-[45%]">
-                <input type="text" className="border p-1 w-full" />
+                <input
+                  type="text"
+                  className="border p-1 w-full"
+                  value={row.transport_department_charge}
+                  onChange={(e) =>
+                    updateMovableRow(
+                      index,
+                      "transport_department_charge",
+                      e.target.value
+                    )
+                  }
+                />
               </div>
 
               <div className="p-2 w-[5%] flex justify-center">
@@ -145,6 +256,5 @@ export default function ColateralSecurity() {
         </div>
       </div>
     </div>
-  )
+  );
 }
-
