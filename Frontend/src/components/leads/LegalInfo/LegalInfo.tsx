@@ -8,8 +8,8 @@ import LegalDetailsVetting, {  LegalDetailsVettingState } from "./LegalDetailsVe
 import LegalDetails138, { LegalDetails138State } from "./LegalDetails138";
 import DetailsOfAcc, { DetailsOfAccState } from "./DetailsOfAcc";
 import BankPrecautions from "./BankPrecautions";
-import PropertyOwners from "./PropertyOwners";
 import SearchDetails from "./SearchDetails/SearchDetails";
+import Searches, { SearchRow } from "./SearchDetails/Searches"
 import ChainOfDocuments from "./ChainOfDocuments";
 import OtherDocuments from "./OtherDocuments";
 import PrimeSecurity, { PrimeImmovableAssets, PrimeMovableAssets } from "./PrimeSecurity";
@@ -18,6 +18,7 @@ import Guarantor, { GuarantorState } from "./Guarantor";
 import DocumentsReffered, {DocumentsRefferedState} from "./DocumentsReffered";
 import LegalDocumentsReffered, { LegalDocumentsRefferedState } from "./LegalDocumentsReffered";
 import ObservationAndRemark, { ObservationAndRemarksState } from "./ObservationAndRemark";
+import PropertyOwners, {PropertyState, OwnerState} from "./PropertyOwners"
 
 export default function LegalInfo() {
   const { lead } = useLeadContext();
@@ -41,7 +42,9 @@ export default function LegalInfo() {
   const [documentsReferred, setDocumentsReferred] = useState<DocumentsRefferedState[]>([]);
   const [observationAndRemark, setObservationAndRemark] = useState<ObservationAndRemarksState[]>([]);
   const [legalDocumentsReferred,setLegalDocumentsReffered] = useState<LegalDocumentsRefferedState[]>([]);
-
+  const [property, setProperty] = useState<PropertyState[]>([])
+  const [owner, setOwner] = useState<OwnerState[]>([])
+  const [searches, setSearches] = useState<SearchRow[]>([]);
 
   // DETAILS OF ACCOUNT
   const [detailsOfAcc, setDetailsOfAcc] = useState<DetailsOfAccState>({
@@ -82,107 +85,80 @@ export default function LegalInfo() {
         account_details: detailsOfAcc,
         bank_precautions: bankPrecautions,
       };
+    } else if (lead?.typeofwork === "Vetting Report") {
+      formatted = {
+        "legal-details": legalDetailsVetting.reduce((acc, curr, index) => {
+          acc[index + 1] = curr;
+          return acc;
+        }, {} as Record<string, any>),
+
+        "prime_security": {
+          "immovable_assets": primeImmovableAssets.reduce((acc, curr, index) => {
+            acc[index + 1] = curr;
+            return acc;
+          }, {} as Record<string, any>),
+
+          "movable_assets": primeMovableAssets.reduce((acc, curr, index) => {
+            acc[index + 1] = curr;
+            return acc;
+          }, {} as Record<string, any>),
+        },
+        "collateral_security": {
+          "immovable_assets": colateralImmovableAssets.reduce((acc, curr, index) => {
+            acc[index + 1] = curr;
+            return acc;
+          }, {} as Record<string, any>),
+
+          "movable_assets": colateralMovableAssets.reduce((acc, curr, index) => {
+            acc[index + 1] = curr;
+            return acc;
+          }, {} as Record<string, any>),
+        },
+
+        "guarantor": guarantor.reduce((acc, curr, index) => {
+          acc[index + 1] = curr;
+          return acc;
+        }, {} as Record<string, any>),
+          
+          
+        "documents_referred": documentsReferred.reduce((acc, curr, index) => {
+          acc[index + 1] = curr;
+          return acc;
+        }, {} as Record<string, any>),
+
+
+        "legal_documents_referred": legalDocumentsReferred.reduce((acc, curr, index) => {
+          acc[index + 1] = curr;
+          return acc;
+        }, {} as Record<string, any>),
+
+        "observation_and_remark": observationAndRemark.reduce((acc, curr, index) => {
+          acc[index + 1] = curr;
+          return acc;
+        }, {} as Record<string, any>),
+
+        bank_precautions: bankPrecautions,
+      };
+    // } else if (lead?.typeofwork === "Interim Search Report") {
+
+    } else {
+      formatted = {
+        "owners" : owner.reduce((acc, curr, index) => {
+          acc[index + 1] = curr;
+          return acc;
+        }, {} as Record<string, any>),
+        "property" : {property},
+        "search" : {},
+        "searches" : searches.reduce((acc, curr, index) => {
+          acc[index + 1] = curr;
+          return acc;
+        }, {} as Record<string, any>),
+        "chain_of_documents" : {},
+        "other_documents" : {},
+        "common_documents" : {},
+        "bank_precautions" : bankPrecautions,
+      }
     }
-
-if (lead?.typeofwork === "Vetting Report") {
-  formatted = {
-    "legal-details": legalDetailsVetting.reduce((acc, curr, index) => {
-      acc[index + 1] = curr;
-      return acc;
-    }, {} as Record<string, any>),
-
-  prime_security: {
-    immovable_assets: primeImmovableAssets.reduce((acc, curr, index) => {
-      acc[index + 1] = curr;
-      return acc;
-    }, {} as Record<string, any>),
-
-    movable_assets: primeMovableAssets.reduce((acc, curr, index) => {
-      acc[index + 1] = curr;
-      return acc;
-    }, {} as Record<string, any>),
-  },
-  collateral_security: {
-    immovable_assets: colateralImmovableAssets.reduce((acc, curr, index) => {
-      acc[index + 1] = curr;
-      return acc;
-    }, {} as Record<string, any>),
-
-    movable_assets: colateralMovableAssets.reduce((acc, curr, index) => {
-      acc[index + 1] = curr;
-      return acc;
-    }, {} as Record<string, any>),
-  },
-
-    "guarantor": guarantor.reduce((acc, curr, index) => {
-      acc[index + 1] = curr;
-      return acc;
-    }, {} as Record<string, any>),
-    
-    
-    "documents_referred": documentsReferred.reduce((acc, curr, index) => {
-      acc[index + 1] = curr;
-      return acc;
-    }, {} as Record<string, any>),
-
-
-    "legal_documents_referred": legalDocumentsReferred.reduce((acc, curr, index) => {
-      acc[index + 1] = curr;
-      return acc;
-    }, {} as Record<string, any>),
-
-    "observation_and_remark": observationAndRemark.reduce((acc, curr, index) => {
-      acc[index + 1] = curr;
-      return acc;
-    }, {} as Record<string, any>),
-
-    // collateral_security: {
-    //   immovable_assets: colateralSecurity.immovable_assets?.reduce(
-    //     (acc, curr, index) => {
-    //       acc[index + 1] = curr;
-    //       return acc;
-    //     },
-    //     {} as Record<string, any>
-    //   ) || {},
-
-    //   movable_assets: colateralSecurity.movable_assets?.reduce(
-    //     (acc, curr, index) => {
-    //       acc[index + 1] = curr;
-    //       return acc;
-    //     },
-    //     {} as Record<string, any>
-    //   ) || {},
-    // },
-
-    // guarantor: guarantor.reduce((acc, curr, index) => {
-    //   acc[index + 1] = curr;
-    //   return acc;
-    // }, {} as Record<string, any>),
-
-    // documents_referred: documentsReferred.reduce((acc, curr, index) => {
-    //   acc[index + 1] = curr;
-    //   return acc;
-    // }, {} as Record<string, any>),
-
-    // legal_documents_referred: legalDocumentsReferred.reduce(
-    //   (acc, curr, index) => {
-    //     acc[index + 1] = curr;
-    //     return acc;
-    //   },
-    //   {} as Record<string, any>
-    // ),
-
-    // observation_and_remark: observationAndRemark.reduce(
-    //   (acc, curr, index) => {
-    //     acc[index + 1] = curr;
-    //     return acc;
-    //   },
-    //   {} as Record<string, any>
-    // ),
-
-    bank_precautions: bankPrecautions,
-  };
-}
 
 
     if (!formatted) return;
@@ -234,10 +210,16 @@ if (lead?.typeofwork === "Vetting Report") {
         );
 
       case "p/o":
-        return <PropertyOwners />;
+        return <PropertyOwners
+         ownerData={owner} setOwnerData={setOwner}
+         propertyData={property} setPropertyData={setProperty}
+         />;
 
       case "search-details":
         return <SearchDetails />;
+
+      case "search-details":
+        return <Searches data={searches} setData={setSearches}/>;
 
       case "chain-documents":
         return <ChainOfDocuments />;

@@ -1,6 +1,6 @@
 
 
-interface SearchRow {
+export interface SearchRow {
   search_type: string;
   plot_no: number | string;
   village_name: string;
@@ -42,13 +42,14 @@ export default function Searches({ data, setData }: SearchesProps) {
     setData(data.filter((_, i) => i !== index));
   };
 
+
   const updateRow = (index: number, field: SearchField, value: string) => {
-    const updated = [...data];
-    updated[index] = {
-      ...updated[index],
-      [field]: field === "plot_no" || field === "fees" ? Number(value) : value
-    };
-    setData(updated);
+  const updated = [...data];
+  updated[index] = {
+    ...updated[index],
+    [field] : value
+  };
+  setData(updated);
   };
 
   return (

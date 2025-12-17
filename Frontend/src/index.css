@@ -847,3 +847,7 @@ span.flatpickr-weekday,
 .month-popper {
   z-index: 9999 !important;
 }
+
+html{
+  font-family: "Helvetica Neue", Arial, sans-serif;
+}

@@ -1,6 +1,39 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../../../supabase";
 
+type OwnerFields =
+| "name"
+| "address"
+| "status"
+
+type PropertyFields = 
+| "address"
+| "east"
+| "west"
+| "north"
+| "south"
+
+export interface OwnerState{
+  name : string,
+  address : string,
+  status : string
+}
+
+export interface PropertyState{
+  address : string,
+  east : string,
+  west : string,
+  north : string,
+  south : string,
+}
+
+interface PropertyOwnersProps{
+  ownerData : OwnerState[],
+  setOwnerData : (rows: OwnerState[]) => void;
+  propertyData : PropertyState[],
+  setPropertyData : (row: PropertyState[]) => void,
+}
+
 interface Banks {
   userid: number;
   companyname: string;
@@ -10,46 +43,46 @@ interface Banks {
   add1: string;
 }
 
-type OwnerField = "name" | "address" | "status";
+// type OwnerField = "name" | "address" | "status";
 
-export default function PropertyOwners() {
+export default function PropertyOwners({ownerData, setOwnerData, propertyData, setPropertyData} : PropertyOwnersProps) {
   const [banks, setBanks] = useState<Banks[]>([]);
-  const [owners, setOwners] = useState<
-    { name: string; address: string; status: string }[]
-  >([]);
   const [showTable, setShowTable] = useState(false);
 
-  const [property, setProperty] = useState({
-    address: "",
-    east: "",
-    west: "",
-    north: "",
-    south: ""
-  });
 
-  const addOwner = () => {
-    setOwners(prev => [...prev, { name: "", address: "", status: "" }]);
-    setShowTable(true);
-  };
 
-  const deleteOwner = (index: number) => {
-    setOwners(prev => prev.filter((_, i) => i !== index));
-  };
+  const addOwner = () =>{
+    setOwnerData([
+      ...ownerData,
+      {
+        name : "",
+        address : "",
+        status : ""
+      },
+    ]); setShowTable(true)}
+
+const deleteOwner = (index: number) =>
+    setOwnerData(ownerData.filter((_, i) => i !== index));
 
   // FIXED TYPE-SAFE VERSION
-  const updateOwner = (index: number, field: OwnerField, value: string) => {
-    setOwners(prev => {
-      const updated = [...prev];
-      updated[index] = {
-        ...updated[index],
-        [field]: value
-      };
-      return updated;
-    });
+  const updateOwner = (
+    index: number,
+    field: OwnerFields,
+    value: string
+  ) => {
+    const updated = [...ownerData];
+    updated[index][field] = value;
+    setOwnerData(updated);
   };
 
-  const updateProperty = (field: string, value: string) => {
-    setProperty(prev => ({ ...prev, [field]: value }));
+  const updateProperty = (
+    field: PropertyFields,
+    value: string
+  ) => {
+    setPropertyData({
+      ...propertyData,
+      [field]: value,
+    });
   };
 
   const fetchBanks = async () => {
@@ -67,7 +100,7 @@ export default function PropertyOwners() {
 
   const handleSave = () => {
     const ownersObj: any = {};
-    owners.forEach((o, i) => {
+    ownerData.forEach((o, i) => {
       ownersObj[i + 1] = {
         name: o.name,
         address: o.address,
@@ -77,7 +110,7 @@ export default function PropertyOwners() {
 
     const finalJSON = {
       owners: ownersObj,
-      property: property
+      property: propertyData
     };
 
     console.log(finalJSON);
@@ -142,21 +175,22 @@ export default function PropertyOwners() {
                 <div className="m-2 border">
 
                   <div className="flex border-b bg-gray-100 text-center font-medium w-full min-w-[500px]">
-                    <div className="border-r py-2 w-[5%]">#</div>
-                    <div className="border-r py-2 w-[45%]">Name</div>
+                    <div className=" py-2 w-[5%]">#</div>
+                    <div className="border-x py-2 w-[45%]">Name</div>
                     <div className="border-r py-2 w-[45%]">Address</div>
                     <div className="border-r py-2 w-[20%]">Status</div>
-                    <div className="py-2 w-[5%]">X</div>
+                    <div className="py-2 px-4 w-[5%]">X</div>
                   </div>
 
-                  {owners.map((_,index) => (
+                  {ownerData.map((rows,index) => (
                     <div  key={index} className="flex border-b text-center items-center">
                       
-                      <div className="border-r py-2 w-[5%]">{index + 1}</div>
-                      <div className="border-r p-2 w-[45%]">
+                      <div className=" py-2 w-[5%]">{index + 1}</div>
+                      <div className="border-x p-2 w-[45%]">
                         <input
                           type="text"
                           className="border p-1 w-full"
+                          value={rows.name}
                           onChange={(e) =>
                             updateOwner(index, "name", e.target.value)
                           }
@@ -167,6 +201,7 @@ export default function PropertyOwners() {
                         <input
                           type="text"
                           className="border p-1 w-full"
+                          value={rows.address}
                           onChange={(e) =>
                             updateOwner(index, "address", e.target.value)
                           }
@@ -177,6 +212,7 @@ export default function PropertyOwners() {
                         <input
                           type="text"
                           className="border p-1 w-full"
+                          value={rows.status}
                           onChange={(e) =>
                             updateOwner(index, "status", e.target.value)
                           }
