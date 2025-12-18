@@ -17,8 +17,8 @@ export interface SearchInfoState {
 }
 
 interface SearchInfoProps {
-  data: SearchInfoState;
-  setData: (val: SearchInfoState) => void;
+  data: SearchInfoState[];
+  setData: (val: SearchInfoState[]) => void;
 }
 
 export default function SearchInfo({ data, setData }: SearchInfoProps) {

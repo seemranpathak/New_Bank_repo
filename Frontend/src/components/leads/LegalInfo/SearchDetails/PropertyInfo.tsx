@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 
 export interface PropertyInfoProps {
-  data: PropertyInfoState;
-  setData: (patch: Partial<PropertyInfoState>) => void;
+  data: PropertyInfoState[];
+  setData: (val: PropertyInfoState[]) => void;
 }
 
 export interface CertifiedCopyDetails {

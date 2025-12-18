@@ -24,8 +24,8 @@ export interface DocumentInfoState {
 }
 
 export interface DocumentInfoProps {
-  data: DocumentInfoState;
-  setData: (patch: Partial<DocumentInfoState>) => void;
+  data: DocumentInfoState[];
+  setData: (val: DocumentInfoState[]) => void;
 }
 
 export default function DocumentInfo({ data, setData }: DocumentInfoProps) {
@@ -37,38 +37,41 @@ export default function DocumentInfo({ data, setData }: DocumentInfoProps) {
   };
 
   // Maintain single static rows
+  {data.map((row)=>{
   useEffect(() => {
-    if (data.share_certificate_issued === "yes") {
-      if (data.share_certificates.length === 0) {
-        updateField("share_certificates", [
-          { share_certificate_no: "", date_of_issue: "", from: "", to: "" },
-        ]);
+      if (row.share_certificate_issued === "yes") {
+        if (row.share_certificates.length === 0) {
+          updateField("share_certificates", [
+            { share_certificate_no: "", date_of_issue: "", from: "", to: "" },
+          ]);
+        }
+      } else {
+        updateField("share_certificates", []);
       }
-    } else {
-      updateField("share_certificates", []);
-    }
-
-    if (data.OC_received === "yes") {
-      if (data.OC_details.length === 0) {
+      
+      if (row.OC_received === "yes") {
+      if (row.OC_details.length === 0) {
         updateField("OC_details", [{ receipt_date: "" }]);
       }
     } else {
       updateField("OC_details", []);
     }
-  }, [data.share_certificate_issued, data.OC_received]);
-
+  }, [row.share_certificate_issued, row.OC_received]);
+}
+)}
+  
   return (
     <div className="border h-[48%] w-[49%]">
-
-      {/* SHARE CERTIFICATE QUESTION */}
-      <div className="w-full flex border-b items-center">
+      {data.map((row)=>(
+        <div>
+                <div className="w-full flex border-b items-center">
         <div className="w-[50%] p-4 border-r">
           <label>Is Share Certificate issued to members?:</label>
         </div>
         <div className="w-[50%] p-2">
           <select
             className="w-full p-2 border"
-            value={data.share_certificate_issued}
+            value={row.share_certificate_issued}
             onChange={(e) => updateField("share_certificate_issued", e.target.value)}
           >
             <option value="">---</option>
@@ -80,17 +83,17 @@ export default function DocumentInfo({ data, setData }: DocumentInfoProps) {
       </div>
 
       {/* STATIC ONE-ROW SHARE CERTIFICATE FIELDS */}
-      {data.share_certificate_issued === "yes" && (
+      {row.share_certificate_issued === "yes" && (
         <div className="border-b">
           <div className="flex border-y">
             <div className="w-[50%] p-4">Share Certificate No.:</div>
             <div className="w-[50%] p-2 border-l">
               <input
                 className="border p-1 w-full"
-                value={data.share_certificates[0]?.share_certificate_no || ""}
+                value={row.share_certificates[0]?.share_certificate_no || ""}
                 onChange={(e) => {
                   const sc = [{
-                    ...data.share_certificates[0],
+                    ...row.share_certificates[0],
                     share_certificate_no: e.target.value,
                   }];
                   updateField("share_certificates", sc);
@@ -104,10 +107,10 @@ export default function DocumentInfo({ data, setData }: DocumentInfoProps) {
             <div className="w-[50%] p-2 border-l">
               <input
                 className="border p-1 w-full"
-                value={data.share_certificates[0]?.date_of_issue || ""}
+                value={row.share_certificates[0]?.date_of_issue || ""}
                 onChange={(e) => {
                   const sc = [{
-                    ...data.share_certificates[0],
+                    ...row.share_certificates[0],
                     date_of_issue: e.target.value,
                   }];
                   updateField("share_certificates", sc);
@@ -123,10 +126,10 @@ export default function DocumentInfo({ data, setData }: DocumentInfoProps) {
                 <label>From:</label>
                 <input
                   className="border p-1 w-full"
-                  value={data.share_certificates[0]?.from || ""}
+                  value={row.share_certificates[0]?.from || ""}
                   onChange={(e) => {
                     const sc = [{
-                      ...data.share_certificates[0],
+                      ...row.share_certificates[0],
                       from: e.target.value,
                     }];
                     updateField("share_certificates", sc);
@@ -137,10 +140,10 @@ export default function DocumentInfo({ data, setData }: DocumentInfoProps) {
                 <label>To:</label>
                 <input
                   className="border p-1 w-full"
-                  value={data.share_certificates[0]?.to || ""}
+                  value={row.share_certificates[0]?.to || ""}
                   onChange={(e) => {
                     const sc = [{
-                      ...data.share_certificates[0],
+                      ...row.share_certificates[0],
                       to: e.target.value,
                     }];
                     updateField("share_certificates", sc);
@@ -158,7 +161,7 @@ export default function DocumentInfo({ data, setData }: DocumentInfoProps) {
         <div className="w-[50%] p-2 border-l">
           <select
             className="w-full p-2 border"
-            value={data.OC_received}
+            value={row.OC_received}
             onChange={(e) => updateField("OC_received", e.target.value)}
           >
             <option value="">---</option>
@@ -170,13 +173,13 @@ export default function DocumentInfo({ data, setData }: DocumentInfoProps) {
       </div>
 
       {/* STATIC ONE-ROW OC FIELDS */}
-      {data.OC_received === "yes" && (
+      {row.OC_received === "yes" && (
         <div className="flex border-b">
           <div className="w-[50%] p-4">Date of Receipt:</div>
           <div className="w-[50%] p-2 border-l">
             <input
               className="border p-1 w-full"
-              value={data.OC_details[0]?.receipt_date || ""}
+              value={row.OC_details[0]?.receipt_date || ""}
               onChange={(e) => {
                 const oc = [{ receipt_date: e.target.value }];
                 updateField("OC_details", oc);
@@ -192,7 +195,7 @@ export default function DocumentInfo({ data, setData }: DocumentInfoProps) {
         <div className="w-[50%] p-2 border-l">
           <select
             className="w-full p-1 border"
-            value={data.confirming_party}
+            value={row.confirming_party}
             onChange={(e) => updateField("confirming_party", e.target.value)}
           >
             <option value="">---</option>
@@ -208,7 +211,7 @@ export default function DocumentInfo({ data, setData }: DocumentInfoProps) {
         <div className="w-[50%] p-2 border-l">
           <select
             className="w-full p-1 border"
-            value={data.missing_chain_documents}
+            value={row.missing_chain_documents}
             onChange={(e) => updateField("missing_chain_documents", e.target.value)}
           >
             <option value="">---</option>
@@ -223,7 +226,7 @@ export default function DocumentInfo({ data, setData }: DocumentInfoProps) {
         <div className="w-[50%] p-2 border-l">
           <select
             className="w-full p-1 border"
-            value={data.death_of_owner}
+            value={row.death_of_owner}
             onChange={(e) => updateField("death_of_owner", e.target.value)}
           >
             <option value="">---</option>
@@ -238,7 +241,7 @@ export default function DocumentInfo({ data, setData }: DocumentInfoProps) {
         <div className="w-[50%] p-2 border-l">
           <select
             className="w-full p-1 border"
-            value={data.specific_documents}
+            value={row.specific_documents}
             onChange={(e) => updateField("specific_documents", e.target.value)}
           >
             <option value="">---</option>
@@ -247,6 +250,8 @@ export default function DocumentInfo({ data, setData }: DocumentInfoProps) {
           </select>
         </div>
       </div>
+        </div>
+      ))}
     </div>
   );
 }
