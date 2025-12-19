@@ -1,3 +1,4 @@
+import { useState } from "react";
 export interface SearchInfoState {
   search_for: string;
 
@@ -9,7 +10,7 @@ export interface SearchInfoState {
   search_SRO_others: string;
 
   fee_paid: string;
-  fee_amount: number | "";
+  fee_amount: number;
 
   searched_by_name: string;
   searched_by_date: string;
@@ -17,14 +18,13 @@ export interface SearchInfoState {
 }
 
 interface SearchInfoProps {
-  data: SearchInfoState[];
-  setData: (val: SearchInfoState[]) => void;
+  data: SearchInfoState;
+  setData: (val: SearchInfoState) => void;
 }
 
 export default function SearchInfo({ data, setData }: SearchInfoProps) {
   const update = (field: keyof SearchInfoState, value: string) => {
     const numberFields: (keyof SearchInfoState)[] = ["fee_amount"];
-
     setData({
       ...data,
       [field]: numberFields.includes(field)
@@ -36,12 +36,13 @@ export default function SearchInfo({ data, setData }: SearchInfoProps) {
   return (
     <div className="h-[50%] w-full border">
       {/* Search for */}
+      
       <div className="w-full flex border-b items-center">
         <div className="w-1/2 p-4"><label>Search for:</label></div>
         <div className="w-1/2 p-2 border-l">
           <select
             className="w-full p-2 border"
-            value={data.search_for}
+            value={data?.search_for}
             onChange={(e) => update("search_for", e.target.value)}
           >
             <option value="">---</option>
@@ -70,7 +71,7 @@ export default function SearchInfo({ data, setData }: SearchInfoProps) {
               <label>From:</label>
               <input
                 className="w-full border p-2"
-                value={data.search_period_from}
+                value={data?.search_period_from}
                 onChange={(e) => update("search_period_from", e.target.value)}
               />
             </div>
@@ -79,7 +80,7 @@ export default function SearchInfo({ data, setData }: SearchInfoProps) {
               <label>To:</label>
               <input
                 className="w-full border p-2"
-                value={data.search_period_to}
+                value={data?.search_period_to}
                 onChange={(e) => update("search_period_to", e.target.value)}
               />
             </div>
@@ -96,7 +97,7 @@ export default function SearchInfo({ data, setData }: SearchInfoProps) {
               <label>From:</label>
               <input
                 className="w-full border p-1"
-                value={data.search_SRO_from}
+                value={data?.search_SRO_from}
                 onChange={(e) => update("search_SRO_from", e.target.value)}
               />
             </div>
@@ -105,7 +106,7 @@ export default function SearchInfo({ data, setData }: SearchInfoProps) {
               <label>To:</label>
               <input
                 className="w-full border p-1"
-                value={data.search_SRO_to}
+                value={data?.search_SRO_to}
                 onChange={(e) => update("search_SRO_to", e.target.value)}
               />
             </div>
@@ -114,7 +115,7 @@ export default function SearchInfo({ data, setData }: SearchInfoProps) {
               <label>If other specify:</label>
               <input
                 className="w-full border p-1"
-                value={data.search_SRO_others}
+                value={data?.search_SRO_others}
                 onChange={(e) => update("search_SRO_others", e.target.value)}
               />
             </div>
@@ -128,7 +129,7 @@ export default function SearchInfo({ data, setData }: SearchInfoProps) {
         <div className="w-1/2 p-2 border-l space-y-3">
           <select
             className="w-full p-1 border"
-            value={data.fee_paid}
+            value={data?.fee_paid}
             onChange={(e) => update("fee_paid", e.target.value)}
           >
             <option value="">---</option>
@@ -142,7 +143,7 @@ export default function SearchInfo({ data, setData }: SearchInfoProps) {
               className="w-full border p-1"
               type="text"
               placeholder="Enter amount"
-              value={data.fee_amount}
+              value={data?.fee_amount}
               onChange={(e) => update("fee_amount", e.target.value)}
             />
           </div>
@@ -159,7 +160,7 @@ export default function SearchInfo({ data, setData }: SearchInfoProps) {
               <label>Name:</label>
               <input
                 className="w-full border p-1"
-                value={data.searched_by_name}
+                value={data?.searched_by_name}
                 onChange={(e) => update("searched_by_name", e.target.value)}
               />
             </div>
@@ -168,7 +169,7 @@ export default function SearchInfo({ data, setData }: SearchInfoProps) {
               <label>Date:</label>
               <input
                 className="w-full border p-1"
-                value={data.searched_by_date}
+                value={data?.searched_by_date}
                 onChange={(e) => update("searched_by_date", e.target.value)}
               />
             </div>
@@ -177,7 +178,7 @@ export default function SearchInfo({ data, setData }: SearchInfoProps) {
               <label>Receipt#:</label>
               <input
                 className="w-full border p-1"
-                value={data.receipt_no}
+                value={data?.receipt_no}
                 onChange={(e) =>
                   update("receipt_no", e.target.value)
                 }

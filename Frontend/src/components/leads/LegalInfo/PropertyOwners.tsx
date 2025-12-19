@@ -30,8 +30,8 @@ export interface PropertyState{
 interface PropertyOwnersProps{
   ownerData : OwnerState[],
   setOwnerData : (rows: OwnerState[]) => void;
-  propertyData : PropertyState[],
-  setPropertyData : (row: PropertyState[]) => void,
+  propertyData : PropertyState | null,
+  setPropertyData : (row: PropertyState) => void,
 }
 
 interface Banks {
@@ -48,7 +48,13 @@ interface Banks {
 export default function PropertyOwners({ownerData, setOwnerData, propertyData, setPropertyData} : PropertyOwnersProps) {
   const [banks, setBanks] = useState<Banks[]>([]);
   const [showTable, setShowTable] = useState(false);
-
+  const Empty_property : PropertyState = {
+    address: "",
+    east: "",
+    west: "",
+    north: "",
+    south: "",
+  }
 
 
   const addOwner = () =>{
@@ -80,7 +86,7 @@ const deleteOwner = (index: number) =>
     value: string
   ) => {
     setPropertyData({
-      ...propertyData,
+      ...(propertyData ?? Empty_property),
       [field]: value,
     });
   };

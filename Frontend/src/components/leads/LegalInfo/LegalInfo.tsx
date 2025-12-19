@@ -8,9 +8,8 @@ import LegalDetailsVetting, {  LegalDetailsVettingState } from "./LegalDetailsVe
 import LegalDetails138, { LegalDetails138State } from "./LegalDetails138";
 import DetailsOfAcc, { DetailsOfAccState } from "./DetailsOfAcc";
 import BankPrecautions from "./BankPrecautions";
-import SearchDetails from "./SearchDetails/SearchDetails";
-import Searches, { SearchRow } from "./SearchDetails/Searches"
-import ChainOfDocuments from "./ChainOfDocuments";
+import SearchDetails, { SearchDetailsState } from "./SearchDetails/SearchDetails";
+import ChainOfDocuments, { ChainOfDocumentsState } from "./ChainOfDocuments";
 import OtherDocuments from "./OtherDocuments";
 import PrimeSecurity, { PrimeImmovableAssets, PrimeMovableAssets } from "./PrimeSecurity";
 import ColateralSecurity, { ColateralImmovableAssets, ColateralMovableAssets } from "./ColateralSecurity";
@@ -42,9 +41,10 @@ export default function LegalInfo() {
   const [documentsReferred, setDocumentsReferred] = useState<DocumentsRefferedState[]>([]);
   const [observationAndRemark, setObservationAndRemark] = useState<ObservationAndRemarksState[]>([]);
   const [legalDocumentsReferred,setLegalDocumentsReffered] = useState<LegalDocumentsRefferedState[]>([]);
-  const [property, setProperty] = useState<PropertyState[]>([])
+  const [property, setProperty] = useState<PropertyState | null>(null);
   const [owner, setOwner] = useState<OwnerState[]>([])
-  const [searches, setSearches] = useState<SearchRow[]>([]);
+  const [searchDetails, setSearchDetails] = useState<SearchDetailsState | null>(null)
+  const [chainOfDocuments, setChainOfDocuments] = useState<ChainOfDocumentsState[]>([])
 
   // DETAILS OF ACCOUNT
   const [detailsOfAcc, setDetailsOfAcc] = useState<DetailsOfAccState>({
@@ -147,13 +147,38 @@ export default function LegalInfo() {
           acc[index + 1] = curr;
           return acc;
         }, {} as Record<string, any>),
-        "property" : {property},
-        "search" : {},
-        "searches" : searches.reduce((acc, curr, index) => {
+        "property" : property ?? {
+          address: "",
+          east: "",
+          west: "",
+          north: "",
+          south: "",
+        },
+        "search" : searchDetails ?? {
+          search_for: "",
+
+          search_period_from: "",
+          search_period_to: "",
+
+          search_SRO_from: "",
+          search_SRO_to: "",
+          search_SRO_others: "",
+
+          fee_paid: "",
+          fee_amount: "",
+
+          searched_by_name: "",
+          searched_by_date: "",
+          receipt_no: "",
+        },
+        "searches" : searchDetails?.searches.reduce((acc, curr, index) => {
           acc[index + 1] = curr;
           return acc;
         }, {} as Record<string, any>),
-        "chain_of_documents" : {},
+        "chain_of_documents" : chainOfDocuments.reduce((acc, curr, index) => {
+          acc[index + 1] = curr;
+          return acc;
+        }, {} as Record<string, any>),
         "other_documents" : {},
         "common_documents" : {},
         "bank_precautions" : bankPrecautions,
@@ -216,13 +241,10 @@ export default function LegalInfo() {
          />;
 
       case "search-details":
-        return <SearchDetails />;
-
-      case "search-details":
-        return <Searches data={searches} setData={setSearches}/>;
+        return <SearchDetails data={searchDetails} setData={setSearchDetails}/>;
 
       case "chain-documents":
-        return <ChainOfDocuments />;
+        return <ChainOfDocuments data={chainOfDocuments} setData={setChainOfDocuments}/>;
 
       case "other-documents":
         return <OtherDocuments />;
@@ -239,7 +261,7 @@ export default function LegalInfo() {
         );
 
       case "colateral-security":
-        return <ColateralSecurity 
+        return <ColateralSecurity
           colateralImmovableData={colateralImmovableAssets}
           setColateralImmovableData={setColateralImmovableAssets}
           colateralMovableData={colateralMovableAssets}

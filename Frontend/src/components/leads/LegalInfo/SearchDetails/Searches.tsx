@@ -1,5 +1,5 @@
 
-
+import { useEffect } from "react";
 export interface SearchRow {
   search_type: string;
   plot_no: number | string;
@@ -42,7 +42,6 @@ export default function Searches({ data, setData }: SearchesProps) {
     setData(data.filter((_, i) => i !== index));
   };
 
-
   const updateRow = (index: number, field: SearchField, value: string) => {
   const updated = [...data];
   updated[index] = {
@@ -51,6 +50,9 @@ export default function Searches({ data, setData }: SearchesProps) {
   };
   setData(updated);
   };
+  useEffect(()=>{
+    updateRow
+  },[data])
 
   return (
     <div className="border-x border-b min-h-full w-full">
