@@ -1,16 +1,92 @@
-import { useState } from "react";
+import { useEffect } from "react";
 
-export default function OtherDocuments() {
-  const [rows, setRows] = useState<any[]>([]);
+type OtherDocumentsFeilds = 
+| "document_date"
+| "seen"
+| "original_copy"
+| "document_type"
+| "reference_no"
+| "authority_type"
+| "authority_name"
+
+type CommonDocumentsFeilds = 
+| "document_date"
+| "seen"
+| "original_copy"
+| "document_type"
+| "reference_no"
+| "authority_type"
+| "authority_name"
+
+interface OtherDocumentsState {
+  document_date : string,
+  seen : string,
+  original_copy : string,
+  document_type : string,
+  reference_no : string,
+  authority_type : string,
+  authority_name : string,
+}
+
+interface CommonDocumentsState {
+  document_date : string,
+  seen : string,
+  original_copy : string,
+  document_type : string,
+  reference_no : string,
+  authority_type : string,
+  authority_name : string,
+}
+
+interface DocumentsProps {
+  otherDocumentsData : OtherDocumentsState[];
+  setOtherDocumentsData : (rows: OtherDocumentsState[]) => void;
+  commonDocumentsData : CommonDocumentsState[];
+  setCommonDocumentsData : (rows: CommonDocumentsState[]) => void;
+}
+
+export default function OtherDocuments({otherDocumentsData, setOtherDocumentsData, commonDocumentsData, setCommonDocumentsData} : DocumentsProps) {
 
   const addRow = () => {
-    setRows([...rows, {}]);
+    setOtherDocumentsData([...otherDocumentsData, {
+      document_date : "",
+      seen : "",
+      original_copy : "",
+      document_type : "",
+      reference_no : "",
+      authority_type : "",
+      authority_name : "",
+    }]);
   };
 
   const deleteRow = (index: number) => {
-    setRows(rows.filter((_, i) => i !== index));
+    setOtherDocumentsData(otherDocumentsData.filter((_, i) => i !== index));
   };
 
+  const updateOtherDocumentsRow = (
+    index: number,
+    field: OtherDocumentsFeilds,
+    value: string
+  ) => {
+    const updated = [...otherDocumentsData];
+    updated[index][field] = value;
+    setOtherDocumentsData(updated);
+  };
+
+  const updateCommonDocumentsRow = (
+    index: number,
+    field: CommonDocumentsFeilds,
+    value: string
+  ) => {
+    const updated = [...commonDocumentsData];
+    updated[index][field] = value;
+    setCommonDocumentsData(updated);
+  };
+
+  useEffect(()=>{
+    updateOtherDocumentsRow
+    updateCommonDocumentsRow
+  })
 
   return (
     <div className="text-[15px] text-gray-700 max-w-[100%] w-full">
@@ -42,16 +118,22 @@ export default function OtherDocuments() {
           </div>
 
           {/* BODY */}
-          {rows.map((_, index) => (
+          {otherDocumentsData.map((rows, index) => (
             <div key={index} className="flex border-b text-center items-center">
               <div className="border-r py-2 w-[5%]">{index + 1}.</div>
 
               <div className="border-r p-2 w-[10%]">
-                <input type="text" className="border p-1 w-full" />
+                <input
+                 value={rows.document_date}
+                 onChange={e => updateOtherDocumentsRow(index, "document_date", e.target.value)}
+                 type="text" className="border p-1 w-full" />
               </div>
 
               <div className="border-r p-2 w-[10%]">
-                <select className="border py-1 w-full">
+                <select
+                 value={rows.seen}
+                 onChange={e => updateOtherDocumentsRow(index, "seen", e.target.value)}
+                 className="border py-1 w-full">
                   <option value="">---</option>
                   <option value="Original">Original</option>
                   <option value="Xerox Copy">Xerox Copy</option>
@@ -60,7 +142,10 @@ export default function OtherDocuments() {
               </div>
 
               <div className="border-r p-2 w-[10%]">
-                <select className="border py-1 w-full">
+                <select
+                 value={rows.original_copy}
+                 onChange={e => updateOtherDocumentsRow(index, "original_copy", e.target.value)}
+                 className="border py-1 w-full">
                   <option value="">---</option>
                   <option value="Original">Original</option>
                   <option value="Copy">Copy</option>
@@ -69,7 +154,10 @@ export default function OtherDocuments() {
               </div>
 
               <div className="border-r p-2 w-[15%]">
-                <select className="border py-1 w-full">
+                <select
+                 value={rows.document_type}
+                 onChange={e => updateOtherDocumentsRow(index, "document_type", e.target.value)}
+                 className="border py-1 w-full">
                   <option value="---">---</option>
                   <option value="Agreement">Agreement</option>
                   <option value="Sale Agreement">Sale Agreement</option>
@@ -97,11 +185,17 @@ export default function OtherDocuments() {
               </div>
 
               <div className="border-r p-2 w-[15%]">
-                <input type="text" className="border p-1 w-full" />
+                <input
+                 value={rows.reference_no}
+                 onChange={e => updateOtherDocumentsRow(index, "reference_no", e.target.value)}
+                 type="text" className="border p-1 w-full" />
               </div>
 
               <div className="border-r p-2 w-[15%]">
-                <select className="border py-1 w-full">
+                <select
+                 value={rows.authority_type}
+                 onChange={e => updateOtherDocumentsRow(index, "authority_type", e.target.value)}
+                 className="border py-1 w-full">
                   <option value="---">---</option>
                   <option value="CIDCO Authorities">CIDCO Authorities</option>
                   <option value="Collector">Collector</option>
@@ -119,7 +213,10 @@ export default function OtherDocuments() {
               </div>
 
               <div className="border-r p-2 w-[15%]">
-                <input type="text" className="border p-1 w-full" />
+                <input
+                 value={rows.authority_name}
+                 onChange={e => updateOtherDocumentsRow(index, "authority_name", e.target.value)}
+                 type="text" className="border p-1 w-full" />
               </div>
 
               <div className="p-2 w-[5%] flex justify-center">
@@ -153,13 +250,16 @@ export default function OtherDocuments() {
           </div>
 
           {/* BODY */}
+          {commonDocumentsData.from({length:3}).map((rows. index)=>(
+            
+          ))}
             <div  className="flex border-b text-center items-center">
               
               <div className="border-r p-2 w-[5%]">
                 <b>1.</b>
               </div>
               <div className="border-r p-2 w-[10%]">
-                <input type="text" className="border p-1 w-full" />
+                <input  type="text" className="border p-1 w-full" />
               </div>
 
               <div className="border-r p-2 w-[15%]">
