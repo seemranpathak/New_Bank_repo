@@ -1,4 +1,4 @@
-import { useState } from "react"
+
 
 type ChainOfDocumentsFeilds = 
 | "document_date"
@@ -33,7 +33,6 @@ interface ChainOfDocumentsProps{
 }
 
 export default function ChainOfDocuments({data, setData}: ChainOfDocumentsProps) {
-  const [rows, setRows] = useState<any[]>([]);
 
   const addRow = () => {
     setData([...data, {
