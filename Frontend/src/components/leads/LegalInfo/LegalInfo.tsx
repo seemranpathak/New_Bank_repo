@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useLeadContext } from "../../../context/LeadContext";
 
 import LegalInfoNav from "./LegalInfoNav";
+import { supabase } from "../../../supabase";
 
 // IMPORT ALL COMPONENTS
 import LegalDetailsVetting, {  LegalDetailsVettingState } from "./LegalDetailsVetting";
@@ -74,10 +75,102 @@ export default function LegalInfo() {
     },
   });
 
-  // SAVE JSON
-  const handleSave = () => {
-    let formatted: any = null;
 
+  // TAB RENDERER
+  const renderComponent = () => {
+    switch (active) {
+      case "legal-details-vetting":
+        return (
+          <LegalDetailsVetting
+            data={legalDetailsVetting}
+            setData={setLegalDetailsVetting}
+          />
+        );
+
+      case "legal-details-138":
+        return (
+          <LegalDetails138
+            data={legalDetails138}
+            setData={setLegalDetails138}
+          />
+        );
+
+      case "details-of-acc":
+        return (
+          <DetailsOfAcc data={detailsOfAcc} setData={setDetailsOfAcc} />
+        );
+
+      case "bank-precautions":
+        return (
+          <BankPrecautions
+            data={bankPrecautions}
+            setData={setBankPrecautions}
+          />
+        );
+
+      case "p/o":
+        return <PropertyOwners
+         ownerData={owner} setOwnerData={setOwner}
+         propertyData={property} setPropertyData={setProperty}
+         />;
+
+      case "search-details":
+        return <SearchDetails data={searchDetails} setData={setSearchDetails}/>;
+
+      case "chain-documents":
+        return <ChainOfDocuments data={chainOfDocuments} setData={setChainOfDocuments}/>;
+
+      case "other-documents":
+        return <OtherDocuments
+         otherDocumentsData={otherDocuments}
+         setOtherDocumentsData={setOtherDocuments}
+         commonDocumentsData={commonDocuments}
+         setCommonDocumentsData={setCommonDocuments}
+        />;
+
+      case "prime-security":
+        return (
+          <PrimeSecurity
+            primeImmovableData={primeImmovableAssets}
+            setPrimeImmovableData={setPrimeImmovableAssets}
+            primeMovableData={primeMovableAssets}
+            setPrimeMovableData={setPrimeMovableAssets}
+          />
+
+        );
+
+      case "colateral-security":
+        return <ColateralSecurity
+          colateralImmovableData={colateralImmovableAssets}
+          setColateralImmovableData={setColateralImmovableAssets}
+          colateralMovableData={colateralMovableAssets}
+          setColateralMovableData={setColateralMovableAssets}
+        />;
+
+      case "guarantor":
+        return <Guarantor data={guarantor} setData={setGuarantor} />;
+
+      case "documents-reffered":
+        return <DocumentsReffered data={documentsReferred} setData={setDocumentsReferred}/>;
+
+      case "legal-documents-reffered":
+        return <LegalDocumentsReffered
+        data={legalDocumentsReferred}
+        setData={setLegalDocumentsReffered}
+        />;
+
+      case "observation-remark":
+        return <ObservationAndRemark data={observationAndRemark} setData={setObservationAndRemark}/>;
+
+      default:
+        return <div className="text-center mt-10">Select a Tab</div>;
+    }
+  };
+
+const handleSaveJSON = async () => {
+  let formatted: any = null;
+
+  // ---------- FORMAT DATA ----------
     if (lead?.typeofwork === "138 Matters") {
       formatted = {
         legal_details_138: legalDetails138.reduce((acc, curr, index) => {
@@ -208,112 +301,60 @@ export default function LegalInfo() {
     }
 
 
-    if (!formatted) return;
+  // ---------- HARD GUARDS ----------
+  if (!lead?.leadid) {
+    alert("Invalid lead");
+    return;
+  }
 
-    const blob = new Blob([JSON.stringify(formatted, null, 2)], {
-      type: "application/json",
-    });
+  if (!formatted || Object.keys(formatted).length === 0) {
+    alert("Nothing to save");
+    return;
+  }
 
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
+  // ---------- API CALL ----------
+  try {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
 
-    link.href = url;
-    link.download = "legal_info.json";
-    link.click();
-
-    URL.revokeObjectURL(url);
-  };
-
-  // TAB RENDERER
-  const renderComponent = () => {
-    switch (active) {
-      case "legal-details-vetting":
-        return (
-          <LegalDetailsVetting
-            data={legalDetailsVetting}
-            setData={setLegalDetailsVetting}
-          />
-        );
-
-      case "legal-details-138":
-        return (
-          <LegalDetails138
-            data={legalDetails138}
-            setData={setLegalDetails138}
-          />
-        );
-
-      case "details-of-acc":
-        return (
-          <DetailsOfAcc data={detailsOfAcc} setData={setDetailsOfAcc} />
-        );
-
-      case "bank-precautions":
-        return (
-          <BankPrecautions
-            data={bankPrecautions}
-            setData={setBankPrecautions}
-          />
-        );
-
-      case "p/o":
-        return <PropertyOwners
-         ownerData={owner} setOwnerData={setOwner}
-         propertyData={property} setPropertyData={setProperty}
-         />;
-
-      case "search-details":
-        return <SearchDetails data={searchDetails} setData={setSearchDetails}/>;
-
-      case "chain-documents":
-        return <ChainOfDocuments data={chainOfDocuments} setData={setChainOfDocuments}/>;
-
-      case "other-documents":
-        return <OtherDocuments
-         otherDocumentsData={otherDocuments}
-         setOtherDocumentsData={setOtherDocuments}
-         commonDocumentsData={commonDocuments}
-         setCommonDocumentsData={setCommonDocuments}
-        />;
-
-      case "prime-security":
-        return (
-          <PrimeSecurity
-            primeImmovableData={primeImmovableAssets}
-            setPrimeImmovableData={setPrimeImmovableAssets}
-            primeMovableData={primeMovableAssets}
-            setPrimeMovableData={setPrimeMovableAssets}
-          />
-
-        );
-
-      case "colateral-security":
-        return <ColateralSecurity
-          colateralImmovableData={colateralImmovableAssets}
-          setColateralImmovableData={setColateralImmovableAssets}
-          colateralMovableData={colateralMovableAssets}
-          setColateralMovableData={setColateralMovableAssets}
-        />;
-
-      case "guarantor":
-        return <Guarantor data={guarantor} setData={setGuarantor} />;
-
-      case "documents-reffered":
-        return <DocumentsReffered data={documentsReferred} setData={setDocumentsReferred}/>;
-
-      case "legal-documents-reffered":
-        return <LegalDocumentsReffered
-        data={legalDocumentsReferred}
-        setData={setLegalDocumentsReffered}
-        />;
-
-      case "observation-remark":
-        return <ObservationAndRemark data={observationAndRemark} setData={setObservationAndRemark}/>;
-
-      default:
-        return <div className="text-center mt-10">Select a Tab</div>;
+    if (!session?.access_token) {
+      alert("Not authenticated");
+      return;
     }
-  };
+
+    const response = await fetch(
+      "https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/Legalinfo_manager",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
+          action: "saveLegalInfo",
+          leadid: lead.leadid,
+          legalinfo: formatted,
+        }),
+      }
+    );
+    console.log(formatted)
+    const result = await response.json();
+
+    if (!response.ok) {
+      console.error("Save failed:", result);
+      alert(result.error || "Failed to save legal info");
+      return;
+    }
+
+    alert("Legal info saved successfully");
+  } catch (err) {
+    console.error("Unexpected error:", err);
+    alert("Something went wrong");
+  }
+};
+
+
 
   return (
     <div className="h-full w-full overflow-x-visible">
@@ -329,7 +370,7 @@ export default function LegalInfo() {
 
       <button
         className="mt-5 ml-3 px-4 py-2 bg-blue-600 text-white rounded"
-        onClick={handleSave}
+        onClick={handleSaveJSON}
       >
         Save JSON
       </button>
