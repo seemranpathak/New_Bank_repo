@@ -65,7 +65,7 @@ export default function SearchDetails({data, setData} : SearchDetailsProps) {
     documentInfo,
   });
 }, [searches, searchInfo, propertyInfo, documentInfo]);
- if (data) return;
+ if (!data) return null;
 
   return (
     <div className="w-full min-h-[100vh] text-[15px] text-gray-700">
