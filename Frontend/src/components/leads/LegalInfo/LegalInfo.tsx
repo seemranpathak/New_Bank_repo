@@ -10,7 +10,7 @@ import DetailsOfAcc, { DetailsOfAccState } from "./DetailsOfAcc";
 import BankPrecautions from "./BankPrecautions";
 import SearchDetails, { SearchDetailsState } from "./SearchDetails/SearchDetails";
 import ChainOfDocuments, { ChainOfDocumentsState } from "./ChainOfDocuments";
-import OtherDocuments from "./OtherDocuments";
+import OtherDocuments, { DocumentRow } from "./OtherDocuments";
 import PrimeSecurity, { PrimeImmovableAssets, PrimeMovableAssets } from "./PrimeSecurity";
 import ColateralSecurity, { ColateralImmovableAssets, ColateralMovableAssets } from "./ColateralSecurity";
 import Guarantor, { GuarantorState } from "./Guarantor";
@@ -18,6 +18,7 @@ import DocumentsReffered, {DocumentsRefferedState} from "./DocumentsReffered";
 import LegalDocumentsReffered, { LegalDocumentsRefferedState } from "./LegalDocumentsReffered";
 import ObservationAndRemark, { ObservationAndRemarksState } from "./ObservationAndRemark";
 import PropertyOwners, {PropertyState, OwnerState} from "./PropertyOwners"
+
 
 export default function LegalInfo() {
   const { lead } = useLeadContext();
@@ -37,14 +38,16 @@ export default function LegalInfo() {
   const [primeMovableAssets, setPrimeMovableAssets] = useState<PrimeMovableAssets[]>([]);
   const [colateralImmovableAssets, setColateralImmovableAssets] = useState<ColateralImmovableAssets[]>([]);
   const [colateralMovableAssets, setColateralMovableAssets] = useState<ColateralMovableAssets[]>([]);
-  const [guarantor, setGuarantor] = useState<GuarantorState[]>([])
+  const [guarantor, setGuarantor] = useState<GuarantorState[]>([]);
   const [documentsReferred, setDocumentsReferred] = useState<DocumentsRefferedState[]>([]);
   const [observationAndRemark, setObservationAndRemark] = useState<ObservationAndRemarksState[]>([]);
   const [legalDocumentsReferred,setLegalDocumentsReffered] = useState<LegalDocumentsRefferedState[]>([]);
   const [property, setProperty] = useState<PropertyState | null>(null);
-  const [owner, setOwner] = useState<OwnerState[]>([])
-  const [searchDetails, setSearchDetails] = useState<SearchDetailsState | null>(null)
-  const [chainOfDocuments, setChainOfDocuments] = useState<ChainOfDocumentsState[]>([])
+  const [owner, setOwner] = useState<OwnerState[]>([]);
+  const [searchDetails, setSearchDetails] = useState<SearchDetailsState | null>(null);
+  const [chainOfDocuments, setChainOfDocuments] = useState<ChainOfDocumentsState[]>([]);
+  const [otherDocuments, setOtherDocuments] = useState<DocumentRow[]>([]);
+  const [commonDocuments, setCommonDocuments] = useState<DocumentRow[]>([]);
 
   // DETAILS OF ACCOUNT
   const [detailsOfAcc, setDetailsOfAcc] = useState<DetailsOfAccState>({
@@ -179,8 +182,27 @@ export default function LegalInfo() {
           acc[index + 1] = curr;
           return acc;
         }, {} as Record<string, any>),
-        "other_documents" : {},
-        "common_documents" : {},
+        "other_documents" : otherDocuments.reduce((acc, curr, index) => {
+          acc[index + 1] = curr;
+          return acc;
+        }, {} as Record<string, any>),
+        "common_documents": commonDocuments.reduce(
+          (acc, row, index) => {
+            acc[String(index + 1)] = {
+              document_date: row.document_date,
+              seen: row.seen,
+              original_or_copy: row.original_copy,
+              document_type: row.document_type,
+              reference_no: row.reference_no,
+              authority_type: row.authority_type,
+              authority_name: row.authority_name,
+            };
+            return acc;
+          },
+          {} as Record<string, any>
+        ),
+
+
         "bank_precautions" : bankPrecautions,
       }
     }
@@ -247,7 +269,12 @@ export default function LegalInfo() {
         return <ChainOfDocuments data={chainOfDocuments} setData={setChainOfDocuments}/>;
 
       case "other-documents":
-        return <OtherDocuments />;
+        return <OtherDocuments
+         otherDocumentsData={otherDocuments}
+         setOtherDocumentsData={setOtherDocuments}
+         commonDocumentsData={commonDocuments}
+         setCommonDocumentsData={setCommonDocuments}
+        />;
 
       case "prime-security":
         return (

@@ -1,51 +1,44 @@
+
 import { useEffect } from "react";
 
-type OtherDocumentsFeilds = 
-| "document_date"
-| "seen"
-| "original_copy"
-| "document_type"
-| "reference_no"
-| "authority_type"
-| "authority_name"
+export type DocumentFields =
+  | "document_date"
+  | "seen"
+  | "original_copy"
+  | "document_type"
+  | "reference_no"
+  | "authority_type"
+  | "authority_name";
 
-type CommonDocumentsFeilds = 
-| "document_date"
-| "seen"
-| "original_copy"
-| "document_type"
-| "reference_no"
-| "authority_type"
-| "authority_name"
-
-interface OtherDocumentsState {
-  document_date : string,
-  seen : string,
-  original_copy : string,
-  document_type : string,
-  reference_no : string,
-  authority_type : string,
-  authority_name : string,
-}
-
-interface CommonDocumentsState {
-  document_date : string,
-  seen : string,
-  original_copy : string,
-  document_type : string,
-  reference_no : string,
-  authority_type : string,
-  authority_name : string,
+export interface DocumentRow {
+  document_date: string;
+  seen: string;
+  original_copy: string;
+  document_type: string;
+  reference_no: string;
+  authority_type: string;
+  authority_name: string;
 }
 
 interface DocumentsProps {
-  otherDocumentsData : OtherDocumentsState[];
-  setOtherDocumentsData : (rows: OtherDocumentsState[]) => void;
-  commonDocumentsData : CommonDocumentsState[];
-  setCommonDocumentsData : (rows: CommonDocumentsState[]) => void;
+  otherDocumentsData: DocumentRow[];
+  setOtherDocumentsData: (rows: DocumentRow[]) => void;
+
+  commonDocumentsData: DocumentRow[];
+  setCommonDocumentsData: (rows: DocumentRow[]) => void;
 }
 
 export default function OtherDocuments({otherDocumentsData, setOtherDocumentsData, commonDocumentsData, setCommonDocumentsData} : DocumentsProps) {
+
+  const emptyRow: DocumentRow = {
+    document_date: "",
+    seen: "",
+    original_copy: "",
+    document_type: "",
+    reference_no: "",
+    authority_type: "",
+    authority_name: "",
+  };
 
   const addRow = () => {
     setOtherDocumentsData([...otherDocumentsData, {
@@ -65,7 +58,7 @@ export default function OtherDocuments({otherDocumentsData, setOtherDocumentsDat
 
   const updateOtherDocumentsRow = (
     index: number,
-    field: OtherDocumentsFeilds,
+    field: DocumentFields,
     value: string
   ) => {
     const updated = [...otherDocumentsData];
@@ -75,13 +68,25 @@ export default function OtherDocuments({otherDocumentsData, setOtherDocumentsDat
 
   const updateCommonDocumentsRow = (
     index: number,
-    field: CommonDocumentsFeilds,
-    value: string
+    field: DocumentFields,
+    value: string,
+    data: DocumentRow[],
+    setData: (rows: DocumentRow[]) => void
   ) => {
-    const updated = [...commonDocumentsData];
-    updated[index][field] = value;
-    setCommonDocumentsData(updated);
+    const updated = [...data];
+
+    if (!updated[index]) {
+      updated[index] = { ...emptyRow };
+    }
+
+    updated[index] = {
+      ...updated[index],
+      [field]: value,
+    };
+
+    setData(updated);
   };
+
 
   useEffect(()=>{
     updateOtherDocumentsRow
@@ -249,21 +254,44 @@ export default function OtherDocuments({otherDocumentsData, setOtherDocumentsDat
             <div className="border-r py-2 w-[15%]">Authority Name</div>
           </div>
 
-          {/* BODY */}
-          {commonDocumentsData.from({length:3}).map((rows. index)=>(
-            
-          ))}
-            <div  className="flex border-b text-center items-center">
-              
+          {Array.from({ length: 3}).map((_, index) =>{
+            const row = commonDocumentsData[index] ?? emptyRow;
+
+            return (
+            <div>
+            <div key={index}  className="flex border-b text-center items-center">
+
               <div className="border-r p-2 w-[5%]">
-                <b>1.</b>
+                <b>{index + 1}</b>
               </div>
               <div className="border-r p-2 w-[10%]">
-                <input  type="text" className="border p-1 w-full" />
+                <input
+                  value={row.document_date}
+                  onChange={(e) =>
+                    updateCommonDocumentsRow(
+                      index,
+                      "document_date",
+                      e.target.value,
+                      commonDocumentsData,
+                      setCommonDocumentsData
+                    )
+                  }
+                  type="text" className="border p-1 w-full" />
               </div>
 
               <div className="border-r p-2 w-[15%]">
-                <select className="border py-1 w-full">
+                <select
+                 value={row.seen}
+                 onChange={(e) =>
+                    updateCommonDocumentsRow(
+                      index,
+                      "seen",
+                      e.target.value,
+                      commonDocumentsData,
+                      setCommonDocumentsData
+                    )
+                  }
+                 className="border py-1 w-full">
                   <option value="">---</option>
                   <option value="Original">Original</option>
                   <option value="Xerox Copy">Xerox Copy</option>
@@ -272,7 +300,18 @@ export default function OtherDocuments({otherDocumentsData, setOtherDocumentsDat
               </div>
 
               <div className="border-r p-2 w-[10%]">
-                <select className="border py-1 w-full">
+                <select
+                 value={row.original_copy}
+                 onChange={(e) =>
+                    updateCommonDocumentsRow(
+                      index,
+                      "original_copy",
+                      e.target.value,
+                      commonDocumentsData,
+                      setCommonDocumentsData
+                    )
+                  }
+                 className="border py-1 w-full">
                   <option value="">---</option>
                   <option value="Original">Original</option>
                   <option value="Copy">Copy</option>
@@ -281,7 +320,18 @@ export default function OtherDocuments({otherDocumentsData, setOtherDocumentsDat
               </div>
 
               <div className="border-r p-2 w-[15%]">
-                <select className="border py-1 w-full">
+                <select
+                 value={row.document_type}
+                 onChange={(e) =>
+                    updateCommonDocumentsRow(
+                      index,
+                      "document_type",
+                      e.target.value,
+                      commonDocumentsData,
+                      setCommonDocumentsData
+                    )
+                  }
+                 className="border py-1 w-full">
                   <option value="---">---</option>
                   <option value="Electricity Bill and Receipt">Electricity Bill and Receipt</option>
                   <option value="Maintenance Bill and Receipt">Maintenance Bill and Receipt</option>
@@ -290,11 +340,33 @@ export default function OtherDocuments({otherDocumentsData, setOtherDocumentsDat
               </div>
 
               <div className="border-r p-2 w-[15%]">
-                <input type="text" className="border p-1 w-full" />
+                <input
+                 value={row.reference_no}
+                 onChange={(e) =>
+                    updateCommonDocumentsRow(
+                      index,
+                      "reference_no",
+                      e.target.value,
+                      commonDocumentsData,
+                      setCommonDocumentsData
+                    )
+                  }
+                 type="text" className="border p-1 w-full" />
               </div>
 
               <div className="border-r p-2 w-[15%]">
-                <select className="border py-1 w-full">
+                <select
+                 value={row.authority_type}
+                 onChange={(e) =>
+                    updateCommonDocumentsRow(
+                      index,
+                      "authority_type",
+                      e.target.value,
+                      commonDocumentsData,
+                      setCommonDocumentsData
+                    )
+                  }
+                 className="border py-1 w-full">
                   <option value="---">---</option>
                   <option value="CIDCO Authorities">CIDCO Authorities</option>
                   <option value="Developer">Developer</option>
@@ -307,10 +379,21 @@ export default function OtherDocuments({otherDocumentsData, setOtherDocumentsDat
               </div>
 
               <div className="border-r p-2 w-[15%]">
-                <input type="text" className="border p-1 w-full" />
+                <input
+                 value={row.authority_name}
+                 onChange={(e) =>
+                    updateCommonDocumentsRow(
+                      index,
+                      "authority_name",
+                      e.target.value,
+                      commonDocumentsData,
+                      setCommonDocumentsData
+                    )
+                  }
+                 type="text" className="border p-1 w-full" />
               </div>
             </div>
-            <div  className="flex border-b text-center items-center">
+            {/* <div  className="flex border-b text-center items-center">
               <div className="border-r p-2 w-[5%]">
                 <b>2.</b>
               </div>
@@ -421,7 +504,11 @@ export default function OtherDocuments({otherDocumentsData, setOtherDocumentsDat
               <div className="border-r p-2 w-[15%]">
                 <input type="text" className="border p-1 w-full" />
               </div>
+            </div> */}
             </div>
+              
+            )
+          })}
         </div>
       </div>
       <div className="flex justify-center w-full mt-10">
