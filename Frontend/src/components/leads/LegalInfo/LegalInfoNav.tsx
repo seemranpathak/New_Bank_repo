@@ -16,6 +16,7 @@ export default function LegalInfoNav({ active, setActive, workType }: LegalInfoN
     { id: "p/o", label: "Property / Owners" },
     { id: "details-of-acc", label: "Details of Account" },
     { id: "search-details", label: "Search Details" },
+    { id: "interim-search-details", label: "Search Details" },
     { id: "chain-documents", label: "Chain of Documents" },
     { id: "other-documents", label: "Other Documents" },
     { id: "prime-security", label: "Prime Security" },
@@ -33,7 +34,7 @@ const tabsByWorkType: Record<string, string[]> = {
   // -------------------------------------------------------
   "Interim Search Report": [
     "p/o",
-    "search-details",
+    "interim-search-details",
     "bank-precautions",
   ],
 

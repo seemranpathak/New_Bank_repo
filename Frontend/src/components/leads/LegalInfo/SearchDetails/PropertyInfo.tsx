@@ -307,7 +307,7 @@ export default function PropertyInfo({ data, setData }: PropertyInfoProps) {
 
       {/* MUNICIPALITY */}
       <div className="w-full flex border-b">
-        <div className="w-1/2 p-4">Municipal Authority:</div>
+        <div className="w-1/2 p-4">Property Located in Municipal Jurisdiction:</div>
         <div className="w-1/2 p-2 border-l">
           <input
             className="border p-1 w-full"

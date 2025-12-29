@@ -75,22 +75,25 @@ export default function SearchDetails({data, setData} : SearchDetailsProps) {
       />
 
       <div className="mt-10">
-        <SearchInfo
-          data={searchInfo}
-          setData={setSearchInfo}
-        />
 
-        <div className="w-full mt-10 flex justify-between">
-          <PropertyInfo
-            data={propertyInfo}
-            setData={setPropertyInfo}
+          <SearchInfo
+            data={searchInfo}
+            setData={setSearchInfo}
           />
 
-          <DocumentInfo
-            data={documentInfo}
-            setData={setDocumentInfo}
-          />
-        </div>
+
+          <div className="w-full mt-10 flex justify-between">
+            <PropertyInfo
+              data={propertyInfo}
+              setData={setPropertyInfo}
+            />
+
+            <DocumentInfo
+              data={documentInfo}
+              setData={setDocumentInfo}
+            />
+          </div>
+
       </div>
     </div>
   );

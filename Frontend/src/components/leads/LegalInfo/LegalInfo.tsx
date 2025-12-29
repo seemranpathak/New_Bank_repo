@@ -19,6 +19,7 @@ import DocumentsReffered, {DocumentsRefferedState} from "./DocumentsReffered";
 import LegalDocumentsReffered, { LegalDocumentsRefferedState } from "./LegalDocumentsReffered";
 import ObservationAndRemark, { ObservationAndRemarksState } from "./ObservationAndRemark";
 import PropertyOwners, {PropertyState, OwnerState} from "./PropertyOwners"
+import InterimSearchInfo, { InterimSearchInfoState, InterimDocumentInfoState } from "./SearchDetails/InterimSearchInfo"
 
 
 export default function LegalInfo() {
@@ -49,6 +50,8 @@ export default function LegalInfo() {
   const [chainOfDocuments, setChainOfDocuments] = useState<ChainOfDocumentsState[]>([]);
   const [otherDocuments, setOtherDocuments] = useState<DocumentRow[]>([]);
   const [commonDocuments, setCommonDocuments] = useState<DocumentRow[]>([]);
+  const [interimSearchInfo, setInterimSearchInfo] = useState<InterimSearchInfoState | null>(null);
+  const [interimDocumentInfo, setInterimDocumentInfo] = useState<InterimDocumentInfoState | null>(null);
 
   // DETAILS OF ACCOUNT
   const [detailsOfAcc, setDetailsOfAcc] = useState<DetailsOfAccState>({
@@ -116,6 +119,14 @@ export default function LegalInfo() {
 
       case "search-details":
         return <SearchDetails data={searchDetails} setData={setSearchDetails}/>;
+
+      case "interim-search-details":
+        return <InterimSearchInfo
+         searchData={interimSearchInfo}
+         setSearchData={setInterimSearchInfo}
+         documentData={interimDocumentInfo}
+         setDocumentData={setInterimDocumentInfo}
+         />;
 
       case "chain-documents":
         return <ChainOfDocuments data={chainOfDocuments} setData={setChainOfDocuments}/>;
@@ -215,8 +226,7 @@ const handleSaveJSON = async () => {
           acc[index + 1] = curr;
           return acc;
         }, {} as Record<string, any>),
-          
-          
+
         "documents_referred": documentsReferred.reduce((acc, curr, index) => {
           acc[index + 1] = curr;
           return acc;
@@ -235,8 +245,41 @@ const handleSaveJSON = async () => {
 
         bank_precautions: bankPrecautions,
       };
-    // } else if (lead?.typeofwork === "Interim Search Report") {
+    } else if (lead?.typeofwork === "Interim Search Report") {
+      formatted = {
+        "owners" : owner.reduce((acc, curr, index) => {
+          acc[index + 1] = curr;
+          return acc;
+        }, {} as Record<string, any>),
+        "property" : property ?? {
+          address: "",
+          east: "",
+          west: "",
+          north: "",
+          south: "",
+        },
+        "search" : interimSearchInfo ?? {
+          search_for: "",
 
+          search_period_from: "",
+          search_period_to: "",
+
+          search_SRO_from: "",
+          search_SRO_to: "",
+          search_SRO_others: "",
+
+          fee_paid: "",
+          fee_amount: "",
+
+          searched_by_name: "",
+          searched_by_date: "",
+          receipt_no: "",
+        },
+        "searches" : searchDetails?.searches.reduce((acc, curr, index) => {
+          acc[index + 1] = curr;
+          return acc;
+        }, {} as Record<string, any>),
+      }
     } else {
       formatted = {
         "owners" : owner.reduce((acc, curr, index) => {
