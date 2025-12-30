@@ -1,3 +1,4 @@
+import { Dispatch, SetStateAction } from "react";
 export interface InterimSearchInfoState {
   search_for: string;
 
@@ -24,14 +25,14 @@ interface TitleClearDetails {
 export interface InterimDocumentInfoState {
   is_title_clear: string;
   title_clear_details?: TitleClearDetails;
-  municipal_jusrisdiction: string;
+  municipal_jurisdiction: string;
 }
 
 interface InterimSearchInfoProps {
   searchData: InterimSearchInfoState | null;
   setSearchData: (val: InterimSearchInfoState) => void;
-  documentData: InterimDocumentInfoState | null;
-  setDocumentData: (val: InterimDocumentInfoState) => void;
+  documentData: InterimDocumentInfoState;
+  setDocumentData: Dispatch<SetStateAction<InterimDocumentInfoState>>;
 }
 
 export default function InterimSearchInfo({
@@ -65,7 +66,7 @@ const updateDocumentInfo = (
   field: keyof InterimDocumentInfoState,
   value: any
 ) => {
-  if (!documentData) return; // hard guard
+  // if (!documentData) return; // hard guard
 
   setDocumentData({
     ...documentData,
@@ -229,6 +230,7 @@ const updateDocumentInfo = (
       </div>
 
       {/* Is Title Clear */}
+
       <div className="flex border mt-10">
         <div className="w-1/2 p-4">Is Title Clear?</div>
         <div className="w-1/2 p-2 border-l">
@@ -237,16 +239,15 @@ const updateDocumentInfo = (
             value={documentData?.is_title_clear}
             onChange={(e) => {
               const v = e.target.value;
-              updateDocumentInfo("is_title_clear", v);
 
-              if (v === "yes") {
-                updateDocumentInfo("title_clear_details", {
-                  advocate_firm_name: "",
-                  date_of_LSR: "",
-                });
-              } else {
-                updateDocumentInfo("title_clear_details", undefined);
-              }
+              setDocumentData((prev) => ({
+                ...prev,
+                is_title_clear: v,
+                title_clear_details:
+                  v === "yes"
+                    ? { advocate_firm_name: "", date_of_LSR: "" }
+                    : undefined,
+              }));
             }}
           >
             <option value="">---</option>
@@ -257,11 +258,12 @@ const updateDocumentInfo = (
         </div>
       </div>
 
+
       {/* Title Clear Details */}
       {documentData?.is_title_clear === "yes" &&
         documentData.title_clear_details && (
           <>
-            <div className="flex border-b">
+            <div className="flex  border-x">
               <div className="w-1/2 p-4">Advocate Firm:</div>
               <div className="w-1/2 p-2 border-l">
                 <input
@@ -277,7 +279,7 @@ const updateDocumentInfo = (
               </div>
             </div>
 
-            <div className="flex border-y">
+            <div className="flex border-y border-x">
               <div className="w-1/2 p-4">Date of LSR:</div>
               <div className="w-1/2 p-2 border-l">
                 <input
@@ -294,6 +296,17 @@ const updateDocumentInfo = (
             </div>
           </>
         )}
+        <div className="w-full flex border-b border-x">
+        <div className="w-1/2 p-4">Property Located in Municipal Jurisdiction:</div>
+        <div className="w-1/2 p-2 border-l">
+          <input
+            className="border p-1 w-full"
+            type="text"
+            value={documentData.municipal_jurisdiction}
+            onChange={(e) => updateDocumentInfo("municipal_jurisdiction", e.target.value)}
+          />
+        </div>
+      </div>
     </div>
   );
 }

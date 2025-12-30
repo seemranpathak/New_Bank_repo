@@ -51,7 +51,10 @@ export default function LegalInfo() {
   const [otherDocuments, setOtherDocuments] = useState<DocumentRow[]>([]);
   const [commonDocuments, setCommonDocuments] = useState<DocumentRow[]>([]);
   const [interimSearchInfo, setInterimSearchInfo] = useState<InterimSearchInfoState | null>(null);
-  const [interimDocumentInfo, setInterimDocumentInfo] = useState<InterimDocumentInfoState | null>(null);
+  const [interimDocumentInfo, setInterimDocumentInfo] = useState<InterimDocumentInfoState>({
+    is_title_clear: "",
+    municipal_jusrisdiction: "",
+  });
 
   // DETAILS OF ACCOUNT
   const [detailsOfAcc, setDetailsOfAcc] = useState<DetailsOfAccState>({
@@ -274,7 +277,9 @@ const handleSaveJSON = async () => {
           searched_by_name: "",
           searched_by_date: "",
           receipt_no: "",
+        
         },
+        "is_title_clear": interimDocumentInfo,
         "searches" : searchDetails?.searches.reduce((acc, curr, index) => {
           acc[index + 1] = curr;
           return acc;
