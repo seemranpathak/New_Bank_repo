@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+
 import { useLeadContext } from "../../../context/LeadContext";
 
 import LegalInfoNav from "./LegalInfoNav";
@@ -22,8 +24,10 @@ import PropertyOwners, {PropertyState, OwnerState} from "./PropertyOwners"
 import InterimSearchInfo, { InterimSearchInfoState, InterimDocumentInfoState } from "./SearchDetails/InterimSearchInfo"
 
 
+
 export default function LegalInfo() {
   const { lead } = useLeadContext();
+  const navigate = useNavigate();
 
   // STATES
   const [legalDetailsVetting, setLegalDetailsVetting] = useState<
@@ -50,11 +54,25 @@ export default function LegalInfo() {
   const [chainOfDocuments, setChainOfDocuments] = useState<ChainOfDocumentsState[]>([]);
   const [otherDocuments, setOtherDocuments] = useState<DocumentRow[]>([]);
   const [commonDocuments, setCommonDocuments] = useState<DocumentRow[]>([]);
-  const [interimSearchInfo, setInterimSearchInfo] = useState<InterimSearchInfoState | null>(null);
+  const [interimSearchInfo, setInterimSearchInfo] = useState<InterimSearchInfoState>({
+    search_for: "",
+    search_period_from: "",
+    search_period_to: "",
+    search_SRO_from: "",
+    search_SRO_to: "",
+    search_SRO_others: "",
+    fee_paid: "",
+    fee_amount: "",
+    searched_by_name: "",
+    searched_by_date: "",
+    receipt_no: "",
+  });
   const [interimDocumentInfo, setInterimDocumentInfo] = useState<InterimDocumentInfoState>({
     is_title_clear: "",
-    municipal_jusrisdiction: "",
+    municipal_jurisdiction: "",
   });
+
+
 
   // DETAILS OF ACCOUNT
   const [detailsOfAcc, setDetailsOfAcc] = useState<DetailsOfAccState>({
@@ -129,6 +147,7 @@ export default function LegalInfo() {
          setSearchData={setInterimSearchInfo}
          documentData={interimDocumentInfo}
          setDocumentData={setInterimDocumentInfo}
+         searches={searchDetails?.searches ?? []}
          />;
 
       case "chain-documents":
@@ -187,6 +206,7 @@ const handleSaveJSON = async () => {
   // ---------- FORMAT DATA ----------
     if (lead?.typeofwork === "138 Matters") {
       formatted = {
+        "report-type" : lead.typeofwork,
         legal_details_138: legalDetails138.reduce((acc, curr, index) => {
           acc[index + 1] = curr;
           return acc;
@@ -197,6 +217,7 @@ const handleSaveJSON = async () => {
       };
     } else if (lead?.typeofwork === "Vetting Report") {
       formatted = {
+        "report-type" : lead.typeofwork,
         "legal-details": legalDetailsVetting.reduce((acc, curr, index) => {
           acc[index + 1] = curr;
           return acc;
@@ -250,6 +271,7 @@ const handleSaveJSON = async () => {
       };
     } else if (lead?.typeofwork === "Interim Search Report") {
       formatted = {
+        "report-type" : lead.typeofwork,
         "owners" : owner.reduce((acc, curr, index) => {
           acc[index + 1] = curr;
           return acc;
@@ -284,9 +306,11 @@ const handleSaveJSON = async () => {
           acc[index + 1] = curr;
           return acc;
         }, {} as Record<string, any>),
+        "bank_precautions": bankPrecautions
       }
     } else {
       formatted = {
+        "report-type" : lead?.typeofwork,
         "owners" : owner.reduce((acc, curr, index) => {
           acc[index + 1] = curr;
           return acc;
@@ -421,6 +445,12 @@ const handleSaveJSON = async () => {
         onClick={handleSaveJSON}
       >
         Save JSON
+      </button>
+      <button
+        className="mt-5 ml-3 px-4 py-2 bg-green-500 text-white rounded"
+        onClick={()=>navigate(`/interim-certificate/:${lead?.leadid}`)}
+      >
+        Generate
       </button>
     </div>
   );

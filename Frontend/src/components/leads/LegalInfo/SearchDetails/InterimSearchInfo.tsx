@@ -1,4 +1,6 @@
 import { Dispatch, SetStateAction } from "react";
+import Searches, { SearchRow } from "./Searches";
+import { useState, useEffect } from "react";
 export interface InterimSearchInfoState {
   search_for: string;
 
@@ -29,10 +31,11 @@ export interface InterimDocumentInfoState {
 }
 
 interface InterimSearchInfoProps {
-  searchData: InterimSearchInfoState | null;
+  searchData: InterimSearchInfoState;
   setSearchData: (val: InterimSearchInfoState) => void;
   documentData: InterimDocumentInfoState;
   setDocumentData: Dispatch<SetStateAction<InterimDocumentInfoState>>;
+  searches: SearchRow[];
 }
 
 export default function InterimSearchInfo({
@@ -40,13 +43,15 @@ export default function InterimSearchInfo({
   setSearchData,
   documentData,
   setDocumentData,
+  searches,
 }: InterimSearchInfoProps) {
+  
+  const [data, setData] = useState<SearchRow[]>([]);
 
 const updateSearchData = (
   field: keyof InterimSearchInfoState,
   value: string
 ) => {
-  if (!searchData) return; // hard guard
 
   if (field === "fee_amount") {
     setSearchData({
@@ -66,7 +71,6 @@ const updateDocumentInfo = (
   field: keyof InterimDocumentInfoState,
   value: any
 ) => {
-  // if (!documentData) return; // hard guard
 
   setDocumentData({
     ...documentData,
@@ -74,11 +78,16 @@ const updateDocumentInfo = (
   });
 };
 
+  useEffect(()=>{
+    if (Array.isArray(searches)) {
+      setData(searches);
+    }
+  },[searches])
 
   return (
     <div className="w-full ">
-
-      <div className="w-full flex border items-center">
+      <Searches data={data} setData={setData}/>
+      <div className="w-full flex border items-center mt-10">
         <div className="w-1/2 p-4"><label>Search for:</label></div>
         <div className="w-1/2 p-2 border-l">
           <select

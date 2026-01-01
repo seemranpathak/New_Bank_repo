@@ -14,6 +14,7 @@ export interface Lead {
   leadtype?: string;
   loantype?: string;
   loanamount?: number;
+  legalinfo?: string;
 }
 
 export default function ViewLeads() {

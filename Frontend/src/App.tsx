@@ -33,6 +33,7 @@ import PayslipPage from "./pages/Attendance/Payslip";
 import GroupsPage from "./pages/Users/GroupsPage";
 import GroupDetailPage from "./pages/Users/GroupDetailPage";
 import MISReportsPage from "./pages/Reports/MISReportsPage";
+import InterimCertificate from "./templates/InterimCertificate";
 
 
 
@@ -97,9 +98,12 @@ export default function App() {
           {/* Reports */}
           <Route path="wallet-transactions" element={<AdminRoute><WalletTransactionsPage/></AdminRoute>}/>
           <Route path="mis-reports" element={<MISReportsPage/>}/>
-
         </Route>
-        <Route path ="payslip/:payslip_id" element={<PayslipPage/>}/>
+
+          <Route path ="payslip/:payslip_id" element={<PayslipPage/>}/>
+
+          {/* Templates */}
+          <Route path="interim-certificate/:leadid" element={<LeadProvider><InterimCertificate/></LeadProvider>}/>
 
         {/* Fallback */}
         <Route path="*" element={<NotFound />} />
