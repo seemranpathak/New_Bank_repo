@@ -2,9 +2,16 @@ import { useEffect, useState } from "react";
 import { useLeadContext } from "../context/LeadContext";
 import { supabase } from "../supabase";
 
+interface Users{
+  companyname: string,
+  companyzone: string,
+  companybranch: string
+}
+
 export default function InterimCertificate() {
   const { lead } = useLeadContext();
   const [legal, setLegal] = useState<any>(null);
+  const [user, setUser] = useState<Users | null>(null)
   const [loading, setLoading] = useState(true);
   const CurrentYear = new Date().getFullYear();
   const PrevYear = CurrentYear - 1;
@@ -63,10 +70,37 @@ const fetchLegalInfo = async () => {
     setLoading(false);
   }
 };
-
-
     fetchLegalInfo();
   }, [lead?.leadid]);
+
+  const FetchUsers = async () => {
+    const {data:{session}} = await supabase.auth.getSession();
+
+    const res = await fetch(
+      "https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/Users-fetcher",
+      {
+        method: "POST",
+        headers : {
+          "Content-Type" : "application/json",
+          Authorization : `Bearer ${session?.access_token}`
+        },
+        body : JSON.stringify({leadid: lead?.leadid})
+      }
+    )
+    const userData = await res.json();
+    if (!userData)
+      return setUser(null);
+    setUser({
+      companyname: userData.user.companyname,
+      companyzone: userData.user.companyzone,
+      companybranch: userData.user.companybranch,
+    });
+  }
+
+useEffect(() => {
+  if (!lead?.leadid) return;
+  FetchUsers();
+}, [lead?.leadid]);
 
   if (loading) return <p>Loading legal info...</p>;
   if (!legal) return <p>No legal info found</p>;
@@ -82,6 +116,11 @@ const fetchLegalInfo = async () => {
     <div className="w-full min-h-screen p-6 space-y-6">
         <h4 className="mx-auto w-fit text-[32px] font-['Times_New_Roman',Times,serif]"><b>Certificate</b></h4>
         <h6 className="w-fit mx-auto text-[16px] font-['Times_New_Roman',Times,serif]"><b>ENTRY SERIAL NO:XXXX / REGISTER NO {PrevYear}-{CurrentYear} OF YEAR</b></h6>
+        <div>
+          <p>company name: {user?.companyname || null}</p>
+          <p>company branch: {user?.companybranch || null}</p>
+          <p>company zone: {user?.companyzone || null}</p>
+        </div>
       {owners.length > 0 && (
         <section>
           <h2>Owners</h2>
