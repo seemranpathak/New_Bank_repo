@@ -1,6 +1,7 @@
 
-import { useEffect } from "react";
+
 export interface SearchRow {
+  id: string,
   search_type: string;
   plot_no: number | string;
   village_name: string;
@@ -28,6 +29,7 @@ export default function Searches({ data, setData }: SearchesProps) {
     setData([
       ...data,
       {
+        id: crypto.randomUUID(),
         search_type: "",
         plot_no: "",
         village_name: "",
@@ -38,9 +40,9 @@ export default function Searches({ data, setData }: SearchesProps) {
     ]);
   };
 
-  const deleteRow = (index: number) => {
-    setData(data.filter((_, i) => i !== index));
-  };
+  const deleteRow = (id: string) => {
+    setData(data.filter(row => row.id !== id));
+  };  
 
   const updateRow = (index: number, field: SearchField, value: string) => {
   const updated = [...data];
@@ -50,12 +52,12 @@ export default function Searches({ data, setData }: SearchesProps) {
   };
   setData(updated);
   };
-  useEffect(()=>{
-    updateRow
-  },[data])
+  // useEffect(()=>{
+  //   updateRow
+  // },[data])
 
   return (
-    <div className="border-x border-b min-h-full w-full">
+    <div className="border-x border-b min-h-full w-[100%] ">
       <div className="border-b h-[15%] flex items-center">
         <button
           onClick={addRow}
@@ -67,8 +69,8 @@ export default function Searches({ data, setData }: SearchesProps) {
 
       <p className="m-2 h-[10%]">Searches:</p>
 
-      <div className="border m-2">
-        <table className="w-full">
+      <div className="border m-2 w-full">
+        <table className="w-[100%] ">
           <thead className="border-b">
             <tr>
               <th className="py-2 border-r px-2">#</th>
@@ -84,7 +86,7 @@ export default function Searches({ data, setData }: SearchesProps) {
 
           <tbody>
             {data.map((row, index) => (
-              <tr key={index} className="border-b">
+              <tr key={row.id} className="border-b">
                 <td className="text-center w-[5%] py-2 border-r">{index + 1}.</td>
 
                 <td className="text-center w-[10%] py-2 border-r p-2">
@@ -154,7 +156,7 @@ export default function Searches({ data, setData }: SearchesProps) {
 
                 <td className="text-center w-[5%]">
                   <button
-                    onClick={() => deleteRow(index)}
+                    onClick={() => deleteRow(row.id)}
                     className="bg-red-500 hover:bg-red-600 text-white rounded-[100%] px-2"
                   >
                     x

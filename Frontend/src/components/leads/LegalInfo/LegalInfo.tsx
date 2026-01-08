@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { useLeadContext } from "../../../context/LeadContext";
@@ -29,6 +29,7 @@ export default function LegalInfo() {
   const { lead } = useLeadContext();
   const navigate = useNavigate();
 
+
   // STATES
   const [legalDetailsVetting, setLegalDetailsVetting] = useState<
     LegalDetailsVettingState[]
@@ -56,9 +57,11 @@ export default function LegalInfo() {
   const [commonDocuments, setCommonDocuments] = useState<DocumentRow[]>([]);
   const [interimSearchInfo, setInterimSearchInfo] = useState<InterimSearchInfoState>({
     search_for: "",
+    search_period: 0,
     search_period_from: "",
     search_period_to: "",
     search_SRO_from: "",
+    search_SRO:"",
     search_SRO_to: "",
     search_SRO_others: "",
     fee_paid: "",
@@ -66,6 +69,7 @@ export default function LegalInfo() {
     searched_by_name: "",
     searched_by_date: "",
     receipt_no: "",
+    searches:[],
   });
   const [interimDocumentInfo, setInterimDocumentInfo] = useState<InterimDocumentInfoState>({
     is_title_clear: "",
@@ -98,7 +102,7 @@ export default function LegalInfo() {
       endorsement_details: "",
     },
   });
-
+  const [existingLegalInfo, setExistingLegalInfo] = useState<any>(null);
 
   // TAB RENDERER
   const renderComponent = () => {
@@ -147,7 +151,7 @@ export default function LegalInfo() {
          setSearchData={setInterimSearchInfo}
          documentData={interimDocumentInfo}
          setDocumentData={setInterimDocumentInfo}
-         searches={searchDetails?.searches ?? []}
+        //  searches={searchDetails?.searches ?? []}
          />;
 
       case "chain-documents":
@@ -199,6 +203,52 @@ export default function LegalInfo() {
         return <div className="text-center mt-10">Select a Tab</div>;
     }
   };
+  console.log(interimSearchInfo.searches);
+
+  const saveLegalInfo = async ({
+    leadid,
+    path,
+    value,
+  }: {
+    leadid: string;
+    path: string[];
+    value: any;
+  }) => {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+
+    if (!session?.access_token) {
+      throw new Error("Not authenticated");
+    }
+
+    const res = await fetch(
+      "https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/Legalinfo_manager",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
+          action: "saveLegalInfo",
+          leadid,
+          path,   // [] = root merge, ["search","searches"] = deep safe write
+          value,  // object to merge at that path
+        }),
+      }
+    );
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      console.error("saveLegalInfo failed:", data);
+      throw new Error(data.error || "Failed to save legal info");
+    }
+
+    return data;
+  };
+  
 
 const handleSaveJSON = async () => {
   let formatted: any = null;
@@ -270,45 +320,70 @@ const handleSaveJSON = async () => {
         bank_precautions: bankPrecautions,
       };
     } else if (lead?.typeofwork === "Interim Search Report") {
+
+      // --- C. ATOMIC SAVE ---
+
+      // 1. Prepare the new data payload
+      const interimPayload = {
+        "report-type": lead.typeofwork,
+
+        // Metadata
+        owners: owner.reduce((acc, curr, index) => {
+          acc[index + 1] = curr;
+          return acc;
+        }, {} as Record<string, any>),
+
+        property: property ?? {
+          address: "", east: "", west: "", north: "", south: "",
+        },
+
+        is_title_clear: interimDocumentInfo,
+        bank_precautions: bankPrecautions,
+
+        // Search Meta (Flat fields)
+        search: {
+          search_for: interimSearchInfo.search_for,
+          search_period: interimSearchInfo.search_period,
+          search_period_from: interimSearchInfo.search_period_from,
+          search_period_to: interimSearchInfo.search_period_to,
+          search_SRO: interimSearchInfo.search_SRO,
+          search_SRO_from: interimSearchInfo.search_SRO_from,
+          search_SRO_to: interimSearchInfo.search_SRO_to,
+          search_SRO_others: interimSearchInfo.search_SRO_others,
+          fee_paid: interimSearchInfo.fee_paid,
+          fee_amount: interimSearchInfo.fee_amount,
+          searched_by_name: interimSearchInfo.searched_by_name,
+          searched_by_date: interimSearchInfo.searched_by_date,
+          receipt_no: interimSearchInfo.receipt_no,
+        },
+
+        // Search Rows (Isolated object)
+        searches: interimSearchInfo.searches.reduce((acc, row, index) => {
+          acc[index + 1] = row;
+          return acc;
+        }, {} as Record<string, any>),
+      };
+
+      // 2. Merge with existing data (The "Single Source of Truth" safety net)
+      // This ensures if there is data for *other* report types in this JSON, we don't kill it.
       formatted = {
-        "report-type" : lead.typeofwork,
-        "owners" : owner.reduce((acc, curr, index) => {
-          acc[index + 1] = curr;
-          return acc;
-        }, {} as Record<string, any>),
-        "property" : property ?? {
-          address: "",
-          east: "",
-          west: "",
-          north: "",
-          south: "",
-        },
-        "search" : interimSearchInfo ?? {
-          search_for: "",
+        ...(existingLegalInfo || {}), // Start with what's in DB
+        ...interimPayload             // Overlay current changes
+      };
 
-          search_period_from: "",
-          search_period_to: "",
+      // 3. Save ONCE at the root
+      await saveLegalInfo({
+        leadid: String(lead.leadid),
+        path: [], // Root merge
+        value: formatted,
+      });
 
-          search_SRO_from: "",
-          search_SRO_to: "",
-          search_SRO_others: "",
-
-          fee_paid: "",
-          fee_amount: "",
-
-          searched_by_name: "",
-          searched_by_date: "",
-          receipt_no: "",
-        
-        },
-        "is_title_clear": interimDocumentInfo,
-        "searches" : searchDetails?.searches.reduce((acc, curr, index) => {
-          acc[index + 1] = curr;
-          return acc;
-        }, {} as Record<string, any>),
-        "bank_precautions": bankPrecautions
-      }
-    } else {
+      // 4. Update local "Source of Truth" immediately so subsequent saves are accurate
+      setExistingLegalInfo(formatted);
+    }
+    
+    
+     else {
       formatted = {
         "report-type" : lead?.typeofwork,
         "owners" : owner.reduce((acc, curr, index) => {
@@ -372,7 +447,6 @@ const handleSaveJSON = async () => {
       }
     }
 
-
   // ---------- HARD GUARDS ----------
   if (!lead?.leadid) {
     alert("Invalid lead");
@@ -406,7 +480,8 @@ const handleSaveJSON = async () => {
         body: JSON.stringify({
           action: "saveLegalInfo",
           leadid: lead.leadid,
-          legalinfo: formatted,
+          path: [],              // empty = root merge
+          value: formatted,      // object to merge
         }),
       }
     );
@@ -426,6 +501,65 @@ const handleSaveJSON = async () => {
   }
 };
 
+  // Inside LegalInfo.tsx
+
+  useEffect(() => {
+    const fetchLegalInfo = async () => {
+      // 1. Fetch the source of truth
+      const { data, error } = await supabase
+        .from("Leads")
+        .select("legalinfo")
+        .eq("leadid", lead?.leadid)
+        .single();
+
+      if (!error && data?.legalinfo) {
+        const dbData = data.legalinfo;
+        setExistingLegalInfo(dbData);
+
+        // --- HYDRATION LOGIC (A & B) ---
+
+        // 1. Common Fields
+        setBankPrecautions(dbData.bank_precautions ?? []);
+
+        // 2. Property & Owners (Convert Object back to Array for frontend)
+        if (dbData.owners) {
+          setOwner(Object.values(dbData.owners));
+        }
+        if (dbData.property) {
+          setProperty(dbData.property);
+        }
+
+        // 3. Interim Search Report Specifics
+        if (lead?.typeofwork === "Interim Search Report") {
+          // Hydrate Document Info (is_title_clear)
+          if (dbData.is_title_clear) {
+            setInterimDocumentInfo(dbData.is_title_clear);
+          }
+
+          // Hydrate Search Info (Merge 'search' meta and 'searches' rows)
+          // We combine DB's "search" (meta) and "searches" (rows) back into one state object
+          const mergedSearchInfo = {
+            ...(dbData.search ?? {}), // spread meta fields
+            searches: dbData.searches ? Object.values(dbData.searches) : [], // hydrate rows
+          };
+
+          // Only set if we actually found data, otherwise keep default defaults
+          if (dbData.search || dbData.searches) {
+            setInterimSearchInfo((prev) => ({ ...prev, ...mergedSearchInfo }));
+          }
+        }
+
+        // 4. Title Search / Vetting / 138 Specifics
+        // (Add similar logic here if you need to hydrate the other tabs like legalDetailsVetting, etc.)
+        if (lead?.typeofwork === "Vetting Report" && dbData["legal-details"]) {
+          setLegalDetailsVetting(Object.values(dbData["legal-details"]));
+        }
+        // ... handle other types similarly
+      }
+    };
+
+    if (lead?.leadid) fetchLegalInfo();
+  }, [lead?.leadid, lead?.typeofwork]);
 
 
   return (

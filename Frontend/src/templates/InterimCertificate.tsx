@@ -5,7 +5,9 @@ import { supabase } from "../supabase";
 interface Users{
   companyname: string,
   companyzone: string,
-  companybranch: string
+  companybranch: string,
+  add1: string,
+  add2: string
 }
 
 export default function InterimCertificate() {
@@ -15,6 +17,7 @@ export default function InterimCertificate() {
   const [loading, setLoading] = useState(true);
   const CurrentYear = new Date().getFullYear();
   const PrevYear = CurrentYear - 1;
+  const CurrentDate = new Date();
 
   useEffect(() => {
     if (!lead?.leadid) return;
@@ -94,6 +97,8 @@ const fetchLegalInfo = async () => {
       companyname: userData.user.companyname,
       companyzone: userData.user.companyzone,
       companybranch: userData.user.companybranch,
+      add1: userData.user.add1,
+      add2: userData.user.add2,
     });
   }
 
@@ -112,27 +117,54 @@ useEffect(() => {
   const titleClear = legal.is_title_clear ?? {};
   const bankPrecautions: string[] = legal.bank_precautions ?? [];
 
+
   return (
     <div className="w-full min-h-screen p-6 space-y-6">
         <h4 className="mx-auto w-fit text-[32px] font-['Times_New_Roman',Times,serif]"><b>Certificate</b></h4>
-        <h6 className="w-fit mx-auto text-[16px] font-['Times_New_Roman',Times,serif]"><b>ENTRY SERIAL NO:XXXX / REGISTER NO {PrevYear}-{CurrentYear} OF YEAR</b></h6>
-        <div>
-          <p>company name: {user?.companyname || null}</p>
-          <p>company branch: {user?.companybranch || null}</p>
-          <p>company zone: {user?.companyzone || null}</p>
+        <h6 className="w-fit mx-auto text-[16px] font-['Times_New_Roman',Times,serif]"><b>ENTRY SERIAL NO:{lead?.leadid} / REGISTER NO {PrevYear}-{CurrentYear} OF YEAR</b></h6>
+        <div className="flex justify-between">
+          <div>
+            <p>To,</p>
+            <p>The Chief Manager,</p>
+            <p>{user?.companyname || null}</p>
+            <p>{user?.companybranch || null}</p>
+            <p>{user?.add1 || null}</p>
+            <p>{user?.add2 || null}</p>
+          </div>
+        <div>Date: {CurrentDate.toLocaleDateString("en-IN", {
+          day: "2-digit",
+          month: "long",
+          year: "numeric",
+        })}</div>
         </div>
-      {owners.length > 0 && (
+
+        <div>
+          <p className="mt-[100px]">Sir,</p>
+          <p className="mt-10">Re:- Opinion of Investigation of the title and obtaining search report in respect of the property situated at {property.address}</p>
+          <div className="flex mt-10">
+            <p className="">Belonging to :- 
+            </p>
+            <div>
+              {owners.map((owner: any, idx: number) => (
+                <p key={idx}>{idx + 1} {") "}{owner.name}</p>
+              ))}
+            </div>
+          </div>
+        </div>
+
+      <p>
+        As requested by your good selves I / we have conducted investigation of the title and made searches in the online records of the registration office {}
+      </p>
+      {/* {owners.length > 0 && (
         <section>
           <h2>Owners</h2>
-          {owners.map((owner: any, idx: number) => (
             <div key={idx}>
               <p>Name: {owner.name || "-"}</p>
               <p>Status: {owner.status || "-"}</p>
               <p>Address: {owner.address || "-"}</p>
             </div>
-          ))}
         </section>
-      )}
+      )} */}
 
       <section>
         <h2>Search Details</h2>
@@ -140,6 +172,7 @@ useEffect(() => {
         <p>Fee Paid: {search.fee_paid || "-"}</p>
         <p>Fee Amount: ₹{search.fee_amount || "-"}</p>
         <p>Receipt No: {search.receipt_no || "-"}</p>
+        <p>Search SRO: {search.search_SRO || "-"}</p>
       </section>
 
       <section>
@@ -156,6 +189,7 @@ useEffect(() => {
         <p>Title Clear: {titleClear.is_title_clear || "-"}</p>
         <p>Municipal Jurisdiction: {titleClear.municipal_jurisdiction || "-"}</p>
         <p>LSR Date: {titleClear.title_clear_details?.date_of_LSR || "-"}</p>
+        <p>Advocate Firm: {titleClear.title_clear_details?.advocate_firm_name || "-"}</p>
         <p>Advocate Firm: {titleClear.title_clear_details?.advocate_firm_name || "-"}</p>
       </section>
 

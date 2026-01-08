@@ -1,12 +1,15 @@
 import { Dispatch, SetStateAction } from "react";
 import Searches, { SearchRow } from "./Searches";
-import { useState, useEffect } from "react";
+
+
 export interface InterimSearchInfoState {
   search_for: string;
 
+  search_period: number;
   search_period_from: string;
   search_period_to: string;
 
+  search_SRO: string;
   search_SRO_from: string;
   search_SRO_to: string;
   search_SRO_others: string;
@@ -17,6 +20,7 @@ export interface InterimSearchInfoState {
   searched_by_name: string;
   searched_by_date: string;
   receipt_no: string;
+  searches: SearchRow[];
 }
 
 interface TitleClearDetails {
@@ -32,10 +36,9 @@ export interface InterimDocumentInfoState {
 
 interface InterimSearchInfoProps {
   searchData: InterimSearchInfoState;
-  setSearchData: (val: InterimSearchInfoState) => void;
+  setSearchData: Dispatch<SetStateAction<InterimSearchInfoState>>;
   documentData: InterimDocumentInfoState;
   setDocumentData: Dispatch<SetStateAction<InterimDocumentInfoState>>;
-  searches: SearchRow[];
 }
 
 export default function InterimSearchInfo({
@@ -43,29 +46,29 @@ export default function InterimSearchInfo({
   setSearchData,
   documentData,
   setDocumentData,
-  searches,
 }: InterimSearchInfoProps) {
   
-  const [data, setData] = useState<SearchRow[]>([]);
 
-const updateSearchData = (
-  field: keyof InterimSearchInfoState,
-  value: string
-) => {
 
-  if (field === "fee_amount") {
-    setSearchData({
-      ...searchData,
-      fee_amount: value === "" ? "" : Number(value),
+  const updateSearchData = (
+    field: keyof InterimSearchInfoState,
+    value: string
+  ) => {
+    setSearchData(prev => {
+      if (field === "fee_amount") {
+        return {
+          ...prev,
+          fee_amount: value === "" ? "" : Number(value),
+        };
+      }
+
+      return {
+        ...prev,
+        [field]: value,
+      };
     });
-    return;
-  }
-
-  setSearchData({
-    ...searchData,
-    [field]: value,
-  });
-};
+  };
+  
 
 const updateDocumentInfo = (
   field: keyof InterimDocumentInfoState,
@@ -76,17 +79,20 @@ const updateDocumentInfo = (
     ...documentData,
     [field]: value,
   });
-};
-
-  useEffect(()=>{
-    if (Array.isArray(searches)) {
-      setData(searches);
-    }
-  },[searches])
+};  
 
   return (
     <div className="w-full ">
-      <Searches data={data} setData={setData}/>
+      <Searches
+        data={searchData.searches}
+        setData={(rows) =>
+          setSearchData(prev => ({
+            ...prev,
+            searches: rows,
+          }))
+        }
+      />
+
       <div className="w-full flex border items-center mt-10">
         <div className="w-1/2 p-4"><label>Search for:</label></div>
         <div className="w-1/2 p-2 border-l">
@@ -118,6 +124,16 @@ const updateDocumentInfo = (
         <div className="w-1/2 p-2 space-y-3 border-l">
           <div className="space-y-2">
             <div>
+              <select value={searchData.search_period} onChange={(e) => updateSearchData("search_period", e.target.value)} name="search_period" id="search_period" className="w-full mb-1 p-2 border ">
+                <option value="">---</option>
+                {Array.from({ length: 30 }, (_, i) => (
+                  <option  key={i + 1} value={i + 1}>
+                    {i + 1}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
               <label>From:</label>
               <input
                 className="w-full border p-2"
@@ -140,9 +156,27 @@ const updateDocumentInfo = (
 
       {/* SRO */}
       <div className="w-full flex border-x border-b">
-        <div className="w-1/2 p-4"><label>SRO:</label></div>
+        <div className="w-1/2 p-4"><label>Search to be carried out in SRO:</label></div>
         <div className="w-1/2 p-2 space-y-3 border-l">
           <div className="space-y-2">
+            <div>
+              <select value={searchData.search_SRO} onChange={(e) => updateSearchData("search_SRO", e.target.value)} name="search_sro" id="search_sro" className="w-full mb-1 p-2 border ">
+                <option value="">---</option>
+                <option value="Mumbai" selected>Mumbai</option>
+                <option value="Andheri">Andheri</option>
+                <option value="Borivali">Borivali</option>
+                <option value="Kurla">Kurla</option>
+                <option value="Vasai">Vasai</option>
+                <option value="Palghar">Palghar</option>
+                <option value="Thane">Thane</option>
+                <option value="Kalyan">Kalyan</option>
+                <option value="Ulhasnagar">Ulhasnagar</option>
+                <option value="Bhivandi">Bhivandi</option>
+                <option value="Vada">Vada</option>
+                <option value="Panvel">Panvel</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
             <div>
               <label>From:</label>
               <input
