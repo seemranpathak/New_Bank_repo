@@ -119,7 +119,7 @@ useEffect(() => {
 
 
   return (
-    <div className="w-full min-h-screen p-6 space-y-6">
+    <div className="w-full min-h-screen p-6 space-y-6 font-['Times_New_Roman',Times,serif]">
         <h4 className="mx-auto w-fit text-[32px] font-['Times_New_Roman',Times,serif]"><b>Certificate</b></h4>
         <h6 className="w-fit mx-auto text-[16px] font-['Times_New_Roman',Times,serif]"><b>ENTRY SERIAL NO:{lead?.leadid} / REGISTER NO {PrevYear}-{CurrentYear} OF YEAR</b></h6>
         <div className="flex justify-between">
@@ -153,8 +153,60 @@ useEffect(() => {
         </div>
 
       <p>
-        As requested by your good selves I / we have conducted investigation of the title and made searches in the online records of the registration office {}
+        As requested by your good selves I / we have conducted investigation of the title and made searches in the online records of the registration office {search.search_SRO} {search.search_SRO_from} as required, for a period of {search.search_period} Years, from {search.search_period_to} to {search.search_period_from} in respect of ______________ for {property.address} The search notes is enclosed herewith.<br /><br /> <br/>
+        <br/>
+        <span>
+          I/ We have also perused the copy of the title certification dated {titleClear.title_clear_details?.date_of_LSR || "-"} issued by {titleClear.title_clear_details?.advocate_firm_name || "-"}, panel advocate of Punjab national Bank, who has certified the title of the,
+          {owners.map((owner: any, idx: number) => (
+            <span key={idx}>{" "}{owner.name}</span>
+          ))}
+        </span> has clear, valid and marketable title over the above said {search.search_for || "-"} and is/are competent to create the registered / equitable mortgage.
+        </p>
+        <br />
+        <br />
+      <p>As per the notes of search, I / We do not find any document registered in respect of the aforesaid {search.search_for || "-"}  which adversely affect the title of the aforesaid {search.search_for || "-"}.
+        <span>          
+          {owners.map((owner: any, idx: number) => (
+            <span key={idx}>{" "}{owner.name},</span>
+          ))}</span>.
+          Hence,
+          {owners.map((owner: any, idx: number) => (
+            <span key={idx}>{" "}{owner.name},</span>
+          ))} has CLEAR, VALID, MARKETABLE  and FREE from all registered adverse encumbrances, title over the above said property and is/are competent to create the mortgage, subject to finance facility availed by
+        {owners.map((owner: any, idx: number) => (
+          <span key={idx}>{" "}{owner.name},</span>
+        ))}
+      </p> 
+
+    <br/>
+    <br/>
+    <p>
+        In my/our opinion, mortgage may be extended/renew and additional facility may be granted to the owners of the aforesaid {search.search_for || "-"} property, subject to terms and conditions of {user?.companyname}
+        <br/>
+        <br/>
+        I / We have returned the copies of the title deeds and other documents handed over to me/us by you.
+
+        <br/>
+        <br/>
+
+        Yours Truly,
+    </p>
+
+    <br />
+    <br />
+    <br />
+    <br />
+      <p>
+        Authorized Signatory
+        <br />
+        Name:
+        <br />
+        Date:
       </p>
+
+      <br/>
+      <br/>
+      <br/>
       {/* {owners.length > 0 && (
         <section>
           <h2>Owners</h2>
@@ -173,6 +225,7 @@ useEffect(() => {
         <p>Fee Amount: ₹{search.fee_amount || "-"}</p>
         <p>Receipt No: {search.receipt_no || "-"}</p>
         <p>Search SRO: {search.search_SRO || "-"}</p>
+        <p>Search SRO: {search.search_SRO_from || "-"}</p>
       </section>
 
       <section>
