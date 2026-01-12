@@ -217,8 +217,11 @@ useEffect(() => {
             </div>
         </section>
       )} */}
+      <span>
+        <b>Precaution to be taken by branch:</b>
+      </span>
 
-      <section>
+      {/* <section>
         <h2>Search Details</h2>
         <p>Search For: {search.search_for || "-"}</p>
         <p>Fee Paid: {search.fee_paid || "-"}</p>
@@ -244,11 +247,11 @@ useEffect(() => {
         <p>LSR Date: {titleClear.title_clear_details?.date_of_LSR || "-"}</p>
         <p>Advocate Firm: {titleClear.title_clear_details?.advocate_firm_name || "-"}</p>
         <p>Advocate Firm: {titleClear.title_clear_details?.advocate_firm_name || "-"}</p>
-      </section>
+      </section> */}
 
       {bankPrecautions.length > 0 && (
         <section>
-          <h2>Bank Precautions</h2>
+          {/* <h2>Bank Precautions</h2> */}
           <ul className="list-disc pl-5">
             {bankPrecautions.map((item, i) => (
               <li key={i}>{item}</li>
