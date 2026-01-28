@@ -153,7 +153,7 @@ useEffect(() => {
         </div>
 
       <p>
-        As requested by your good selves I / we have conducted investigation of the title and made searches in the online records of the registration office {search.search_SRO} {search.search_SRO_from} as required, for a period of {search.search_period} Years, from {search.search_period_to} to {search.search_period_from} in respect of ______________ for {property.address} The search notes is enclosed herewith.<br /><br /> <br/>
+        As requested by your good selves I / we have conducted investigation of the title and made searches in the online records of the registration office {search.search_SRO} {search.search_SRO_from} as required, for a period of {search.search_period} Years, from {search.search_period_from} to {search.search_period_to} in respect of ______________ for {property.address} The search notes is enclosed herewith.<br /><br /> <br/>
         <br/>
         <span>
           I/ We have also perused the copy of the title certification dated {titleClear.title_clear_details?.date_of_LSR || "-"} issued by {titleClear.title_clear_details?.advocate_firm_name || "-"}, panel advocate of Punjab national Bank, who has certified the title of the,

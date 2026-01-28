@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+// import { useNavigate } from "react-router-dom";
 
 import { useLeadContext } from "../../../context/LeadContext";
 
@@ -27,7 +27,7 @@ import InterimSearchInfo, { InterimSearchInfoState, InterimDocumentInfoState } f
 
 export default function LegalInfo() {
   const { lead } = useLeadContext();
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
 
 
   // STATES
@@ -582,7 +582,7 @@ const handleSaveJSON = async () => {
       </button>
       <button
         className="mt-5 ml-3 px-4 py-2 bg-green-500 text-white rounded"
-        onClick={()=>navigate(`/interim-certificate/:${lead?.leadid}`)}
+        onClick={() => window.open(`/interim-certificate/:${lead?.leadid}`)}
       >
         Generate
       </button>
