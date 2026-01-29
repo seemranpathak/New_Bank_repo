@@ -34,6 +34,7 @@ import GroupsPage from "./pages/Users/GroupsPage";
 import GroupDetailPage from "./pages/Users/GroupDetailPage";
 import MISReportsPage from "./pages/Reports/MISReportsPage";
 import InterimCertificate from "./templates/InterimCertificate";
+import InterimSearchReport from "./templates/InterimSearchReport";
 
 
 
@@ -104,6 +105,7 @@ export default function App() {
 
           {/* Templates */}
           <Route path="interim-certificate/:leadid" element={<LeadProvider><InterimCertificate/></LeadProvider>}/>
+          <Route path="interim-search-report/:leadid" element={<LeadProvider><InterimSearchReport/></LeadProvider>}/>
 
         {/* Fallback */}
         <Route path="*" element={<NotFound />} />

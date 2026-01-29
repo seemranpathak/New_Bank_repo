@@ -160,7 +160,7 @@ useEffect(() => {
           {owners.map((owner: any, idx: number) => (
             <span key={idx}>{" "}{owner.name}</span>
           ))}
-        </span> has clear, valid and marketable title over the above said {search.search_for || "-"} and is/are competent to create the registered / equitable mortgage.
+        </span> has clear, valid and marketable title over the above said propety {/*{search.search_for || "-"} */}and is/are competent to create the registered / equitable mortgage.
         </p>
         <br />
         <br />

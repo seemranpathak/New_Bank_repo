@@ -1,0 +1,170 @@
+import { useEffect, useState } from "react";
+import { useLeadContext } from "../context/LeadContext";
+import { supabase } from "../supabase";
+
+interface Users {
+    companyname: string,
+    companyzone: string,
+    companybranch: string,
+    add1: string,
+    add2: string
+  }
+
+export default function InterimSearchReport() {
+    const { lead } = useLeadContext();
+    const [legal, setLegal] = useState<any>(null);
+    const [user, setUser] = useState<Users | null>(null)
+    const [loading, setLoading] = useState(true);
+
+    let CurrentYear = new Date().getFullYear();
+    let PrevYear = CurrentYear - 1;
+    let CurrentDate = new Date().toDateString();
+
+    useEffect(() => {
+        if (!lead?.leadid) return;
+
+        const fetchLegalInfo = async () => {
+            if (!lead?.leadid) {
+                console.error("Lead ID not found");
+                return;
+            }
+
+            try {
+                setLoading(true);
+
+                // Get Supabase session token
+                const { data: { session } } = await supabase.auth.getSession();
+                const token = session?.access_token;
+                if (!token) throw new Error("Not authenticated");
+
+                // Call edge function
+                const res = await fetch(
+                    "https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/Legalinfo_manager",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            Authorization: `Bearer ${token}`,
+                        },
+                        body: JSON.stringify({
+                            action: "getLegalInfo",
+                            leadid: lead.leadid,
+                        }),
+                    }
+                );
+
+                // Parse JSON safely
+                const result = await res.json().catch(() => null);
+                if (!result) throw new Error("Invalid JSON response from server");
+
+                if (!res.ok) throw new Error(result.error || "Failed to fetch legal info");
+
+                if (!result.legalinfo) {
+                    console.warn("No legal info found for this lead");
+                    setLegal(null);
+                    return;
+                }
+
+                // Set legal info state
+                setLegal(result.legalinfo);
+
+            } catch (err: any) {
+                console.error("Error fetching legal info:", err.message || err);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchLegalInfo();
+    }, [lead?.leadid]);
+    
+  return (
+      <main className="font-['Times_New_Roman',Times,serif] border border-black m-2">
+        <section className=" w-full text-[16px] flex">
+              <span className="w-1/2 p-3 border-r border-black"><p>Ref. No.: {lead?.leadid} / Year {PrevYear}-{CurrentYear}</p></span>
+              <span className="text-end w-1/2 p-3"><p>Date: {CurrentDate}</p></span>
+        </section>
+        <section>
+            <h1 className="text-center font-bold text-black w-full border-y border-black py-2 text-[19px] ">SEARCH REPORT</h1>
+        </section>
+        <section className="w-full min-h-[100vh] flex flex-col">
+            <div className="w-[100%] border-b border-black flex">
+                <div className=" border-r border-black w-[10%] p-3"><p>Account:</p></div>
+                <div className=" w-[90%] p-3"></div>
+            </div>
+            <div className="w-[100%] border-b border-black flex">
+                <div className=" border-r border-black w-[10%] p-3"><p>BO:</p></div>
+                <div className=" w-[90%] p-3"></div>
+            </div>
+            <div className="w-[100%] border-b border-black flex min-h-[45px]">
+                <div className=" border-r border-black w-[10%] p-3"><p></p></div>
+                <div className=" w-[90%] p-3 space-y-4">
+                      <h4 className="font-bold text-center mb-10">Search Report relates to searches made in:</h4>
+                      <span className="flex">
+                        <p className="mr-2">a{")"}</p>
+                        <p>Sub-Registrar office : YES</p>
+                      </span>
+                      <span className="flex">
+                        <p className="mr-2">b{")"}</p>
+                        <p>Registrar of Companies : NO/YES/NA</p>
+                      </span>
+                      <span className="flex">
+                        <p className="mr-2">c{")"}</p>
+                        <p>Courts : NO/YES/NA</p>
+                      </span>
+
+                      <div className="s">
+                        <div className="flex">
+                            <p className="mr-2">d{")"}</p>
+                            <p>Other Offices:</p>
+                        </div>                      
+                        <div className="flex mb-6">
+                            <p className="mx-2">1{")"}</p>
+                              <p>Office of the Co-operative Society : NO/YES/NA </p>
+                        </div>                      
+                        <div className="flex">
+                            <p className="mx-2">2{")"}</p>
+                            <p>____________ Development Authority : NO/YES/NA</p>
+                        </div>                      
+                        <div className="">
+                              <p className="">(DDA/HUDA/MAHADA/CIDCO and the like).</p>
+                        </div>                      
+                      </div>
+
+                      <div className="">
+                        <div className="flex">
+                            <p className="mr-2">e{")"}</p>
+                            <p>Any other Documents:</p>
+                        </div>                      
+                        <div className="flex mb-3">
+                            <p className="mx-2">1{")"}</p>
+                              <p>Receipt of Payment of the Municipal Taxes etc. : Bank should obtain the same.</p>
+                        </div>                      
+                      </div>
+                </div>
+            </div>
+
+            <div className="w-[100%] border-b border-black flex">
+                  <div className=" border-r border-black w-[10%] p-3"><p>A:</p></div>
+                  <div className=" w-[90%] p-3"></div>
+            </div>
+            <div className="w-[100%] border-b border-black flex">
+                  <div className=" border-r border-black w-[10%] p-3"><p>B:</p></div>
+                  <div className=" w-[90%] p-3"></div>
+            </div>
+            <div className="w-[100%] border-b border-black flex">
+                  <div className=" border-r border-black w-[10%] p-3"><p>C:</p></div>
+                  <div className=" w-[90%] p-3"></div>
+            </div>
+            <div className="w-[100%] border-b border-black flex">
+                  <div className=" border-r border-black w-[10%] p-3"><p>D:</p></div>
+                  <div className=" w-[90%] p-3"></div>
+            </div>
+            <div className="w-[100%] border-b border-black flex">
+                  <div className=" border-r border-black w-[10%] p-3"><p>E:</p></div>
+                  <div className=" w-[90%] p-3"></div>
+            </div>
+        </section>
+    </main>
+  )
+}
+

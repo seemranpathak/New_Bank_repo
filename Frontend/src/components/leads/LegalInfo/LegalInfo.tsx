@@ -563,7 +563,7 @@ const handleSaveJSON = async () => {
 
 
   return (
-    <div className="h-full w-full overflow-x-visible">
+    <div className="h-full w-full overflow-x-visible relative">
       <LegalInfoNav
         active={active}
         setActive={setActive}
@@ -578,11 +578,17 @@ const handleSaveJSON = async () => {
         className="mt-5 ml-3 px-4 py-2 bg-blue-600 text-white rounded"
         onClick={handleSaveJSON}
       >
-        Save JSON
+        Save
       </button>
       <button
         className="mt-5 ml-3 px-4 py-2 bg-green-500 text-white rounded"
         onClick={() => window.open(`/interim-certificate/:${lead?.leadid}`)}
+      >
+        Generate
+      </button>
+      <button
+        className="mt-5 ml-3 px-4 py-2 bg-gray-500 text-white rounded"
+        onClick={() => window.open(`/interim-search-report/:${lead?.leadid}`)}
       >
         Generate
       </button>
