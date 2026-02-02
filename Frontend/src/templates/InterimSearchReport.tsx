@@ -76,6 +76,8 @@ export default function InterimSearchReport() {
         };
         fetchLegalInfo();
     }, [lead?.leadid]);
+
+    const search = legal?.search ?? {};
     
   return (
       <main className="font-['Times_New_Roman',Times,serif] border border-black m-2">
@@ -144,9 +146,11 @@ export default function InterimSearchReport() {
             </div>
 
             <div className="w-[100%] border-b border-black flex">
-                  <div className=" border-r border-black w-[10%] p-3"><p>A:</p></div>
-                  <div className=" w-[90%] p-3"></div>
-            </div>
+                <div className=" border-r border-black w-[10%] p-3"><p>A:</p></div>
+                        <div className=" w-[90%] p-3">
+                        <p>Sub Registrar/Registrar of Assurance office at: {search.search_SRO} {search.search_SRO_from | 0} to {search.search_SRO_to|15} </p>
+                        </div>
+                </div>
             <div className="w-[100%] border-b border-black flex">
                   <div className=" border-r border-black w-[10%] p-3"><p>B:</p></div>
                   <div className=" w-[90%] p-3"></div>
