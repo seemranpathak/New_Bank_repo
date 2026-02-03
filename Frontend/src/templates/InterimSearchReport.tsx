@@ -78,6 +78,16 @@ export default function InterimSearchReport() {
     }, [lead?.leadid]);
 
     const search = legal?.search ?? {};
+    // const titleClear = legal.is_title_clear ?? {};
+    const searches = Object.values(legal?.searches ?? []);
+
+    const years: number[] = [];
+
+        for (let index = search.search_period_from; index <= search.search_period_to; index++) {
+            years.push(index);
+        }
+
+    
     
   return (
       <main className="font-['Times_New_Roman',Times,serif] border border-black m-2">
@@ -146,25 +156,102 @@ export default function InterimSearchReport() {
             </div>
 
             <div className="w-[100%] border-b border-black flex">
-                <div className=" border-r border-black w-[10%] p-3"><p>A:</p></div>
-                        <div className=" w-[90%] p-3">
-                        <p>Sub Registrar/Registrar of Assurance office at: {search.search_SRO} {search.search_SRO_from | 0} to {search.search_SRO_to|15} </p>
-                        </div>
+                <div className=" border-r border-black w-[10%] p-3"><p>A.</p></div>
+                    <div className=" w-[90%] p-3 space-y-10">
+                      <p>Sub Registrar/Registrar of Assurance office at: {search.search_SRO} {search.search_SRO_from ?? 0} to {search.search_SRO_to ?? 15} The encumbrance certificate was obtained from the Sub-Registrar, {search.search_SRO} {search.search_SRO_from ?? 0} to {search.search_SRO_to ?? 15} for the period from {search.search_period_from} to {search.search_period_to} and the same disclosed following encumbrances:</p>
+
+                      <p>(If there is no system of issue of encumbrance certificate in the office of Sub-Registrar, it be stated accordingly).</p>
+                      {searches.map((search: any, index: number)=>(
+                          <p key={index}>There is no provision under The Maharashtra Registration Rules, 1961 for issuance of encumbrance certificate unlike other states viz.; Karnataka, Andhra Pradesh, Tamilnadu and Union Territory of Dadra and Nagar Haveli. It is pertinent to note that, there is no system of issue of encumbrance certificate and therefore, We have verified online records of Joint Sub Registrar of Assurance offices registrar {search.search_SRO} {search.search_SRO_from ?? 0} to {search.search_SRO_to ?? 15} in required manner, verification was made on {search.searched_by_date} for the period of {search.search_period_from} to {search.search_period_to}, in respect of ---- , within the jurisdiction of {search.district} Distict.</p>                    
+                      ))}
+                      <div className="space-y-5 mb-10">
+                        <p className="text-center font-bold underline mb-4">S C H E D U L E</p>
+                        <p className="font-bold ">Searches made /inspection carried out in the sub-Registrar offices disclosed following transactions:-</p>
+
+                        <table className="w-full border border-black">
+                            <thead>
+                                <tr className="w-full bg-black text-white">
+                                    <th className="w-[30%]">YEAR</th>
+                                    <th className="w-[70%]">
+                                        <p>TRANSACTION</p>
+                                        <p>(Sub- Registrar Office, {search.search_SRO} {search.search_SRO_from ?? 0} to {search.search_SRO_to ?? 15})</p>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {years.map((year) => (
+                                    <tr key={year}>
+                                        <td className="border-r border-b border-black p-3">
+                                            {year}
+                                        </td>
+                                        <td className="border-b border-black p-3">NIL</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                      </div>
+                    </div>
                 </div>
             <div className="w-[100%] border-b border-black flex">
-                  <div className=" border-r border-black w-[10%] p-3"><p>B:</p></div>
+                  <div className=" border-r border-black w-[10%] p-3"><p>B.</p></div>
+                  <div className=" w-[90%] p-3 ">
+                      <b>
+                          The Ownership of the property being of an , therefore search was not conducted in the offices of the registrar of companies:-
+                      </b>
+                      <div className="border border-black mt-10">
+                        <div className="w-full border-b border-black flex">
+                            <div className="w-1/2 border-r border-black p-3">ROC</div>
+                            <div className="w-1/2 p-3"> Information</div>
+                        </div>
+                        <div className="w-full flex">
+                            <div className="w-1/2 border-r border-black p-3">NA</div>
+                            <div className="w-1/2 p-3">NA</div>
+                        </div>
+                      </div>
+                  </div>
+            </div>
+            <div className="w-[100%] border-b border-black flex">
+                  <div className=" border-r border-black w-[10%] p-3"><p>C.</p></div>
+                  <div className=" w-[90%] p-3 space-y-10">
+                      <p>
+                          Inspection of court records disclosed:
+                      </p>
+
+                      <p>
+                        (This may detail suit pending, decrees, Attachment before judgment injunction, appointment of Receiver, Appoint of Liquidator)
+                      </p>
+                      <div>
+                        <table className="border border-black w-full">
+                            <thead >
+                                <tr className="bg-black text-white">
+                                    <th className="text-start w-[33%] p-2">Name of Court</th>
+                                    <th className="text-start  w-[33%] p-2">Date of Order</th>
+                                    <th className="text-start w-[33%] p-2">Nature of order</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr className="border-b border-black">
+                                    <td className="p-3 border-r border-black">High Court</td>
+                                    <td className="border-r border-black p-3">---</td>
+                                    <td className="p-3">---</td>
+                                </tr>
+                                <tr className="border-b border-black">
+                                    <td className="p-3 border-r border-black">Supreme Court of India</td>
+                                    <td className="border-r border-black p-3">---</td>
+                                    <td className="p-3">---</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p className="mt-5 mb-2">The documents provided to me has not disclosed any type litigation pending in respect of caption property.</p>
+                      </div>
+                  </div>
+            </div>
+            <div className="w-[100%] border-b border-black flex">
+                  <div className=" border-r border-black w-[10%] p-3"><p>D.</p></div>
                   <div className=" w-[90%] p-3"></div>
             </div>
             <div className="w-[100%] border-b border-black flex">
-                  <div className=" border-r border-black w-[10%] p-3"><p>C:</p></div>
-                  <div className=" w-[90%] p-3"></div>
-            </div>
-            <div className="w-[100%] border-b border-black flex">
-                  <div className=" border-r border-black w-[10%] p-3"><p>D:</p></div>
-                  <div className=" w-[90%] p-3"></div>
-            </div>
-            <div className="w-[100%] border-b border-black flex">
-                  <div className=" border-r border-black w-[10%] p-3"><p>E:</p></div>
+                  <div className=" border-r border-black w-[10%] p-3"><p>E.</p></div>
                   <div className=" w-[90%] p-3"></div>
             </div>
         </section>
