@@ -4,16 +4,16 @@ import { supabase } from "../supabase";
 
 interface Users {
     companyname: string,
-    companyzone: string,
-    companybranch: string,
-    add1: string,
-    add2: string
+    // companyzone: string,
+    // companybranch: string,
+    // add1: string,
+    // add2: string
   }
 
 export default function InterimSearchReport() {
     const { lead } = useLeadContext();
     const [legal, setLegal] = useState<any>(null);
-    const [user, setUser] = useState<Users | null>(null)
+    const [user, setUser] = useState<Users| null>(null)
     const [loading, setLoading] = useState(true);
 
     let CurrentYear = new Date().getFullYear();
@@ -78,17 +78,32 @@ export default function InterimSearchReport() {
     }, [lead?.leadid]);
 
     const search = legal?.search ?? {};
-    // const titleClear = legal.is_title_clear ?? {};
+    const titleClear = legal?.is_title_clear ?? {};
     const searches = Object.values(legal?.searches ?? []);
 
     const years: number[] = [];
 
-        for (let index = search.search_period_from; index <= search.search_period_to; index++) {
-            years.push(index);
-        }
+    for (let index = search.search_period_from; index <= search.search_period_to; index++) {
+        years.push(index);
+    }
 
+    const fetchUser = async()=>{
+        const {data, error} = await supabase
+            .from("Users")
+            .select("companyname")
+            .eq("auth_id", lead?.userid);
+            if (error){
+                console.log("Failed to fetch user info:", error)
+            } else {
+                setUser(data[0]);
+            }
+    }
     
-    
+    useEffect(()=>{
+        fetchUser();
+    })
+
+    if (loading) return <p>Loading Legal Info</p>
   return (
       <main className="font-['Times_New_Roman',Times,serif] border border-black m-2">
         <section className=" w-full text-[16px] flex">
@@ -248,11 +263,131 @@ export default function InterimSearchReport() {
             </div>
             <div className="w-[100%] border-b border-black flex">
                   <div className=" border-r border-black w-[10%] p-3"><p>D.</p></div>
-                  <div className=" w-[90%] p-3"></div>
+                  <div className=" w-[90%] p-3 space-y-5">
+                      <p className="font-bold ">Search required to be made in any other offices:</p>
+                      <div className="border border-black w-full">
+                        <div className="flex w-full border-b border-black">
+                            <div className="w-1/2 p-3 border-r border-black">
+                                  <p>1. Office of the co-operative Society:</p>
+                            </div>
+                            <div className="w-1/2 p-3">
+                                <p>NA</p>
+                            </div>
+                        </div>
+                        <div className="flex w-full border-b border-black">
+                            <div className="w-1/2 p-3 border-r border-black">
+                                  <p>Details of Documents pursued</p>
+                            </div>
+                            <div className="w-1/2 p-3">
+                                  <p>Information</p>
+                            </div>
+                        </div>
+                        <div className="flex w-full border-b border-black">
+                            <div className="w-1/2 p-3 border-r border-black">
+                                  <p>1. Maintenance Bill</p>
+                            </div>
+                            <div className="w-1/2 p-3">
+                                  <p></p>
+                            </div>
+                        </div>
+                        <div className="flex w-full border-b border-black">
+                            <div className="w-1/2 p-3 border-r border-black">
+                                  <p>2. Mortgage Confirmation</p>
+                            </div>
+                            <div className="w-1/2 p-3">
+                                  <p></p>
+                            </div>
+                        </div>
+                        <div className=" w-full border-b border-black">
+                            <div className="w-1/2 p-3 flex gap-x-15">
+                                  <p> Chairman: </p>
+                                  <p> Name: </p>
+                                  <p> No.: </p>
+                            </div>
+                        </div>
+                        <div className=" w-full border-b border-black">
+                            <div className="w-1/2 p-3 flex gap-x-15">
+                                  <p> Secretary: </p>
+                                  <p> Name: </p>
+                                  <p> No.: </p>
+                            </div>
+                        </div>
+                        <div className="flex w-full border-b border-black">
+                            <div className="w-1/2 p-3 border-r border-black">
+                                <p>2. Development Authorities like DDA//MAHADA/CIDCO:</p>
+                            </div>
+                            <div className="w-1/2 p-3">
+                                <p>NA</p>
+                            </div>
+                        </div>
+                        <div className="flex w-full border-b border-black">
+                            <div className="w-1/2 p-3 border-r border-black">
+                                  <p>Details of Documents pursued</p>
+                            </div>
+                            <div className="w-1/2 p-3">
+                                  <p>Information</p>
+                            </div>
+                        </div>
+                        <div className="flex w-full border-b border-black">
+                            <div className="w-1/2 p-3 border-r border-black">
+                                  <p>1. MAHADA/CIDCO Transfer</p>
+                            </div>
+                            <div className="w-1/2 p-3">
+                                  <p>NA</p>
+                            </div>
+                        </div>
+                        <div className="flex w-full ">
+                            <div className="w-1/2 p-3 border-r border-black">
+                                  <p>2. Latest Lease Premium Bill</p>
+                            </div>
+                            <div className="w-1/2 p-3">
+                                  <p>NA</p>
+                            </div>
+                        </div>
+                      </div>
+                  </div>
             </div>
-            <div className="w-[100%] border-b border-black flex">
+            <div className="w-[100%] border-b border-black flex ">
                   <div className=" border-r border-black w-[10%] p-3"><p>E.</p></div>
-                  <div className=" w-[90%] p-3"></div>
+                  <div className=" w-[90%] p-3 space-y-10">
+                      <p>
+                          A Study of the following documents disclosed:
+                      </p>
+                      <div>
+                        <table className="border border-black">
+                            <thead>
+                                <tr className="bg-black text-white">
+                                      <th className="text-start p-1 w-1/2">
+                                          Details of Documents perused
+                                      </th>
+                                      <th className="text-start p-1 w-1/2">
+                                          Information
+                                      </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td className="p-2 border-r border-black">
+                                          We have peruse Title Search Report dtd. {titleClear.date_of_LSR}, issued by {titleClear.advocate_firm_name}  approved advocate of {"("}M/s {user?.companyname}{")"}, for above said property.
+                                    </td>
+                                    <td className="p-2">
+                                          As per Title search report dtd. {titleClear.date_of_LSR} of {titleClear.advocate_firm_name} have valid clear and marketable title of Property i.e. as per registrar records
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                      </div>
+                      <p>
+                            I / We confirm that the observation of the registrar office records, will not adversely affect the equitable / Registered Mortgage executed in respect of said immovable property and the Bank`s interest, in any manner.
+                      </p> 
+                      <p>Yours Truly,</p>
+                      <p className="pb-25">For Proficient Law Junction LLP</p>
+                      <p className="">Authorized Signatory</p>
+                      <div className="pb-3">
+                        <p>Name:</p>
+                        <p>Date:</p>
+                      </div>
+                  </div>
             </div>
         </section>
     </main>

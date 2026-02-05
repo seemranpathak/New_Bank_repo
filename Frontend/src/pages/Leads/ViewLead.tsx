@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 
 export interface Lead {
   leadid: number;
+  userid: string;
   custname: string;
   leadstatus: string;
   createdt: string;
