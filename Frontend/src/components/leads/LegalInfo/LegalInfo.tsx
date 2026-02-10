@@ -592,6 +592,12 @@ const handleSaveJSON = async () => {
       >
         Generate
       </button>
+      <button
+        className="mt-5 ml-3 px-4 py-2 bg-gray-500 text-white rounded"
+        onClick={() => window.open(`/special-report-on-title/:${lead?.leadid}`)}
+      >
+        Generate
+      </button>
     </div>
   );
 }

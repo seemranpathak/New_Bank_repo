@@ -35,6 +35,8 @@ import GroupDetailPage from "./pages/Users/GroupDetailPage";
 import MISReportsPage from "./pages/Reports/MISReportsPage";
 import InterimCertificate from "./templates/InterimCertificate";
 import InterimSearchReport from "./templates/InterimSearchReport";
+import TCRSpecialReportonTitle from "./templates/TCRSpecialReportonTitle";
+import TitleCompleteReportCertificate from "./templates/TCRCertificate";
 
 
 
@@ -104,8 +106,12 @@ export default function App() {
           <Route path ="payslip/:payslip_id" element={<PayslipPage/>}/>
 
           {/* Templates */}
+          {/* Interim Search Report */}
           <Route path="interim-certificate/:leadid" element={<LeadProvider><InterimCertificate/></LeadProvider>}/>
           <Route path="interim-search-report/:leadid" element={<LeadProvider><InterimSearchReport/></LeadProvider>}/>
+          {/* TCR */}
+          <Route path="certificate/:leadid" element={<LeadProvider><TitleCompleteReportCertificate/></LeadProvider>}/>
+          <Route path="special-report-on-title/:leadid" element={<LeadProvider><TCRSpecialReportonTitle/></LeadProvider>}/>
 
         {/* Fallback */}
         <Route path="*" element={<NotFound />} />
