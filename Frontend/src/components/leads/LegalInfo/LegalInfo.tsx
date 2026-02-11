@@ -7,7 +7,7 @@ import LegalInfoNav from "./LegalInfoNav";
 import { supabase } from "../../../supabase";
 
 // IMPORT ALL COMPONENTS
-import LegalDetailsVetting, {  LegalDetailsVettingState } from "./LegalDetailsVetting";
+import LegalDetailsVetting, { LegalDetailsVettingState } from "./LegalDetailsVetting";
 import LegalDetails138, { LegalDetails138State } from "./LegalDetails138";
 import DetailsOfAcc, { DetailsOfAccState } from "./DetailsOfAcc";
 import BankPrecautions from "./BankPrecautions";
@@ -17,28 +17,19 @@ import OtherDocuments, { DocumentRow } from "./OtherDocuments";
 import PrimeSecurity, { PrimeImmovableAssets, PrimeMovableAssets } from "./PrimeSecurity";
 import ColateralSecurity, { ColateralImmovableAssets, ColateralMovableAssets } from "./ColateralSecurity";
 import Guarantor, { GuarantorState } from "./Guarantor";
-import DocumentsReffered, {DocumentsRefferedState} from "./DocumentsReffered";
+import DocumentsReffered, { DocumentsRefferedState } from "./DocumentsReffered";
 import LegalDocumentsReffered, { LegalDocumentsRefferedState } from "./LegalDocumentsReffered";
 import ObservationAndRemark, { ObservationAndRemarksState } from "./ObservationAndRemark";
-import PropertyOwners, {PropertyState, OwnerState} from "./PropertyOwners"
-import InterimSearchInfo, { InterimSearchInfoState, InterimDocumentInfoState } from "./SearchDetails/InterimSearchInfo"
-
-
+import PropertyOwners, { PropertyState, OwnerState } from "./PropertyOwners";
+import InterimSearchInfo, { InterimSearchInfoState, InterimDocumentInfoState } from "./SearchDetails/InterimSearchInfo";
 
 export default function LegalInfo() {
   const { lead } = useLeadContext();
   // const navigate = useNavigate();
 
-
   // STATES
-  const [legalDetailsVetting, setLegalDetailsVetting] = useState<
-    LegalDetailsVettingState[]
-  >([]);
-
-  const [legalDetails138, setLegalDetails138] = useState<
-    LegalDetails138State[]
-  >([]);
-
+  const [legalDetailsVetting, setLegalDetailsVetting] = useState<LegalDetailsVettingState[]>([]);
+  const [legalDetails138, setLegalDetails138] = useState<LegalDetails138State[]>([]);
   const [bankPrecautions, setBankPrecautions] = useState<string[]>([]);
   const [active, setActive] = useState("");
   const [primeImmovableAssets, setPrimeImmovableAssets] = useState<PrimeImmovableAssets[]>([]);
@@ -48,7 +39,7 @@ export default function LegalInfo() {
   const [guarantor, setGuarantor] = useState<GuarantorState[]>([]);
   const [documentsReferred, setDocumentsReferred] = useState<DocumentsRefferedState[]>([]);
   const [observationAndRemark, setObservationAndRemark] = useState<ObservationAndRemarksState[]>([]);
-  const [legalDocumentsReferred,setLegalDocumentsReffered] = useState<LegalDocumentsRefferedState[]>([]);
+  const [legalDocumentsReferred, setLegalDocumentsReffered] = useState<LegalDocumentsRefferedState[]>([]);
   const [property, setProperty] = useState<PropertyState | null>(null);
   const [owner, setOwner] = useState<OwnerState[]>([]);
   const [searchDetails, setSearchDetails] = useState<SearchDetailsState | null>(null);
@@ -61,7 +52,7 @@ export default function LegalInfo() {
     search_period_from: "",
     search_period_to: "",
     search_SRO_from: "",
-    search_SRO:"",
+    search_SRO: "",
     search_SRO_to: "",
     search_SRO_others: "",
     fee_paid: "",
@@ -69,14 +60,12 @@ export default function LegalInfo() {
     searched_by_name: "",
     searched_by_date: "",
     receipt_no: "",
-    searches:[],
+    searches: [],
   });
   const [interimDocumentInfo, setInterimDocumentInfo] = useState<InterimDocumentInfoState>({
     is_title_clear: "",
     municipal_jurisdiction: "",
   });
-
-
 
   // DETAILS OF ACCOUNT
   const [detailsOfAcc, setDetailsOfAcc] = useState<DetailsOfAccState>({
@@ -108,62 +97,52 @@ export default function LegalInfo() {
   const renderComponent = () => {
     switch (active) {
       case "legal-details-vetting":
-        return (
-          <LegalDetailsVetting
-            data={legalDetailsVetting}
-            setData={setLegalDetailsVetting}
-          />
-        );
+        return <LegalDetailsVetting data={legalDetailsVetting} setData={setLegalDetailsVetting} />;
 
       case "legal-details-138":
-        return (
-          <LegalDetails138
-            data={legalDetails138}
-            setData={setLegalDetails138}
-          />
-        );
+        return <LegalDetails138 data={legalDetails138} setData={setLegalDetails138} />;
 
       case "details-of-acc":
-        return (
-          <DetailsOfAcc data={detailsOfAcc} setData={setDetailsOfAcc} />
-        );
+        return <DetailsOfAcc data={detailsOfAcc} setData={setDetailsOfAcc} />;
 
       case "bank-precautions":
+        return <BankPrecautions data={bankPrecautions} setData={setBankPrecautions} />;
+
+      case "p/o":
         return (
-          <BankPrecautions
-            data={bankPrecautions}
-            setData={setBankPrecautions}
+          <PropertyOwners
+            ownerData={owner}
+            setOwnerData={setOwner}
+            propertyData={property}
+            setPropertyData={setProperty}
           />
         );
 
-      case "p/o":
-        return <PropertyOwners
-         ownerData={owner} setOwnerData={setOwner}
-         propertyData={property} setPropertyData={setProperty}
-         />;
-
       case "search-details":
-        return <SearchDetails data={searchDetails} setData={setSearchDetails}/>;
+        return <SearchDetails data={searchDetails} setData={setSearchDetails} />;
 
       case "interim-search-details":
-        return <InterimSearchInfo
-         searchData={interimSearchInfo}
-         setSearchData={setInterimSearchInfo}
-         documentData={interimDocumentInfo}
-         setDocumentData={setInterimDocumentInfo}
-        //  searches={searchDetails?.searches ?? []}
-         />;
+        return (
+          <InterimSearchInfo
+            searchData={interimSearchInfo}
+            setSearchData={setInterimSearchInfo}
+            documentData={interimDocumentInfo}
+            setDocumentData={setInterimDocumentInfo}
+          />
+        );
 
       case "chain-documents":
-        return <ChainOfDocuments data={chainOfDocuments} setData={setChainOfDocuments}/>;
+        return <ChainOfDocuments data={chainOfDocuments} setData={setChainOfDocuments} />;
 
       case "other-documents":
-        return <OtherDocuments
-         otherDocumentsData={otherDocuments}
-         setOtherDocumentsData={setOtherDocuments}
-         commonDocumentsData={commonDocuments}
-         setCommonDocumentsData={setCommonDocuments}
-        />;
+        return (
+          <OtherDocuments
+            otherDocumentsData={otherDocuments}
+            setOtherDocumentsData={setOtherDocuments}
+            commonDocumentsData={commonDocuments}
+            setCommonDocumentsData={setCommonDocuments}
+          />
+        );
 
       case "prime-security":
         return (
@@ -173,36 +152,35 @@ export default function LegalInfo() {
             primeMovableData={primeMovableAssets}
             setPrimeMovableData={setPrimeMovableAssets}
           />
-
         );
 
       case "colateral-security":
-        return <ColateralSecurity
-          colateralImmovableData={colateralImmovableAssets}
-          setColateralImmovableData={setColateralImmovableAssets}
-          colateralMovableData={colateralMovableAssets}
-          setColateralMovableData={setColateralMovableAssets}
-        />;
+        return (
+          <ColateralSecurity
+            colateralImmovableData={colateralImmovableAssets}
+            setColateralImmovableData={setColateralImmovableAssets}
+            colateralMovableData={colateralMovableAssets}
+            setColateralMovableData={setColateralMovableAssets}
+          />
+        );
 
       case "guarantor":
         return <Guarantor data={guarantor} setData={setGuarantor} />;
 
       case "documents-reffered":
-        return <DocumentsReffered data={documentsReferred} setData={setDocumentsReferred}/>;
+        return <DocumentsReffered data={documentsReferred} setData={setDocumentsReferred} />;
 
       case "legal-documents-reffered":
-        return <LegalDocumentsReffered
-        data={legalDocumentsReferred}
-        setData={setLegalDocumentsReffered}
-        />;
+        return <LegalDocumentsReffered data={legalDocumentsReferred} setData={setLegalDocumentsReffered} />;
 
       case "observation-remark":
-        return <ObservationAndRemark data={observationAndRemark} setData={setObservationAndRemark}/>;
+        return <ObservationAndRemark data={observationAndRemark} setData={setObservationAndRemark} />;
 
       default:
         return <div className="text-center mt-10">Select a Tab</div>;
     }
   };
+
   console.log(interimSearchInfo.searches);
 
   const saveLegalInfo = async ({
@@ -222,22 +200,19 @@ export default function LegalInfo() {
       throw new Error("Not authenticated");
     }
 
-    const res = await fetch(
-      "https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/Legalinfo_manager",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${session.access_token}`,
-        },
-        body: JSON.stringify({
-          action: "saveLegalInfo",
-          leadid,
-          path,   // [] = root merge, ["search","searches"] = deep safe write
-          value,  // object to merge at that path
-        }),
-      }
-    );
+    const res = await fetch("https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/Legalinfo_manager", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${session.access_token}`,
+      },
+      body: JSON.stringify({
+        action: "saveLegalInfo",
+        leadid,
+        path,
+        value,
+      }),
+    });
 
     const data = await res.json();
 
@@ -248,15 +223,14 @@ export default function LegalInfo() {
 
     return data;
   };
-  
 
-const handleSaveJSON = async () => {
-  let formatted: any = null;
+  const handleSaveJSON = async () => {
+    let formatted: any = null;
 
-  // ---------- FORMAT DATA ----------
+    // ---------- FORMAT DATA ----------
     if (lead?.typeofwork === "138 Matters") {
       formatted = {
-        "report-type" : lead.typeofwork,
+        "report-type": lead.typeofwork,
         legal_details_138: legalDetails138.reduce((acc, curr, index) => {
           acc[index + 1] = curr;
           return acc;
@@ -267,52 +241,51 @@ const handleSaveJSON = async () => {
       };
     } else if (lead?.typeofwork === "Vetting Report") {
       formatted = {
-        "report-type" : lead.typeofwork,
+        "report-type": lead.typeofwork,
         "legal-details": legalDetailsVetting.reduce((acc, curr, index) => {
           acc[index + 1] = curr;
           return acc;
         }, {} as Record<string, any>),
 
         "prime_security": {
-          "immovable_assets": primeImmovableAssets.reduce((acc, curr, index) => {
+          immovable_assets: primeImmovableAssets.reduce((acc, curr, index) => {
             acc[index + 1] = curr;
             return acc;
           }, {} as Record<string, any>),
 
-          "movable_assets": primeMovableAssets.reduce((acc, curr, index) => {
-            acc[index + 1] = curr;
-            return acc;
-          }, {} as Record<string, any>),
-        },
-        "collateral_security": {
-          "immovable_assets": colateralImmovableAssets.reduce((acc, curr, index) => {
-            acc[index + 1] = curr;
-            return acc;
-          }, {} as Record<string, any>),
-
-          "movable_assets": colateralMovableAssets.reduce((acc, curr, index) => {
+          movable_assets: primeMovableAssets.reduce((acc, curr, index) => {
             acc[index + 1] = curr;
             return acc;
           }, {} as Record<string, any>),
         },
+        collateral_security: {
+          immovable_assets: colateralImmovableAssets.reduce((acc, curr, index) => {
+            acc[index + 1] = curr;
+            return acc;
+          }, {} as Record<string, any>),
 
-        "guarantor": guarantor.reduce((acc, curr, index) => {
+          movable_assets: colateralMovableAssets.reduce((acc, curr, index) => {
+            acc[index + 1] = curr;
+            return acc;
+          }, {} as Record<string, any>),
+        },
+
+        guarantor: guarantor.reduce((acc, curr, index) => {
           acc[index + 1] = curr;
           return acc;
         }, {} as Record<string, any>),
 
-        "documents_referred": documentsReferred.reduce((acc, curr, index) => {
+        documents_referred: documentsReferred.reduce((acc, curr, index) => {
           acc[index + 1] = curr;
           return acc;
         }, {} as Record<string, any>),
 
-
-        "legal_documents_referred": legalDocumentsReferred.reduce((acc, curr, index) => {
+        legal_documents_referred: legalDocumentsReferred.reduce((acc, curr, index) => {
           acc[index + 1] = curr;
           return acc;
         }, {} as Record<string, any>),
 
-        "observation_and_remark": observationAndRemark.reduce((acc, curr, index) => {
+        observation_and_remark: observationAndRemark.reduce((acc, curr, index) => {
           acc[index + 1] = curr;
           return acc;
         }, {} as Record<string, any>),
@@ -320,27 +293,26 @@ const handleSaveJSON = async () => {
         bank_precautions: bankPrecautions,
       };
     } else if (lead?.typeofwork === "Interim Search Report") {
-
       // --- C. ATOMIC SAVE ---
-
-      // 1. Prepare the new data payload
       const interimPayload = {
         "report-type": lead.typeofwork,
 
-        // Metadata
         owners: owner.reduce((acc, curr, index) => {
           acc[index + 1] = curr;
           return acc;
         }, {} as Record<string, any>),
 
         property: property ?? {
-          address: "", east: "", west: "", north: "", south: "",
+          address: "",
+          east: "",
+          west: "",
+          north: "",
+          south: "",
         },
 
         is_title_clear: interimDocumentInfo,
         bank_precautions: bankPrecautions,
 
-        // Search Meta (Flat fields)
         search: {
           search_for: interimSearchInfo.search_for,
           search_period: interimSearchInfo.search_period,
@@ -357,121 +329,102 @@ const handleSaveJSON = async () => {
           receipt_no: interimSearchInfo.receipt_no,
         },
 
-        // Search Rows (Isolated object)
         searches: interimSearchInfo.searches.reduce((acc, row, index) => {
           acc[index + 1] = row;
           return acc;
         }, {} as Record<string, any>),
       };
 
-      // 2. Merge with existing data (The "Single Source of Truth" safety net)
-      // This ensures if there is data for *other* report types in this JSON, we don't kill it.
       formatted = {
-        ...(existingLegalInfo || {}), // Start with what's in DB
-        ...interimPayload             // Overlay current changes
+        ...(existingLegalInfo || {}),
+        ...interimPayload,
       };
 
-      // 3. Save ONCE at the root
       await saveLegalInfo({
         leadid: String(lead.leadid),
-        path: [], // Root merge
+        path: [],
         value: formatted,
       });
 
-      // 4. Update local "Source of Truth" immediately so subsequent saves are accurate
       setExistingLegalInfo(formatted);
-    }
-    
-    
-     else {
+    } else {
       formatted = {
-        "report-type" : lead?.typeofwork,
-        "owners" : owner.reduce((acc, curr, index) => {
+        "report-type": lead?.typeofwork,
+        owners: owner.reduce((acc, curr, index) => {
           acc[index + 1] = curr;
           return acc;
         }, {} as Record<string, any>),
-        "property" : property ?? {
+        property: property ?? {
           address: "",
           east: "",
           west: "",
           north: "",
           south: "",
         },
-        "search" : searchDetails ?? {
+        search: searchDetails ?? {
           search_for: "",
-
           search_period_from: "",
           search_period_to: "",
-
           search_SRO_from: "",
           search_SRO_to: "",
           search_SRO_others: "",
-
           fee_paid: "",
           fee_amount: "",
-
           searched_by_name: "",
           searched_by_date: "",
           receipt_no: "",
         },
-        "searches" : searchDetails?.searches.reduce((acc, curr, index) => {
+        searches: searchDetails?.searches.reduce((acc, curr, index) => {
           acc[index + 1] = curr;
           return acc;
         }, {} as Record<string, any>),
-        "chain_of_documents" : chainOfDocuments.reduce((acc, curr, index) => {
+        chain_of_documents: chainOfDocuments.reduce((acc, curr, index) => {
           acc[index + 1] = curr;
           return acc;
         }, {} as Record<string, any>),
-        "other_documents" : otherDocuments.reduce((acc, curr, index) => {
+        other_documents: otherDocuments.reduce((acc, curr, index) => {
           acc[index + 1] = curr;
           return acc;
         }, {} as Record<string, any>),
-        "common_documents": commonDocuments.reduce(
-          (acc, row, index) => {
-            acc[String(index + 1)] = {
-              document_date: row.document_date,
-              seen: row.seen,
-              original_or_copy: row.original_copy,
-              document_type: row.document_type,
-              reference_no: row.reference_no,
-              authority_type: row.authority_type,
-              authority_name: row.authority_name,
-            };
-            return acc;
-          },
-          {} as Record<string, any>
-        ),
-
-
-        "bank_precautions" : bankPrecautions,
-      }
+        common_documents: commonDocuments.reduce((acc, row, index) => {
+          acc[String(index + 1)] = {
+            document_date: row.document_date,
+            seen: row.seen,
+            original_or_copy: row.original_copy,
+            document_type: row.document_type,
+            reference_no: row.reference_no,
+            authority_type: row.authority_type,
+            authority_name: row.authority_name,
+          };
+          return acc;
+        }, {} as Record<string, any>),
+        bank_precautions: bankPrecautions,
+      };
     }
 
-  // ---------- HARD GUARDS ----------
-  if (!lead?.leadid) {
-    alert("Invalid lead");
-    return;
-  }
-
-  if (!formatted || Object.keys(formatted).length === 0) {
-    alert("Nothing to save");
-    return;
-  }
-
-  // ---------- API CALL ----------
-  try {
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
-
-    if (!session?.access_token) {
-      alert("Not authenticated");
+    // ---------- HARD GUARDS ----------
+    if (!lead?.leadid) {
+      alert("Invalid lead");
       return;
     }
 
-    const response = await fetch(
-      "https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/Legalinfo_manager",
-      {
+    if (!formatted || Object.keys(formatted).length === 0) {
+      alert("Nothing to save");
+      return;
+    }
+
+    // ---------- API CALL ----------
+    try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      if (!session?.access_token) {
+        alert("Not authenticated");
+        return;
+      }
+
+      const response = await fetch("https://rqprkcsxvgerispzuaon.supabase.co/functions/v1/Legalinfo_manager", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -480,118 +433,174 @@ const handleSaveJSON = async () => {
         body: JSON.stringify({
           action: "saveLegalInfo",
           leadid: lead.leadid,
-          path: [],              // empty = root merge
-          value: formatted,      // object to merge
+          path: [],
+          value: formatted,
         }),
+      });
+
+      console.log(formatted);
+      const result = await response.json();
+
+      if (!response.ok) {
+        console.error("Save failed:", result);
+        alert(result.error || "Failed to save legal info");
+        return;
       }
-    );
-    console.log(formatted)
-    const result = await response.json();
 
-    if (!response.ok) {
-      console.error("Save failed:", result);
-      alert(result.error || "Failed to save legal info");
-      return;
+      alert("Legal info saved successfully");
+    } catch (err) {
+      console.error("Unexpected error:", err);
+      alert("Something went wrong");
     }
+  };
 
-    alert("Legal info saved successfully");
-  } catch (err) {
-    console.error("Unexpected error:", err);
-    alert("Something went wrong");
-  }
-};
-
-  // Inside LegalInfo.tsx
-
+  // --- Hydration / Fetch Legal Info ---
   useEffect(() => {
-    const fetchLegalInfo = async () => {
-      // 1. Fetch the source of truth
-      const { data, error } = await supabase
-        .from("Leads")
-        .select("legalinfo")
-        .eq("leadid", lead?.leadid)
-        .single();
+    if (!lead?.leadid) return;
 
-      if (!error && data?.legalinfo) {
-        const dbData = data.legalinfo;
-        setExistingLegalInfo(dbData);
+    let isMounted = true;
 
-        // --- HYDRATION LOGIC (A & B) ---
+    const hydrateCommon = (dbData: any) => {
+      setBankPrecautions(dbData.bank_precautions ?? []);
+      setOwner(Object.values(dbData.owners ?? {}));
+      setProperty(dbData.property ?? null);
+    };
 
-        // 1. Common Fields
-        setBankPrecautions(dbData.bank_precautions ?? []);
+    const hydrateInterimSearch = (dbData: any) => {
+      if (dbData.is_title_clear) {
+        setInterimDocumentInfo(dbData.is_title_clear);
+      }
 
-        // 2. Property & Owners (Convert Object back to Array for frontend)
-        if (dbData.owners) {
-          setOwner(Object.values(dbData.owners));
-        }
-        if (dbData.property) {
-          setProperty(dbData.property);
-        }
+      const mergedSearchInfo = {
+        ...(dbData.search ?? {}),
+        searches: Object.values(dbData.searches ?? {}),
+      };
 
-        // 3. Interim Search Report Specifics
-        if (lead?.typeofwork === "Interim Search Report") {
-          // Hydrate Document Info (is_title_clear)
-          if (dbData.is_title_clear) {
-            setInterimDocumentInfo(dbData.is_title_clear);
-          }
-
-          // Hydrate Search Info (Merge 'search' meta and 'searches' rows)
-          // We combine DB's "search" (meta) and "searches" (rows) back into one state object
-          const mergedSearchInfo = {
-            ...(dbData.search ?? {}), // spread meta fields
-            searches: dbData.searches ? Object.values(dbData.searches) : [], // hydrate rows
-          };
-
-          // Only set if we actually found data, otherwise keep default defaults
-          if (dbData.search || dbData.searches) {
-            setInterimSearchInfo((prev) => ({ ...prev, ...mergedSearchInfo }));
-          }
-        }
-
-        // 4. Title Search / Vetting / 138 Specifics
-        // (Add similar logic here if you need to hydrate the other tabs like legalDetailsVetting, etc.)
-        if (lead?.typeofwork === "Vetting Report" && dbData["legal-details"]) {
-          setLegalDetailsVetting(Object.values(dbData["legal-details"]));
-        }
-        // ... handle other types similarly
+      if (dbData.search || dbData.searches) {
+        setInterimSearchInfo((prev) => ({ ...prev, ...mergedSearchInfo }));
       }
     };
 
-    if (lead?.leadid) fetchLegalInfo();
-  }, [lead?.leadid, lead?.typeofwork]);
+    const hydrateVetting = (dbData: any) => {
+      if (dbData["legal-details"]) {
+        setLegalDetailsVetting(Object.values(dbData["legal-details"]));
+      }
+      if (dbData["prime_security"]?.immovable_assets) {
+        setPrimeImmovableAssets(Object.values(dbData["prime_security"].immovable_assets));
+      }
+      if (dbData["prime_security"]?.movable_assets) {
+        setPrimeMovableAssets(Object.values(dbData["prime_security"].movable_assets));
+      }
+      if (dbData["collateral_security"]?.immovable_assets) {
+        setColateralImmovableAssets(Object.values(dbData["collateral_security"].immovable_assets));
+      }
+      if (dbData["collateral_security"]?.movable_assets) {
+        setColateralMovableAssets(Object.values(dbData["collateral_security"].movable_assets));
+      }
+      if (dbData.guarantor) {
+        setGuarantor(Object.values(dbData.guarantor));
+      }
+      if (dbData.documents_referred) {
+        setDocumentsReferred(Object.values(dbData.documents_referred));
+      }
+      if (dbData.legal_documents_referred) {
+        setLegalDocumentsReffered(Object.values(dbData.legal_documents_referred));
+      }
+      if (dbData.observation_and_remark) {
+        setObservationAndRemark(Object.values(dbData.observation_and_remark));
+      }
+    };
 
+    const hydrate138 = (dbData: any) => {
+      if (dbData.legal_details_138) {
+        setLegalDetails138(Object.values(dbData.legal_details_138));
+      }
+      if (dbData.account_details) {
+        setDetailsOfAcc(dbData.account_details);
+      }
+    };
+
+    const hydrateDefault = (dbData: any) => {
+      if (dbData.search) setSearchDetails({ ...dbData.search, searches: Object.values(dbData.searches ?? {}) });
+      if (dbData.chain_of_documents) setChainOfDocuments(Object.values(dbData.chain_of_documents));
+      if (dbData.other_documents) setOtherDocuments(Object.values(dbData.other_documents));
+      if (dbData.common_documents) setCommonDocuments(Object.values(dbData.common_documents));
+    };
+
+    const fetchLegalInfo = async () => {
+      const { data, error } = await supabase
+        .from("Leads")
+        .select("legalinfo")
+        .eq("leadid", lead.leadid)
+        .single();
+
+      if (error) {
+        console.error("Failed to fetch legal info:", error);
+        return;
+      }
+
+      if (!data?.legalinfo) return;
+
+      const dbData = data.legalinfo;
+
+      if (!isMounted) return;
+
+      setExistingLegalInfo(dbData);
+
+      // Hydrate common
+      hydrateCommon(dbData);
+
+      // Hydrate based on work type
+      switch (lead.typeofwork) {
+        case "Interim Search Report":
+          hydrateInterimSearch(dbData);
+          break;
+
+        case "Vetting Report":
+          hydrateVetting(dbData);
+          break;
+
+        case "138 Matters":
+          hydrate138(dbData);
+          break;
+
+        default:
+          hydrateDefault(dbData);
+          break;
+      }
+    };
+
+    fetchLegalInfo();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [lead?.leadid, lead?.typeofwork]);
 
   return (
     <div className="h-full w-full overflow-x-visible relative">
-      <LegalInfoNav
-        active={active}
-        setActive={setActive}
-        workType={lead?.typeofwork}
-      />
+      <LegalInfoNav active={active} setActive={setActive} workType={lead?.typeofwork} />
 
-      <div className="h-full ml-3 w-full overflow-y-auto overflow-x-visible">
-        {renderComponent()}
-      </div>
+      <div className="h-full ml-3 w-full overflow-y-auto overflow-x-visible">{renderComponent()}</div>
 
-      <button
-        className="mt-5 ml-3 px-4 py-2 bg-blue-600 text-white rounded"
-        onClick={handleSaveJSON}
-      >
+      <button className="mt-5 ml-3 px-4 py-2 bg-blue-600 text-white rounded" onClick={handleSaveJSON}>
         Save
       </button>
+
       <button
         className="mt-5 ml-3 px-4 py-2 bg-green-500 text-white rounded"
         onClick={() => window.open(`/interim-certificate/:${lead?.leadid}`)}
       >
         Generate
       </button>
+
       <button
         className="mt-5 ml-3 px-4 py-2 bg-gray-500 text-white rounded"
         onClick={() => window.open(`/interim-search-report/:${lead?.leadid}`)}
       >
         Generate
       </button>
+
       <button
         className="mt-5 ml-3 px-4 py-2 bg-gray-500 text-white rounded"
         onClick={() => window.open(`/special-report-on-title/:${lead?.leadid}`)}

@@ -55,6 +55,13 @@ export default function PropertyInfo({ data, setData }: PropertyInfoProps) {
   useEffect(() => {
     setData(info);
   }, [info]);
+  
+  useEffect(() => {
+    if (data) {
+      setInfo(data);
+    }
+  }, [data]);
+  
 
   const update = (field: keyof PropertyInfoState, value: any) => {
     setInfo((prev) => ({ ...prev, [field]: value }));
