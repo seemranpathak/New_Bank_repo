@@ -90,11 +90,12 @@ export default function TCRSpecialReportonTitle() {
       if (!legal) return <p>No legal info found</p>;
     
     const owners: Owner[] = Object.values(legal.owners ?? {});
-    const property = legal.property ?? {};
+    const property = legal?.property ?? {};
+    const propertyInfo = legal?.propertyInfo ?? {};
     const search = legal?.search ?? {};
     const chain_of_documents: ChainOfDocuments[] = Object.values(legal.chain_of_documents ?? {});
     const bankPrecautions: string[] = legal.bank_precautions ?? [];
-    let idx = 1
+    let idx = 1;
     
     
   return (
@@ -122,204 +123,219 @@ export default function TCRSpecialReportonTitle() {
       {owners.map((owner: any, index:number)=>(
         <section className="border-b border-black w-full h-auto ">
           <div className="w-full flex border-black border-b min-h-[30px]">
-            <div className="w-[5%] text-center">{idx++}.</div>
+            <div className="w-[5%] text-center">{index+1}.</div>
             <div className="w-[40%] border-x border-black px-2">	Name of the Borrower with address:</div>
             <div className="w-[55%] ">
-              <div className="min-h-[100px] px-2">{index + 1}{")"}{owner.name}</div>
+              <div className="min-h-[100px] px-2">{index+1}{")"}{owner.name}</div>
               <div className="px-2">Current Address:{owner.address}</div>
             </div>
           </div>
           <div className="w-full flex border-black border-b min-h-[30px]">
-            <div className="w-[5%] text-center">{idx++}.</div>
+            <div className="w-[5%] text-center">{index+1}.</div>
             <div className="w-[40%] border-x border-black px-2">Address of Property:</div>
             <div className="w-[55%] ">
-              <div className="min-h-[100px] px-2">{index + 1}{")"}{owner.name}</div>
+              <div className="min-h-[100px] px-2">{index+1}{")"}{owner.name}</div>
               <div className="px-2">Current Address:{owner.address}</div>
             </div>
           </div>
           <div className="w-full flex min-h-[30px] border-black border-b">
-            <div className="w-[5%] text-center">{idx++}.</div>
+            <div className="w-[5%] text-center">{index+1}.</div>
             <div className="w-[40%] border-x border-black px-2">Name of the person offering Mortgage with percentage / constitution and address:</div>
             <div className="w-[55%] px-2">{property.address}</div>
           </div>
           <div className="w-full flex min-h-[30px] border-b border-black">
             <div className="w-[5%] text-center"></div>
             <div className="w-[40%] border-x border-black px-2">	Owner As per title deed -</div>
-            <div className="w-[55%] px-2">{index + 1}{")"}{owner.name}</div>
+            <div className="w-[55%] px-2">{index+1}{")"}{owner.name}</div>
           </div>
           <div className="w-full flex min-h-[30px]">
             <div className="w-[5%] text-center"></div>
             <div className="w-[40%] border-x border-black px-2">Owner As per present position -</div>
-            <div className="w-[55%] px-2">{index + 1}{")"}{owner.name}</div>
+            <div className="w-[55%] px-2">{index+1}{")"}{owner.name}</div>
           </div>
         </section>
       ))}
       <section className="">
         <span className="text-xl font-bold p-2">B. INVESTIGATION</span>
       </section>
-      <section className="py-1 border-b border-black">
-        <div className="w-full flex min-h-[30px] border-black border-y">
-          <div className="w-[5%] h-fit text-center">{idx++}.</div>
-          <div className="w-[40%] border-x h-fit border-black px-2">Details of the title deeds/documents (including Link Deeds/Parent Deeds) to be deposited for creation of the mortgage (with full particulars regarding nature of document, date of execution and details of registration):
+
+      {chain_of_documents.map((document:any)=>{
+        let index: number = 0;
+      return(
+        <section className="py-1 border-b border-black">
+          <div className="w-full flex min-h-[30px] border-black border-y">
+            <div className="w-[5%] h-fit text-center">{idx++}.</div>
+            <div className="w-[40%] border-x h-fit border-black px-2">Details of the title deeds/documents (including Link Deeds/Parent Deeds) to be deposited for creation of the mortgage (with full particulars regarding nature of document, date of execution and details of registration):
+            </div>
+            <div className="w-[55%] h-fit px-2">
+          <p>{index + 1}{")"} {document.original_copy} {document.registered} {document.document_type} dated {document.document_date}, executed between {document.seller_or_executor_name} as "SELLER" and {document.purchaser_or_executor_name} "PURCHASER", registered with {document.SRO_office} SRO office on {document.registration_date}, under serial no. {document.receipt_no}, as per terms, condition and consideration state therein.</p>
+            </div>
           </div>
-          <div className="w-[55%] h-fit px-2">{property.address}</div>
-        </div>
-        <div className="w-full flex min-h-[30px] border-b border-black">
-          <div className="w-[5%] h-fit text-center">{idx++}.</div>
-          <div className="w-[40%] border-x h-fit border-black px-2">
-            Whether certified copies have been obtained from the Registrar's office:
+          <div className="w-full flex min-h-[30px] border-b border-black">
+            <div className="w-[5%] h-fit text-center">{idx++}.</div>
+            <div className="w-[40%] border-x h-fit border-black px-2">
+              Whether certified copies have been obtained from the Registrar's office:
+            </div>
+            <div className="w-[55%] h-fit px-2">
+              {propertyInfo.certified_copy_required === "Yes" ? (
+                <p>Certified true copy yet to be compare with original.</p>
+              ):(
+                <p>Certified True Copy awaited.</p>
+              )
+              }
+            </div>
           </div>
-          <div className="w-[55%] h-fit px-2">{property.address}</div>
-        </div>
-        <div className="w-full flex min-h-[30px] border-b border-black">
-          <div className="w-[5%] h-fit text-center">{idx++}.</div>
-          <div className="w-[40%] border-x h-fit border-black px-2">
-            Whether the documents in hand are compared with the certified copies and whether the documents given raise any doubt or suspicion?
+          <div className="w-full flex min-h-[30px] border-b border-black">
+            <div className="w-[5%] h-fit text-center">{idx++}.</div>
+            <div className="w-[40%] border-x h-fit border-black px-2">
+              Whether the documents in hand are compared with the certified copies and whether the documents given raise any doubt or suspicion?
+            </div>
+            <div className="w-[55%] h-fit px-2">{property.address}</div>
           </div>
-          <div className="w-[55%] h-fit px-2">{property.address}</div>
-        </div>
-        <div className="w-full flex min-h-[30px] border-b border-black">
-          <div className="w-[5%] h-fit text-center">{idx++}.</div>
-          <div className="w-[40%] border-x h-fit border-black px-2">
-            Whether the registration particulars number & date and page particulars as given in the title deed shown to the counsel tally with the particulars as stated in the records of the registrar's office?
+          <div className="w-full flex min-h-[30px] border-b border-black">
+            <div className="w-[5%] h-fit text-center">{idx++}.</div>
+            <div className="w-[40%] border-x h-fit border-black px-2">
+              Whether the registration particulars number & date and page particulars as given in the title deed shown to the counsel tally with the particulars as stated in the records of the registrar's office?
+            </div>
+            <div className="w-[55%] h-fit px-2">{property.address}</div>
           </div>
-          <div className="w-[55%] h-fit px-2">{property.address}</div>
-        </div>
-        <div className="w-full flex min-h-[30px] border-b border-black">
-          <div className="w-[5%] h-fit text-center">{idx++}.</div>
-          <div className="w-[40%] border-x h-fit border-black px-2">
-            Whether the registration particulars number & date and page particulars as given in the title deed shown to the counsel tally with the particulars as stated in the certified copy as obtained from the registrar's office?
+          <div className="w-full flex min-h-[30px] border-b border-black">
+            <div className="w-[5%] h-fit text-center">{idx++}.</div>
+            <div className="w-[40%] border-x h-fit border-black px-2">
+              Whether the registration particulars number & date and page particulars as given in the title deed shown to the counsel tally with the particulars as stated in the certified copy as obtained from the registrar's office?
+            </div>
+            <div className="w-[55%] h-fit px-2">{property.address}</div>
           </div>
-          <div className="w-[55%] h-fit px-2">{property.address}</div>
-        </div>
-        <div className="w-full flex min-h-[30px] border-b border-black">
-          <div className="w-[5%] h-fit text-center">{idx++}.</div>
-          <div className="w-[40%] border-x h-fit border-black px-2">
-            Whether the photographs of parties as affixed in conveyance deed/title deed tally with the photographs seen in the certified copy as obtained from the registrar's office?
+          <div className="w-full flex min-h-[30px] border-b border-black">
+            <div className="w-[5%] h-fit text-center">{idx++}.</div>
+            <div className="w-[40%] border-x h-fit border-black px-2">
+              Whether the photographs of parties as affixed in conveyance deed/title deed tally with the photographs seen in the certified copy as obtained from the registrar's office?
+            </div>
+            <div className="w-[55%] h-fit px-2">{property.address}</div>
           </div>
-          <div className="w-[55%] h-fit px-2">{property.address}</div>
-        </div>
-        <div className="w-full flex min-h-[30px] border-b border-black">
-          <div className="w-[5%] h-fit text-center">{idx++}.</div>
-          <div className="w-[40%] border-x h-fit border-black px-2">
-            Whether contents of the as given the title deed tally verbatim with the contents as stated in the certified copy as obtained from the registrar's office? If not, variations be specified. What is its effect?    
+          <div className="w-full flex min-h-[30px] border-b border-black">
+            <div className="w-[5%] h-fit text-center">{idx++}.</div>
+            <div className="w-[40%] border-x h-fit border-black px-2">
+              Whether contents of the as given the title deed tally verbatim with the contents as stated in the certified copy as obtained from the registrar's office? If not, variations be specified. What is its effect?    
+            </div>
+            <div className="w-[55%] h-fit px-2">{property.address}</div>
           </div>
-          <div className="w-[55%] h-fit px-2">{property.address}</div>
-        </div>
-        <div className="w-full flex min-h-[30px] border-b border-black">
-          <div className="w-[5%] h-fit text-center">{idx++}.</div>
-          <div className="w-[40%] border-x h-fit border-black px-2">
-            Whether the property has been mutated in the name of the person offering the mortgage?
+          <div className="w-full flex min-h-[30px] border-b border-black">
+            <div className="w-[5%] h-fit text-center">{idx++}.</div>
+            <div className="w-[40%] border-x h-fit border-black px-2">
+              Whether the property has been mutated in the name of the person offering the mortgage?
+            </div>
+            <div className="w-[55%] h-fit px-2">{property.address}</div>
           </div>
-          <div className="w-[55%] h-fit px-2">{property.address}</div>
-        </div>
-        <div className="w-full flex min-h-[30px] border-b border-black">
-          <div className="w-[5%] h-fit text-center">{idx++}.</div>
-          <div className="w-[40%] border-x h-fit border-black px-2">
-            Whether equitable mortgage can be created at the place where the branch disbursing the loan is situated?
+          <div className="w-full flex min-h-[30px] border-b border-black">
+            <div className="w-[5%] h-fit text-center">{idx++}.</div>
+            <div className="w-[40%] border-x h-fit border-black px-2">
+              Whether equitable mortgage can be created at the place where the branch disbursing the loan is situated?
+            </div>
+            <div className="w-[55%] h-fit px-2">{property.address}</div>
           </div>
-          <div className="w-[55%] h-fit px-2">{property.address}</div>
-        </div>
-        <div className="w-full flex min-h-[30px] border-b border-black">
-          <div className="w-[5%] h-fit text-center">{idx++}.</div>
-          <div className="w-[40%] border-x h-fit border-black px-2">
-            Whether there is any bar under any local law for creation of the mortgage of the property to be mortgage? (In some States, there are legal restrictions on creation of the mortgage of agricultural property for non-agricultural purposes)
+          <div className="w-full flex min-h-[30px] border-b border-black">
+            <div className="w-[5%] h-fit text-center">{idx++}.</div>
+            <div className="w-[40%] border-x h-fit border-black px-2">
+              Whether there is any bar under any local law for creation of the mortgage of the property to be mortgage? (In some States, there are legal restrictions on creation of the mortgage of agricultural property for non-agricultural purposes)
+            </div>
+            <div className="w-[55%] h-fit px-2">{property.address}</div>
           </div>
-          <div className="w-[55%] h-fit px-2">{property.address}</div>
-        </div>
-        <div className="w-full flex min-h-[30px] border-b border-black">
-          <div className="w-[5%] h-fit text-center">{idx++}.</div>
-          <div className="w-[40%] border-x h-fit border-black px-2">
-            Whether there are any restrictions regarding sale of the property to be mortgaged? (In some States, there are restrictions for sale of property to residents outside the State)
+          <div className="w-full flex min-h-[30px] border-b border-black">
+            <div className="w-[5%] h-fit text-center">{idx++}.</div>
+            <div className="w-[40%] border-x h-fit border-black px-2">
+              Whether there are any restrictions regarding sale of the property to be mortgaged? (In some States, there are restrictions for sale of property to residents outside the State)
+            </div>
+            <div className="w-[55%] h-fit px-2">{property.address}</div>
           </div>
-          <div className="w-[55%] h-fit px-2">{property.address}</div>
-        </div>
-        <div className="w-full flex min-h-[30px] border-b border-black">
-          <div className="w-[5%] h-fit text-center">{idx++}.</div>
-          <div className="w-[40%] border-x h-fit border-black px-2">
-            Whether all the approvals, clearance / sanctions required for creation of the mortgage have been obtained? If not obtained, what are such sanctions, approvals and clearances yet to be obtained.
+          <div className="w-full flex min-h-[30px] border-b border-black">
+            <div className="w-[5%] h-fit text-center">{idx++}.</div>
+            <div className="w-[40%] border-x h-fit border-black px-2">
+              Whether all the approvals, clearance / sanctions required for creation of the mortgage have been obtained? If not obtained, what are such sanctions, approvals and clearances yet to be obtained.
+            </div>
+            <div className="w-[55%] h-fit px-2">{property.address}</div>
           </div>
-          <div className="w-[55%] h-fit px-2">{property.address}</div>
-        </div>
-        <div className="w-full flex min-h-[30px] border-b border-black">
-          <div className="w-[5%] h-fit text-center">{idx++}.</div>
-          <div className="w-[40%] border-x h-fit border-black px-2">
-            Whether the property is ancestral / or under join ownership or the minor is having interest in the property? If so, its effect thereof.
+          <div className="w-full flex min-h-[30px] border-b border-black">
+            <div className="w-[5%] h-fit text-center">{idx++}.</div>
+            <div className="w-[40%] border-x h-fit border-black px-2">
+              Whether the property is ancestral / or under join ownership or the minor is having interest in the property? If so, its effect thereof.
+            </div>
+            <div className="w-[55%] h-fit px-2">{property.address}</div>
           </div>
-          <div className="w-[55%] h-fit px-2">{property.address}</div>
-        </div>
-        <div className="w-full flex min-h-[30px] border-b border-black">
-          <div className="w-[5%] h-fit text-center">{idx++}.</div>
-          <div className="w-[40%] border-x h-fit border-black px-2">
-            Whether the property to be mortgaged has been acquired under Land Acquisiation Act 1894?
+          <div className="w-full flex min-h-[30px] border-b border-black">
+            <div className="w-[5%] h-fit text-center">{idx++}.</div>
+            <div className="w-[40%] border-x h-fit border-black px-2">
+              Whether the property to be mortgaged has been acquired under Land Acquisiation Act 1894?
+            </div>
+            <div className="w-[55%] h-fit px-2">{property.address}</div>
           </div>
-          <div className="w-[55%] h-fit px-2">{property.address}</div>
-        </div>
-        <div className="w-full flex min-h-[30px] border-b border-black">
-          <div className="w-[5%] h-fit text-center">{idx++}.</div>
-          <div className="w-[40%] border-x h-fit border-black px-2">
-            Whether Urban Land Ceiling Act is applicable in the State where the property is located?
+          <div className="w-full flex min-h-[30px] border-b border-black">
+            <div className="w-[5%] h-fit text-center">{idx++}.</div>
+            <div className="w-[40%] border-x h-fit border-black px-2">
+              Whether Urban Land Ceiling Act is applicable in the State where the property is located?
+            </div>
+            <div className="w-[55%] h-fit px-2">{property.address}</div>
           </div>
-          <div className="w-[55%] h-fit px-2">{property.address}</div>
-        </div>
-        <div className="w-full flex min-h-[30px] border-b border-black">
-          <div className="w-[5%] h-fit text-center">{idx++}.</div>
-          <div className="w-[40%] border-x h-fit border-black px-2">
-            In case of leasehold property, whether permission / NOC from the lessor is required for creation of mortgage? whether permission of the lessor / NOC is obtained?
+          <div className="w-full flex min-h-[30px] border-b border-black">
+            <div className="w-[5%] h-fit text-center">{idx++}.</div>
+            <div className="w-[40%] border-x h-fit border-black px-2">
+              In case of leasehold property, whether permission / NOC from the lessor is required for creation of mortgage? whether permission of the lessor / NOC is obtained?
+            </div>
+            <div className="w-[55%] h-fit px-2">{property.address}</div>
           </div>
-          <div className="w-[55%] h-fit px-2">{property.address}</div>
-        </div>
-        <div className="w-full flex min-h-[30px] border-b border-black">
-          <div className="w-[5%] h-fit text-center">{idx++}.</div>
-          <div className="w-[40%] border-x h-fit border-black px-2">
-            What is the rate of sharing of unearned income with lessor, in the event of sale of the property?
+          <div className="w-full flex min-h-[30px] border-b border-black">
+            <div className="w-[5%] h-fit text-center">{idx++}.</div>
+            <div className="w-[40%] border-x h-fit border-black px-2">
+              What is the rate of sharing of unearned income with lessor, in the event of sale of the property?
+            </div>
+            <div className="w-[55%] h-fit px-2">{property.address}</div>
           </div>
-          <div className="w-[55%] h-fit px-2">{property.address}</div>
-        </div>
-        <div className="w-full flex min-h-[30px] border-b border-black">
-          <div className="w-[5%] h-fit text-center">{idx++}.</div>
-          <div className="w-[40%] border-x h-fit border-black px-2">
-            Whether copy of title deed favouring lessor (other than Govt.) is made available to examine the validity of the lease?
+          <div className="w-full flex min-h-[30px] border-b border-black">
+            <div className="w-[5%] h-fit text-center">{idx++}.</div>
+            <div className="w-[40%] border-x h-fit border-black px-2">
+              Whether copy of title deed favouring lessor (other than Govt.) is made available to examine the validity of the lease?
+            </div>
+            <div className="w-[55%] h-fit px-2">{property.address}</div>
           </div>
-          <div className="w-[55%] h-fit px-2">{property.address}</div>
-        </div>
-        <div className="w-full flex min-h-[30px] border-b border-black">
-          <div className="w-[5%] h-fit text-center">{idx++}.</div>
-          <div className="w-[40%] border-x h-fit border-black px-2">
-            Whether terms & conditions given in the lease deed have been complied with? If any condition is violated, effect thereof.
+          <div className="w-full flex min-h-[30px] border-b border-black">
+            <div className="w-[5%] h-fit text-center">{idx++}.</div>
+            <div className="w-[40%] border-x h-fit border-black px-2">
+              Whether terms & conditions given in the lease deed have been complied with? If any condition is violated, effect thereof.
+            </div>
+            <div className="w-[55%] h-fit px-2">{property.address}</div>
           </div>
-          <div className="w-[55%] h-fit px-2">{property.address}</div>
-        </div>
-        <div className="w-full flex min-h-[30px] border-b border-black">
-          <div className="w-[5%] h-fit text-center">{idx++}.</div>
-          <div className="w-[40%] border-x h-fit border-black px-2">
-            Whether any permission of Income Tax Authorities / Assessing Officer is required under the provisions of Income Tax Act for creation of mortgage or any certificate is to be submitted to the Bank to show that no dues are outstanding to the Income Tax Department?
+          <div className="w-full flex min-h-[30px] border-b border-black">
+            <div className="w-[5%] h-fit text-center">{idx++}.</div>
+            <div className="w-[40%] border-x h-fit border-black px-2">
+              Whether any permission of Income Tax Authorities / Assessing Officer is required under the provisions of Income Tax Act for creation of mortgage or any certificate is to be submitted to the Bank to show that no dues are outstanding to the Income Tax Department?
+            </div>
+            <div className="w-[55%] h-fit px-2">{property.address}</div>
           </div>
-          <div className="w-[55%] h-fit px-2">{property.address}</div>
-        </div>
-        <div className="w-full flex min-h-[30px] border-b border-black">
-          <div className="w-[5%] h-fit text-center">{idx++}.</div>
-          <div className="w-[40%] border-x h-fit border-black px-2">
-            In respect of agriculture land, whether land is declared surplus or under consolidation of holdings?
+          <div className="w-full flex min-h-[30px] border-b border-black">
+            <div className="w-[5%] h-fit text-center">{idx++}.</div>
+            <div className="w-[40%] border-x h-fit border-black px-2">
+              In respect of agriculture land, whether land is declared surplus or under consolidation of holdings?
+            </div>
+            <div className="w-[55%] h-fit px-2">{property.address}</div>
           </div>
-          <div className="w-[55%] h-fit px-2">{property.address}</div>
-        </div>
-        <div className="w-full flex min-h-[30px] border-b border-black">
-          <div className="w-[5%] h-fit text-center">{idx++}.</div>
-          <div className="w-[40%] border-x h-fit border-black px-2">
-            Whether cerfified copies of Revenue Records has been obtained and examined to confirm that no dues are outstanding toward the mortgagor?
-            (Copies of revenue record be submitted to the Bank while submitting the Certificate of Title Investigation)
+          <div className="w-full flex min-h-[30px] border-b border-black">
+            <div className="w-[5%] h-fit text-center">{idx++}.</div>
+            <div className="w-[40%] border-x h-fit border-black px-2">
+              Whether cerfified copies of Revenue Records has been obtained and examined to confirm that no dues are outstanding toward the mortgagor?
+              (Copies of revenue record be submitted to the Bank while submitting the Certificate of Title Investigation)
+            </div>
+            <div className="w-[55%] h-fit px-2">{property.address}</div>
           </div>
-          <div className="w-[55%] h-fit px-2">{property.address}</div>
-        </div>
-        <div className="w-full flex min-h-[30px]">
-          <div className="w-[5%] h-fit text-center">{idx++}.</div>
-          <div className="w-[40%] border-x h-fit border-black px-2">
-            Whether that properties which are mortgaged/proposed to be mortgaged are SARFAESI compliant
+          <div className="w-full flex min-h-[30px]">
+            <div className="w-[5%] h-fit text-center">{idx++}.</div>
+            <div className="w-[40%] border-x h-fit border-black px-2">
+              Whether that properties which are mortgaged/proposed to be mortgaged are SARFAESI compliant
+            </div>
+            <div className="w-[55%] h-fit px-2">{property.address}</div>
           </div>
-          <div className="w-[55%] h-fit px-2">{property.address}</div>
-        </div>
-      </section>
+        </section>
+      )})}
+
     </main>
   )
 }
