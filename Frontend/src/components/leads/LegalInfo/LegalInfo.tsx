@@ -603,7 +603,7 @@ export default function LegalInfo() {
 
       <button
         className="mt-5 ml-3 px-4 py-2 bg-gray-500 text-white rounded"
-        onClick={() => window.open(`/special-report-on-title/:${lead?.leadid}`)}
+        onClick={() => window.open(`/special-report-engine/:${lead?.leadid}`)}
       >
         Generate
       </button>

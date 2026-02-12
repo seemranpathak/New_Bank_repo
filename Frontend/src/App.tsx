@@ -37,6 +37,7 @@ import InterimCertificate from "./templates/InterimCertificate";
 import InterimSearchReport from "./templates/InterimSearchReport";
 import TCRSpecialReportonTitle from "./templates/TCRSpecialReportonTitle";
 import TitleCompleteReportCertificate from "./templates/TCRCertificate";
+import TitleReportEngine from "./engine/TitleReportEngine";
 
 
 
@@ -100,10 +101,12 @@ export default function App() {
 
           {/* Reports */}
           <Route path="wallet-transactions" element={<AdminRoute><WalletTransactionsPage/></AdminRoute>}/>
-          <Route path="mis-reports" element={<MISReportsPage/>}/>
-        </Route>
+          <Route path="mis-reports" element={<MISReportsPage/>}/></Route>
 
           <Route path ="payslip/:payslip_id" element={<PayslipPage/>}/>
+
+          {/* Engines */}
+          <Route path="special-report-engine/:leadid" element={<LeadProvider><TitleReportEngine/></LeadProvider>}/>
 
           {/* Templates */}
           {/* Interim Search Report */}
