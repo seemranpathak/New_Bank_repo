@@ -92,10 +92,10 @@ export default function TCRSpecialReportonTitle() {
     const owners: Owner[] = Object.values(legal.owners ?? {});
     const property = legal?.property ?? {};
     const propertyInfo = legal?.propertyInfo ?? {};
-    const search = legal?.search ?? {};
+    // const search = legal?.search ?? {};
     const searchInfo = legal?.search?.searchInfo?? {};
     const chain_of_documents: ChainOfDocuments[] = Object.values(legal.chain_of_documents ?? {});
-    const bankPrecautions: string[] = legal.bank_precautions ?? [];
+    // const bankPrecautions: string[] = legal.bank_precautions ?? [];
     let idx = 1;
     
     
