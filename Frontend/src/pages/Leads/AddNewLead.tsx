@@ -3,9 +3,6 @@ import { supabase } from "../../supabase";
 
 export default function AddNewLead() {
   const [formData, setFormData] = useState({
-    // userid: "",
-    // lawyerid: "",
-    // bankid: "",
     handledbyid: "",
     leadtype: "",
     custname: "",
