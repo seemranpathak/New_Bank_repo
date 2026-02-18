@@ -12,8 +12,13 @@ export default function VettingTemplate() {
   });
   const loanAmtInWords = toWords.convert(lead?.loanamount ?? 0);
   const CurrentDate = new Date().toLocaleDateString();
+  const capitalize = (text: string): string => {
+    if (!text) return "";
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  };
+
   return (
-      <main className="font-['Times_New_Roman',Times,serif] py-25 mx-25 min-h-screen space-y-10-">
+      <main className="font-['Times_New_Roman',Times,serif] min-h-screen mx-5 py-10 space-y-10">
         <section className="text-center flex flex-col">
             <h1 className="text-4xl font-bold">PROFICIENT LAW JUNCTION</h1>
             <h2 className="text-xl font-semibold">ADVOCATES & LEGAL CONSULTANTS</h2>
@@ -65,7 +70,7 @@ export default function VettingTemplate() {
             <p className="">Rs.{lead?.loanamount ?? 0}/-{"( Rupees"} {loanAmtInWords} only{")"}</p>
           </div>
         </section>
-        <section>
+        <section className="space-y-20 ">
           <div>
             <p className="font-semibold underline">Primary Security/Mortgaged Property/Proposed Property:</p>
           </div>
@@ -78,7 +83,13 @@ export default function VettingTemplate() {
           </div>
         </section>
         <section>
-          <p className="font-semibold underline"></p>
+          <p className="font-semibold underline">LOAN DOCUMENTS IN RESPECT OF {capitalize(lead?.loantype ?? "UNDEFINED")}</p>
+        </section>
+        <section>
+          <p className="font-semibold underline">TITLE DOCUMENTS  </p>
+        </section>
+        <section>
+          <p className="font-semibold underline">Points to be Considered by Branch.</p>
         </section>
     </main>
   )

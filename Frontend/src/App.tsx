@@ -39,6 +39,7 @@ import TCRSpecialReportonTitle from "./templates/TCRSpecialReportonTitle";
 import TitleCompleteReportCertificate from "./templates/TCRCertificate";
 import TitleReportEngine from "./engine/TitleReportEngine";
 import VettingTemplate from "./templates/VettingTemplate";
+import VettingEngine from "./engine/VettingEngine";
 
 
 
@@ -108,6 +109,7 @@ export default function App() {
 
           {/* Engines */}
           <Route path="special-report-engine/:leadid" element={<LeadProvider><TitleReportEngine/></LeadProvider>}/>
+          <Route path="vetting-report-engine/:leadid" element={<LeadProvider><VettingEngine/></LeadProvider>}/>
 
           {/* Templates */}
           {/* Interim Search Report */}
