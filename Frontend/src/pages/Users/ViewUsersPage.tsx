@@ -140,19 +140,19 @@ useEffect(() => {
   };
 
   return (
-    <section className="w-full min-h-[100vh] rounded-3xl border shadow bg-white opacity-0 animate-fadeIn">
+    <section className="w-full min-h-[100vh] rounded-3xl border shadow card-theme opacity-0 animate-fadeIn">
       {selectedUser ? (
         <UserDetailsPage />
       ) : (
         <div className="p-8 h-full">
           {/* Header & Filter */}
-          <div className="flex justify-between mb-6 border-b items-center">
+          <div className="flex justify-between mb-6  items-center">
             <h2 className="text-2xl font-bold text-indigo-600 mb-1">View Users</h2>
             <div className="mb-3">
               <select
                 value={filter}
                 onChange={(e) => setFilter(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-400 focus:outline-none"
+                className="w-full px-4 py-2  border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-400 focus:outline-none"
               >
                 <option value="">All</option>
                 {[...new Set(users.map((u) => u.usertype))].map((type) => (
@@ -171,9 +171,9 @@ useEffect(() => {
             <p className="text-gray-500">No users found.</p>
           ) : (
             <div className="overflow-x-auto min-h-[70vh] rounded-xl">
-              <table className="min-w-full border w-full border-gray-200 rounded-lg text-[15px] ">
+              <table className="table-theme">
                 <thead className="bg-indigo-600 text-white">
-                  <tr className="">
+                 <tr className="table-row">
                     <th className="text-center py-2">Sr No.</th>
                     <th className="text-left px-10 py-2">Name</th>
                     <th className="text-left px-5 py-2">User Type</th>
@@ -187,7 +187,7 @@ useEffect(() => {
                   {filteredUsers.map((u, index) => (
                     <tr
                       key={u.userid}
-                      className="border-b hover:bg-gray-50 cursor-pointer even:bg-indigo-50 "
+                      className="table-row"
                       onClick={() => setSelectedUser(u)}
                     >
                       <td className="text-center py-2 w-[5%]">{index + 1}.</td>
@@ -210,7 +210,7 @@ useEffect(() => {
                           </button>
 
                           {openDropdownUserId === u.userid && (
-                            <div className=" absolute mt-2 w-[120px] rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-10 opacity-0 animate-fadeIn">
+                            <div className=" absolute mt-2 w-[120px] rounded-md shadow-lg card-theme ring-1 ring-black ring-opacity-5 z-10 opacity-0 animate-fadeIn">
                               <div className="py-1">
                                 <button
                                   className="w-full px-4 py-2 text-gray-700 hover:bg-gray-100 text-center"
@@ -318,7 +318,7 @@ useEffect(() => {
                 <div className="fixed inset-0  flex items-center justify-center  bg-opacity-50 z-50">
                   <div 
                   ref={modalRef}
-                  className="bg-white w-[90%] sm:w-[400px] rounded-2xl shadow-lg p-6 text-center animate-fadeIn border">
+                  className="card-theme w-[90%] sm:w-[400px] rounded-2xl shadow-lg p-6 text-center animate-fadeIn border">
                     <h3 className="text-lg font-semibold mb-4 text-gray-800">
                       Are you sure you want to delete this user?
                     </h3>

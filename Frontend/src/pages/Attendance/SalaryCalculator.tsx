@@ -153,7 +153,7 @@ export default function SalaryCalculator() {
   }
 
   return (
-    <section className="w-full min-h-[100vh] rounded-3xl shadow border pb-8 bg-white">
+    <section className="w-full min-h-[100vh] rounded-3xl shadow border pb-8 card-theme">
       <div className="pt-8 px-8 flex items-center justify-between w-[100%]">
         <h3 className="text-4xl text-indigo-600 font-bold">Salary Calculator</h3>
         <div className="flex items-center gap-4">

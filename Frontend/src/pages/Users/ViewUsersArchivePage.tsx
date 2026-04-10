@@ -113,7 +113,7 @@ export default function UsersArchivePage() {
   };
 
   return (
-    <section className="min-h-[100vh] p-8 bg-white shadow border rounded-3xl opacity-0 animate-fadeIn">
+    <section className="min-h-[100vh] p-8 card-theme shadow border rounded-3xl opacity-0 animate-fadeIn">
       <div className="border-b pb-6 mb-6 flex justify-between items-center">
         <h3 className="text-2xl text-indigo-600 font-bold">Users Archive</h3>
       </div>

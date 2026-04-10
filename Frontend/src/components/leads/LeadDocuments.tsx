@@ -298,7 +298,7 @@ const handleDeleteConfirmed = async () => {
 
       {showModal && docToDelete && (
         <div className="fixed inset-0 flex items-center justify-center z-50">
-          <div className="bg-white p-6 border border-gray-300 rounded-lg shadow-lg w-[350px] text-center">
+          <div className="card-theme p-6 border border-gray-300 rounded-lg shadow-lg w-[350px] text-center">
             <h2 className="text-lg font-bold mb-4">Delete Confirmation</h2>
             <p className="mb-6">Do you want to delete this file?</p>
             <div className="flex justify-center space-x-4">

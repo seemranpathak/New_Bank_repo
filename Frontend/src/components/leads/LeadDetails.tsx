@@ -183,7 +183,7 @@ export default function LeadDetails() {
   const canAssign = userType === "Admin" || userType === "HOD";
 
   return (
-    <section className="bg-white rounded-2xl shadow-lg p-8 w-full max-w-full">
+    <section className="card-theme rounded-2xl shadow-lg p-8 w-full max-w-full">
       <h2 className="text-2xl font-bold text-indigo-600 mb-6">Lead Details</h2>
       <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-6">
         {/* Left Column */}
@@ -279,7 +279,7 @@ export default function LeadDetails() {
       {/* Modal */}
       {openModal && (
         <div className="fixed bg-gray-50/40 z-50 h-full w-full top-0 left-0 flex justify-center items-center">
-          <div className="w-[30%] h-[65%] bg-white border shadow rounded-xl animate-fadeIn">
+          <div className="w-[30%] h-[65%] card-theme border shadow rounded-xl animate-fadeIn">
             <div className="bg-indigo-600 w-full h-[10%] rounded-t-xl flex justify-center items-center">
               <h3 className="text-xl text-white">Select Group</h3>
             </div>

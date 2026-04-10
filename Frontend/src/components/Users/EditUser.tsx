@@ -84,7 +84,7 @@ function EditUser({ setActive }: EditUserProps) {
     }
   };
   return (
-   <section className="bg-white w-[100%] flex flex-col items-center">
+   <section className="card-theme w-[100%] flex flex-col items-center">
   <form
     onSubmit={handleSubmit}
     className="w-[100%] flex flex-wrap"

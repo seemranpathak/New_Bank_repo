@@ -8,7 +8,7 @@ export default function WalletTransactionsPage() {
   const [customEndDate, setCustomEndDate] = useState("");
 
   return (
-    <section className="p-8 bg-white rounded-3xl shadow border min-h-[100vh]">
+    <section className="p-8 card-theme rounded-3xl shadow border min-h-[100vh]">
       <div className="pb-6 mb-6 border-b flex items-center justify-between">
         <h3 className="text-4xl text-indigo-600 font-bold">Wallet Transactions</h3>
 

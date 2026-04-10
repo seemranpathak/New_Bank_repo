@@ -283,7 +283,7 @@ const handleDelete = async () => {
             </tbody>
             {showDeleteModal && (
               <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-9999999">
-                <div className="bg-white rounded-2xl p-6 shadow-lg w-[90%] max-w-sm text-center">
+                <div className="card-theme rounded-2xl p-6 shadow-lg w-[90%] max-w-sm text-center">
                   <h2 className="text-xl font-semibold text-gray-800 mb-4">
                     Confirm Deletion
                   </h2>

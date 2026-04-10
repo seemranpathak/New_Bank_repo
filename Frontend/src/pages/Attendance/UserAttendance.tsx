@@ -242,7 +242,7 @@ useEffect(() => {
 
 
 return (
-  <section className="w-full mx-auto h-auto min-h-[100vh] p-8 bg-white rounded-3xl shadow-md border">
+  <section className="w-full mx-auto h-auto min-h-[100vh] p-8 card-theme rounded-3xl shadow-md border">
     <div className="flex items-center justify-between mb-6 border-b pb-6 ">
       <h1 className="text-4xl font-bold text-indigo-600">Attendance Records</h1>
       <div className="flex items-center gap-3">
@@ -330,7 +330,7 @@ return (
     {/* Modal */}
     {openModal && selectedAttendance && (
       <div className="fixed inset-0 flex items-center justify-center bg-opacity-30">
-        <div className="bg-white rounded-lg shadow-lg w-96 p-6">
+        <div className="card-theme rounded-lg shadow-lg w-96 p-6">
           <h2 className="text-xl font-semibold mb-4">Update Attendance</h2>
           <p className="mb-2">
             User: <strong>{selectedAttendance.Users?.name}</strong>
@@ -402,7 +402,7 @@ return (
             setIsDateManuallySelected(true);
           }}
           value={selectedDate}
-          className="rounded-lg shadow-md p-3 bg-white absolute top-[190px]"
+          className="rounded-lg shadow-md p-3 card-theme absolute top-[190px]"
         />
       </div>
     )}

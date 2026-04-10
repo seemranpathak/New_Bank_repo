@@ -295,7 +295,7 @@ const filteredRMs = relationshipManagers
 
 
   return (
-    <section className="w-full min-h-[100vh] bg-white border shadow rounded-3xl p-8 animate-fadeIn">
+    <section className="w-full min-h-[100vh] card-theme border shadow rounded-3xl p-8 animate-fadeIn">
       <button
         onClick={() => navigate(-1)}
         className="mb-5 px-4 py-2 bg-gray-200 rounded hover:bg-gray-300"
@@ -415,8 +415,8 @@ const filteredRMs = relationshipManagers
         )}
       </div>
       {showConfirmation && selectedUserId !== null && (
-        <div className="fixed inset-0 bg-white/50 flex items-center justify-center">
-          <div className="bg-white rounded-xl shadow-lg p-6 w-[90%] max-w-md text-center">
+        <div className="fixed inset-0 card-theme/50 flex items-center justify-center">
+          <div className="card-theme rounded-xl shadow-lg p-6 w-[90%] max-w-md text-center">
             <h2 className="text-xl font-semibold text-gray-800 mb-4">
               Confirm Removal
             </h2>
@@ -452,7 +452,7 @@ const filteredRMs = relationshipManagers
       {/* === Modal === */}
       {showModal && (
         <div className="fixed bg-gray-50/60  inset-0 flex justify-center items-center ">
-          <div className="bg-white w-[30%] max-w-2xl rounded-2xl shadow-lg  border ">
+          <div className="card-theme w-[30%] max-w-2xl rounded-2xl shadow-lg  border ">
             <div className="bg-indigo-600 p-2 mb-6 rounded-t-2xl">
               <h3 className="text-xl text-center font-bold text-white">
                 Add Member
@@ -464,7 +464,7 @@ const filteredRMs = relationshipManagers
                 placeholder="Search by name..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="border border-gray-300 rounded-lg w-full px-3 py-1 mb-4 "
+                className="input-theme border-gray-300 rounded-lg w-full px-3 py-1 mb-4 "
               />
             </div>
 

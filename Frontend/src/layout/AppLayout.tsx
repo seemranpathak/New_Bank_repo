@@ -9,7 +9,7 @@ const LayoutContent: React.FC = () => {
   const { isExpanded, isHovered, isMobileOpen } = useSidebar();
 
   return (
-    <div className="min-h-screen h-[100vh] w-full overflow-x-hidden xl:flex">
+   <div className="min-h-screen card-theme dark:bg-gray-900 text-theme dark:text-white">
       {/* Sidebar */}
       <div>
         <AppSidebar />
@@ -26,7 +26,7 @@ const LayoutContent: React.FC = () => {
 
         {/* Page container */}
         <div className="mx-auto max-w-[100%] min-h-[100vh] overflow-x-hidden">
-          <div className="md:p-6 pb-[600px] min-h-[100vh]">
+          <div className="md:p-6 pb-[600px] min-h-[100vh] card-theme dark:bg-gray-900">
             {/* Outlet content */}
             <Outlet />
           </div>

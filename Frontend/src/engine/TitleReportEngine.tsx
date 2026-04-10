@@ -5,7 +5,7 @@ export default function TitleReportEngine() {
     const prevYear = currentYear - 1;
   return (
     <main className="max-w-full min-h-screen bg-gray-50 m-10">
-        <section className="border-b shadow-lg h-[15%] space-x-10 flex items-center fixed top-0 left-0 w-full bg-white/95 z-10 px-3">
+        <section className="border-b shadow-lg h-[15%] space-x-10 flex items-center fixed top-0 left-0 w-full card-theme/95 z-10 px-3">
             <h1 className="text-xl font-bold">View/Edit Report</h1>
             <div className="flex space-x-2">
                 <label htmlFor="report-name">Report Name: 
@@ -13,10 +13,10 @@ export default function TitleReportEngine() {
                 </label>
             </div>
             <div className="space-x-3">
-                <button className="px-4 py-1 rounded text-white bg-green-400 border border-green-500 hover:bg-transparent hover:text-black">Save</button>
+                <button className="px-4 py-1 rounded text-white bg-green-400 border border-green-500 hover:bg-transparent hover:text-theme">Save</button>
                   <button
                       onClick={() => window.open(`/special-report-on-title/:${lead?.leadid}`)}
-                    className="px-4 py-1 rounded text-white bg-blue-500 border border-blue-600 hover:bg-transparent hover:text-black">Print</button>
+                    className="px-4 py-1 rounded text-white bg-blue-500 border border-blue-600 hover:bg-transparent hover:text-theme">Print</button>
             </div>
         </section>
         <section className="w-full  space-y-5 flex flex-col mt-40">
@@ -34,7 +34,7 @@ export default function TitleReportEngine() {
               </div>
         </section>
         <section className="space-y-10 max-w-full">
-            <h2 className="text-lg font-bold text-black mt-10">A. PARTICULARS</h2>
+            <h2 className="text-lg font-bold text-theme mt-10">A. PARTICULARS</h2>
                 <div className="flex max-w-full">
                     <div className="w-[5%] text-center">1.</div>
                     <div className="w-[40%]">

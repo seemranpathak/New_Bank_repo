@@ -4,7 +4,7 @@
 export default function footer() {
 
   return (
-    <footer className="w-[100%] h-[100px] bg-white  text-gray-400 text-[15px] shadow border-t relative bottom-0 mt-[20px]">
+    <footer className="card-theme dark:bg-gray-900 text-gray-600 dark:text-gray-300 border-t border-gray-200 dark:border-gray-700">
       <div className="h-[100%] flex items-center flex-col ">
         <div className="h-[50%] flex items-center  border-b">
           <span>© 2025 Proficient Law Junction all rights reserved.</span>

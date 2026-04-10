@@ -117,7 +117,7 @@ export default function UserInfoCard() {
         <button
           onClick={openModal}
           disabled={!user || isLoading}
-          className="flex w-full items-center justify-center gap-2 rounded-full border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 hover:text-gray-800 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-200 lg:inline-flex lg:w-auto"
+          className="flex w-full items-center justify-center gap-2 rounded-full border border-gray-300 card-theme px-4 py-3 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 hover:text-gray-800 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:card-theme/[0.03] dark:hover:text-gray-200 lg:inline-flex lg:w-auto"
         >
           Edit
         </button>
@@ -125,7 +125,7 @@ export default function UserInfoCard() {
 
       {/* Modal */}
       <Modal isOpen={isOpen} onClose={closeModal} className="max-w-[500px] m-4">
-        <div className="relative w-full max-w-[700px] overflow-y-auto rounded-3xl bg-white p-4 dark:bg-gray-900">
+        <div className="relative w-full max-w-[700px] overflow-y-auto rounded-3xl card-theme p-4 dark:bg-gray-900">
           <h4 className="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90">
             Edit Personal Information
           </h4>

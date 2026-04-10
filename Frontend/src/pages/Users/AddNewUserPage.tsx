@@ -105,7 +105,7 @@ const AddNewUserPage = () => {
 
 
   return (
-    <div className=" w-[100%] bg-white  shadow-lg rounded-3xl border p-6 ">
+    <div className="w-[100%] card-theme shadow-lg rounded-3xl border p-6">
       <h3 className="text-2xl border-b pb-6 font-semibold text-indigo-600 pt-3">
         Add New User
       </h3>
@@ -113,14 +113,14 @@ const AddNewUserPage = () => {
         {phase === 1 && (
           <form
             onSubmit={handlePhase1Submit}
-            className="space-y-6  rounded-lg shadow-lg w-[35%] border"
+            className="space-y-6 rounded-lg shadow-lg w-[35%] border card-theme dark:bg-gray-800 border-gray-200 dark:border-gray-700"
           >
             <div className="bg-indigo-600  p-3 text-white rounded-t-lg">
             <h2 className="text-[16px] font-bold ">Register New User</h2>
             </div>
             <div className="p-3 space-y-4 text-[15px]">
               <div>
-                <label htmlFor="email" className=" font-semibold">Email</label>
+                <label className="font-semibold text-theme dark:text-white">Email</label>
                 <input
                   id="email"
                   type="email"
@@ -128,13 +128,13 @@ const AddNewUserPage = () => {
                   placeholder="Email"
                   value={formData.email}
                   onChange={handleChange}
-                  className="border p-2 w-full rounded"
+                  className="input-theme"
                   required
                 />
               </div>
 
               <div>
-                <label htmlFor="password" className=" font-semibold">Password</label>
+                <label className="font-semibold text-theme dark:text-white">Password</label>
                 <input
                   id="password"
                   type="password"
@@ -142,13 +142,13 @@ const AddNewUserPage = () => {
                   placeholder="Password"
                   value={formData.password}
                   onChange={handleChange}
-                  className="border p-2 w-full rounded"
+                  className="input-theme"
                   required
                 />
               </div>
 
               <div>
-                <label htmlFor="name" className=" font-semibold">Name</label>
+                <label className="font-semibold text-theme dark:text-white">Name</label>
                 <input
                   id="name"
                   type="text"
@@ -156,18 +156,18 @@ const AddNewUserPage = () => {
                   placeholder="Display Name"
                   value={formData.name}
                   onChange={handleChange}
-                  className="border p-2 w-full rounded"
+                  className="input-theme"
                 />
               </div>
 
               <div>
-                <label htmlFor="usertype" className=" font-semibold ">User Type</label>
+                <label className="font-semibold text-theme dark:text-white">User Type</label>
                 <select
                   id="usertype"
                   name="usertype"
                   value={formData.usertype}
                   onChange={handleChange}
-                  className="border border-gray-300 p-2 w-full rounded"
+                  className="input-theme"
                   required
                 >
                   <option value="">Select User Type</option>
@@ -189,7 +189,7 @@ const AddNewUserPage = () => {
             <div className="w-[100%] flex justify-center pt-4">
               <button
                 type="submit"
-                className="bg-indigo-600 text-white w-full px-4 py-3 rounded-b-lg hover:bg-indigo-700"
+                className="input-theme"
               >
                 Add User
               </button>

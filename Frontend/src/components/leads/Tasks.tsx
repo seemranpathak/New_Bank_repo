@@ -252,7 +252,7 @@ const fetchUsers = async () => {
         {openModal && selectedTaskId && (
           <div className="absolute top-0 left-0 z-[9999] bg-gray-50/70 h-full w-full flex justify-center items-center">
             
-            <div className="w-[30%] bg-white border rounded-xl p-6 shadow-lg min-h-[300px] flex flex-col justify-between">
+            <div className="w-[30%] card-theme border rounded-xl p-6 shadow-lg min-h-[300px] flex flex-col justify-between">
               <div className="flex justify-end">
               <button
               onClick={()=> setOpenModal(false)}
@@ -369,7 +369,7 @@ const fetchUsers = async () => {
                     </div>
 
                     {selectDt && (
-                      <div className="flex flex-col items-center gap-4 absolute bg-white border p-2 rounded right-[25%]">
+                      <div className="flex flex-col items-center gap-4 absolute card-theme border p-2 rounded right-[25%]">
                         <DatePicker
                           selected={selectedDate}
                           onChange={(d) => {

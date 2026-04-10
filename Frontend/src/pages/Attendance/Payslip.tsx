@@ -129,7 +129,7 @@ const PayslipPage: React.FC<PayslipPageProps> = ({ payslipData }) => {
 
   return (
     <div className="bg-gray-50 min-h-screen relative">
-      <div id="payslip-content" className="w-full mx-auto bg-white p-8 border border-gray-300 shadow-lg print:shadow-none print:border-none">
+      <div id="payslip-content" className="w-full mx-auto card-theme p-8 border border-gray-300 shadow-lg print:shadow-none print:border-none">
         {/* Header */}
         <div className="flex justify-between items-center border-b pb-4 mb-6">
           <img src={PLJLogo} alt="Company Logo" className="h-20" />

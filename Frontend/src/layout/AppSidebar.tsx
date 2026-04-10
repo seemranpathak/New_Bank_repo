@@ -328,7 +328,7 @@ const filteredNavItems = useMemo(() => {
 
   return (
     <aside
-      className={`fixed mt-16 flex flex-col lg:mt-0 top-0 px-5 left-0 bg-white dark:bg-gray-900 dark:border-gray-800 text-gray-900 h-screen transition-all duration-300 ease-in-out z-50 border-r border-gray-200 
+      className={`fixed mt-16 flex flex-col lg:mt-0 top-0 px-5 left-0 card-theme dark:bg-gray-900 dark:border-gray-800 text-gray-900 h-screen transition-all duration-300 ease-in-out z-50 border-r border-gray-200 
         ${
           isExpanded || isMobileOpen
             ? "w-[290px]"
@@ -350,19 +350,19 @@ const filteredNavItems = useMemo(() => {
           {isExpanded || isHovered || isMobileOpen ? (
             <>
               <img
-                className="dark:hidden pl-5"
+                className="dark:invert"
                 src={PLJ_logo}
                 alt="Logo"
                 width={225}
                 height={40}
               />
-              <img
-                className="hidden dark:block pl-5"
+              {/* <img
+                className="dark:invert"
                 src={PLJ_logo}
                 alt="Logo"
                 width={225}
                 height={40}
-              />
+              /> */}
             </>
           ) : (
             <img

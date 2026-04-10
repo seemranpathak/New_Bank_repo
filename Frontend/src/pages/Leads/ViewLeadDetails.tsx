@@ -68,10 +68,10 @@ export default function ViewLeadDetails() {
   const handleBack = () => navigate("/view-lead");
 
   return (
-    <section className="min-h-[90vh] w-[100%] bg-white shadow border rounded-3xl p-8 max-w-full overflow-x-hidden">
+    <section className="min-h-[90vh] w-[100%] text-theme shadow border rounded-3xl p-8 max-w-full overflow-x-hidden">
       {/* Back button */}
       <div className="w-full h-[5%] flex items-center">
-        <button onClick={handleBack} className="border py-2 px-3 text-black bg-gray-300 rounded hover:bg-gray-400 ">
+        <button onClick={handleBack} className="border py-2 px-3 text-theme bg-gray-300 rounded hover:bg-gray-400 ">
           ← Back
         </button>
       </div>

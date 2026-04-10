@@ -23,7 +23,7 @@ export default function UsersArchiveDetailsPage() {
 
   if (!user) {
     return (
-      <section className="min-h-[100vh] p-8 bg-white shadow border rounded-3xl">
+      <section className="min-h-[100vh] p-8 card-theme shadow border rounded-3xl">
         <div className="border-b pb-6 mb-6 flex justify-between items-center">
           <h3 className="text-4xl text-indigo-600 font-bold">User Details</h3>
           <button
@@ -39,11 +39,11 @@ export default function UsersArchiveDetailsPage() {
   }
 
   return (
-    <section className="p-8 bg-white border shadow rounded-3xl opacity-0 animate-fadeIn">
+    <section className="p-8 card-theme border shadow rounded-3xl opacity-0 animate-fadeIn">
       <div className="space-y-3">
         <button
           onClick={() => navigate(-1)}
-          className="border py-2 px-3 text-black bg-gray-300 rounded hover:bg-gray-400 " 
+          className="border py-2 px-3 text-themebg-gray-300 rounded hover:bg-gray-400 " 
           >
           ← Back
         </button>

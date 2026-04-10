@@ -143,7 +143,7 @@ export default function GroupsPage() {
   }
 
   return (
-    <section className="w-full min-h-[100vh] p-8 bg-white border shadow rounded-3xl animate-fadeIn">
+    <section className="w-full min-h-[100vh] p-8 card-theme border shadow rounded-3xl animate-fadeIn">
       <div className="border-b w-full pb-6 mb-6 flex justify-between items-center">
         <h3 className="text-2xl text-indigo-600 font-bold">Groups</h3>
         <button
@@ -215,7 +215,7 @@ export default function GroupsPage() {
       {/* Add Group Modal */}
       {showAddModal && (
         <div className="fixed inset-0 bg-gray-50/50 flex justify-center items-center z-50 animate-fadeIn ">
-          <div className="bg-white rounded-2xl shadow-lg w-[350px] border">
+          <div className="card-theme rounded-2xl shadow-lg w-[350px] border">
             <div className="bg-indigo-600 rounded-t-2xl p-2">
               <h2 className="text-2xl font-semibold text-white text-center">
                 Add Group
@@ -252,7 +252,7 @@ export default function GroupsPage() {
 
       {showConfirmation && useGroupId !== null && (
           <div className="fixed inset-0 bg-gray-50/50 flex justify-center items-center z-50 animate-fadeIn ">
-            <div className="w-[30%] bg-white border rounded-xl shadow">
+            <div className="w-[30%] card-theme border rounded-xl shadow">
               <div className="p-6 text-center text-lg">
                 <h6 className="text-gray-500">
                   Are you sure you want to delete

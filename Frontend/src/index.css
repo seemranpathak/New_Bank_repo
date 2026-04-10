@@ -848,6 +848,152 @@ span.flatpickr-weekday,
   z-index: 9999 !important;
 }
 
+/* ================= GLOBAL THEME SYSTEM ================= */
+
+.card-theme {
+  @apply bg-white dark:bg-gray-800 text-black dark:text-white 
+  border border-gray-200 dark:border-gray-700 rounded-xl shadow;
+}
+
+.input-theme {
+  @apply bg-white dark:bg-gray-900 text-black dark:text-white 
+  border border-gray-300 dark:border-gray-700 rounded p-2 w-full;
+}
+
+.table-theme {
+  @apply w-full border-collapse 
+  bg-white dark:bg-gray-800 
+  text-black dark:text-white;
+}
+
+.row-theme {
+  @apply border-b border-gray-200 dark:border-gray-700 
+  bg-white dark:bg-gray-800;
+}
+
+.text-theme {
+  @apply text-black dark:text-white;
+}
+
+.text-muted-theme {
+  @apply text-gray-600 dark:text-gray-300;
+}
+
+/* ================= GLOBAL AUTO DARK MODE ================= */
+
+/* Page background */
+body {
+  @apply bg-white text-gray-800;
+}
+
+.dark body {
+  @apply bg-gray-900 text-white;
+}
+
+body {
+  background-image: none !important;
+}
+/* Cards / containers */
+div {
+  @apply transition-colors duration-300;
+}
+
+/* INPUTS AUTO FIX */
+input,
+select,
+textarea {
+  @apply bg-white text-black border border-gray-300;
+}
+
+.dark input,
+.dark select,
+.dark textarea {
+  background-color: #111827 !important;
+  color: white !important;
+  border-color: #374151 !important;
+}
+
+/* TABLE AUTO FIX */
+table {
+  @apply bg-white text-gray-800;
+}
+
+.dark table {
+  @apply bg-gray-800 text-white;
+}
+
+/* TABLE ROWS */
+tr {
+  @apply border-b border-gray-200;
+}
+
+.dark tr {
+  border-color: #374151;
+}
+
+/* ROW ALTERNATE */
+tr:nth-child(even) {
+  background-color: #f9fafb;
+}
+
+.dark tr:nth-child(even) {
+  background-color: #1f2937 !important;
+}
+
+/* HOVER FIX */
+tr:hover {
+  background-color: #f3f4f6;
+}
+
+.dark tr:hover {
+  background-color: #374151 !important;
+}
+
+/* TEXT FIX */
+h1, h2, h3, h4, h5, h6, p, span {
+  @apply text-gray-800;
+}
+
+.dark h1,
+.dark h2,
+.dark h3,
+.dark h4,
+.dark h5,
+.dark h6,
+.dark p,
+.dark span {
+  @apply text-white;
+}
+
+/* DROPDOWN / MODAL */
+[class*="dropdown"],
+[class*="modal"] {
+  @apply bg-white text-black;
+}
+
+.dark [class*="dropdown"],
+.dark [class*="modal"] {
+  @apply bg-gray-800 text-white;
+}
+
+
+td, th {
+  @apply text-gray-800;
+}
+
+.dark td,
+.dark th {
+  @apply text-white;
+}
+
+label {
+  @apply text-gray-700 dark:text-gray-300;
+}
+
+input, select, textarea {
+  @apply dark:bg-gray-800 dark:text-white dark:border-gray-600;
+}
+
 html{
   font-family: "Helvetica Neue", Arial, sans-serif;
 }

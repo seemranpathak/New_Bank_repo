@@ -176,7 +176,7 @@ const handleSavePayslip = useCallback(async () => {
 
   return (
     <div className="p-3 border rounded-xl bg-gray-50 mt-6 shadow-sm w-[100%] flex justify-around">
-      <div className="w-[45%] border bg-white rounded-xl shadow pb-2">
+      <div className="w-[45%] border card-theme rounded-xl shadow pb-2">
         <div className="w-full bg-indigo-600 rounded-t-xl p-3 h-[10%]">
             <h6 className="text-xl text-white font-semibold text-center">Calculate Salary</h6>
         </div>
@@ -239,7 +239,7 @@ const handleSavePayslip = useCallback(async () => {
         </div>
       </div>
         {showBreakdow &&
-        <div className="w-[45%]  rounded-xl border bg-white shadow pb-2">
+        <div className="w-[45%]  rounded-xl border card-theme shadow pb-2">
         <div className="w-full bg-indigo-600 rounded-t-xl p-3 h-[10%]">
             <h6 className="text-xl text-white font-semibold text-center">Salary Breakdown</h6>
         </div>

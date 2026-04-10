@@ -74,7 +74,7 @@ export default function AddNewLead() {
 
   return (
   <section className="w-[100%] m-0 mx-auto rounded-3xl border shadow ">
-    <div className="bg-white w-[100%] rounded-3xl  p-8">
+    <div className="card-theme w-[100%] rounded-3xl  p-8">
       <h2 className="text-2xl font-bold text-indigo-600 mb-8 border-b pb-4">
         Add New Lead
       </h2>
@@ -93,7 +93,7 @@ export default function AddNewLead() {
               { label: "Lead Type", name: "leadtype", type: "text" },
             ].map((field) => (
               <div key={field.name}>
-                <label htmlFor="formField" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="formField" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                   {field.label}
                 </label>
                 <input
@@ -109,7 +109,7 @@ export default function AddNewLead() {
 
             {/* Type of Work Dropdown */}
             <div>
-              <label htmlFor="typeOfWork"  className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="typeOfWork" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Type of Work
               </label>
               <select
@@ -141,7 +141,7 @@ export default function AddNewLead() {
 
         {/* Section 2: Customer Info */}
         <div>
-          <h3 className="text-md font-semibold text-gray-800 mb-4">Customer Information</h3>
+          <h3 className="text-md font-semibold text-gray-800 dark:text-gray-200 mb-4">Customer Information</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {[
               { label: "Customer Name", name: "custname", type: "text" },
@@ -150,7 +150,7 @@ export default function AddNewLead() {
               { label: "Customer PAN", name: "custpan", type: "text" },
             ].map((field) => (
               <div key={field.name}>
-                <label htmlFor="formField2" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="formField2" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                   {field.label}
                 </label>
                 <input
@@ -168,7 +168,7 @@ export default function AddNewLead() {
 
         {/* Section 3: Description */}
         <div>
-          <label htmlFor="leadDescription" className="text-md font-semibold text-gray-800 mb-4">Lead Description</label>
+          <label htmlFor="leadDescription" className="text-md font-semibold text-gray-800 dark:text-gray-200 mb-4">Lead Description</label>
           <textarea
             id="leadDescription"
             name="leaddes"

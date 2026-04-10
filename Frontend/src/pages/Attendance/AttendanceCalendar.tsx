@@ -140,7 +140,7 @@ export default function AttendanceCalendar() {
   };
 
   return (
-    <section className="w-full min-h-[100vh] flex justify-center bg-white rounded-3xl shadow border p-8">
+    <section className="w-full min-h-[100vh] flex justify-center card-theme rounded-3xl shadow border p-8">
       <div className="w-full h-full">
         <div className="border-b pb-6 h-[10%] flex justify-between items-center">
           <h3 className="text-4xl text-indigo-600 font-bold w-[75%]">
@@ -176,15 +176,15 @@ export default function AttendanceCalendar() {
               <table className="w-full text-[14px] border border-solid border-gray-400 border-collapse">
                 <thead>
                   <tr>
-                    <th className="border-r border-gray-400 w-[200px] text-center bg-gray-100">
+                    <th className="border-r border-gray-400 w-[200px] text-center bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-white">
                       Employee Name
                     </th>
                     {daysArray.map((day) => (
                       <th
                         key={day}
-                        className={`border-r border-gray-400 text-center min-w-[25px] ${
-                          isSunday(day) ? "bg-gray-200" : "bg-gray-100"
-                        }`}
+                        className={`border-r border-gray-400 text-center min-w-[25px] 
+                          ${isSunday(day) ? "bg-gray-200 dark:bg-gray-700" : "bg-gray-100 dark:bg-gray-800"} 
+                          text-gray-800 dark:text-white`}
                       >
                         {day}
                       </th>
@@ -196,7 +196,7 @@ export default function AttendanceCalendar() {
                     <tr>
                       <td
                         colSpan={daysArray.length + 1}
-                        className="text-center py-4 text-gray-500 italic"
+                        className="text-gray-800 dark:text-gray-200"
                       >
                         No attendance records for this month
                       </td>
@@ -205,7 +205,7 @@ export default function AttendanceCalendar() {
                     users.map((user) => (
                       <tr
                         key={user.userid}
-                        className="hover:bg-orange-200 transition-colors duration-200"
+                        className="text-gray-800 dark:text-white"
                       >
                         <td className="border-t border-r border-gray-400 text-center font-medium">
                           {user.name}

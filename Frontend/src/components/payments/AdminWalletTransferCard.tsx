@@ -95,7 +95,7 @@ export default function AdminWalletTransferCard({ onClose, targetUser }: AdminWa
   return (
     <div
       ref={cardRef}
-      className="max-w-md mx-auto bg-white p-6 rounded-lg shadow-md border border-gray-200 fixed transform -translate-x-1/2 -translate-y-1/2 top-[50%] left-[50%] z-50"
+      className="max-w-md mx-auto card-theme p-6 rounded-lg shadow-md border border-gray-200 fixed transform -translate-x-1/2 -translate-y-1/2 top-[50%] left-[50%] z-50"
     >
       <h2 className="text-xl font-semibold mb-4">Transfer Credits</h2>
 

@@ -155,7 +155,7 @@ const fetchCurrentUser = async () => {
 
   return (
     <section className="w-full mx-auto h-[100%] border rounded-3xl shadow">
-      <div className="bg-white rounded-3xl shadow-lg p-8">
+      <div className="card-theme rounded-3xl shadow-lg p-8">
         {/* Title + Filters */}
         <div className="flex justify-between items-center border-b mb-6">
           <h2 className="text-4xl font-bold text-indigo-600 mb-4">Payslips</h2>

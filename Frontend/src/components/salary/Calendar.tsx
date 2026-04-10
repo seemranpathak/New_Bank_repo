@@ -151,7 +151,7 @@ export default function Calendar({ selectedUser, initialDate, baseSalary, onAtte
           const bgColor = eventInfo.event.backgroundColor || eventInfo.event.extendedProps?.color || "#9ca3af";
           return (
             <div className="font-medium text-md rounded text-white pr-7 py-2 flex" style={{ backgroundColor: bgColor }}>
-              <div className="border rounded w-0.5 bg-white mr-2 ml-3" /> {eventInfo.event.title}
+              <div className="border rounded w-0.5 card-theme mr-2 ml-3" /> {eventInfo.event.title}
             </div>
           );
         }}
@@ -163,7 +163,7 @@ export default function Calendar({ selectedUser, initialDate, baseSalary, onAtte
           onClick={() => setShowModal(false)}
         >
           <div
-            className="bg-white p-6 rounded-lg w-80 shadow-lg"
+            className="card-theme p-6 rounded-lg w-80 shadow-lg"
             onClick={(e) => e.stopPropagation()}
           >
             <h3 className="text-lg font-semibold mb-4">Attendance for {selectedDate}</h3>

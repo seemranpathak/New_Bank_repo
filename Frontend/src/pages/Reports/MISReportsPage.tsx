@@ -47,7 +47,7 @@ export default function MISReportsPage() {
   };
 
   return (
-    <section className="bg-white shadow border rounded-3xl min-h-[100vh] p-8 overflow-x-hidden relative">
+    <section className=" card-theme shadow border rounded-3xl min-h-[100vh] p-8 overflow-x-hidden relative">
       <div className="pb-6 mb-6 border-b">
         <h3 className="text-2xl text-indigo-600 font-bold">MIS Reports</h3>
       </div>
@@ -72,7 +72,7 @@ export default function MISReportsPage() {
           </div>
 
           {showDropdown && (
-            <div className="absolute top-full left-0 w-full bg-white z-20 shadow border mt-1 rounded">
+            <div className="absolute top-full left-0 w-full card-theme z-20 shadow border mt-1 rounded">
               {tabs.map((tab) => (
                 <button
                   key={tab.id}

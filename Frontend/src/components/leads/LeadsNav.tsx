@@ -26,7 +26,7 @@ export default function LeadsNav({ active, setActive }: LeadNavProps) {
             className={`relative border px-8 text-[15px] rounded-t-lg transition-all duration-300  ${
                 active === tab.id
                 ? "bg-indigo-600 text-white"
-                : "bg-white text-gray-700 hover:bg-indigo-600 hover:text-white"
+                : "card-theme text-gray-700 hover:bg-indigo-600 hover:text-white"
                 }`}
             >
             {tab.label}
@@ -35,7 +35,7 @@ export default function LeadsNav({ active, setActive }: LeadNavProps) {
             {active === tab.id && (
                 <motion.div
                 layoutId="underline"
-                className="absolute bottom-3 left-0 right-0 h-[1px] w-[30%] bg-white rounded-full mx-auto"
+                className="absolute bottom-3 left-0 right-0 h-[1px] w-[30%] card-theme rounded-full mx-auto"
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
                 />
                 )}
